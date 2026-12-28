@@ -1,6 +1,7 @@
 import { ENGINE } from "./config";
 import { addDays, DAY_NAMES, diffDays, mondayOf, weekday } from "./dates";
 import { buildPaces, predictMarathon } from "./paces";
+import { tuneRotation, tuneWorkouts } from "./race";
 import * as S from "./sessions";
 import type { Assessment, ExperienceLevel, GeneratedPlan, PaceSet, Phase, PlannedWorkout, RunnerInput, WorkoutType } from "./types";
 import { PlanError, RUN_TYPES } from "./types";
@@ -181,7 +182,7 @@ function weekWorkouts(i: RunnerInput, paces: PaceSet, spec: WeekSpec, monday: st
   }
   out[i.longRunDay] = S.longRun(ctxFor(i.longRunDay), longKm, mp);
 
-  const rotation = ROTATION[i.experience][spec.phase] ?? [];
+  const rotation = tuneRotation(ROTATION[i.experience][spec.phase] ?? [], spec.phase, i);
   let used = 0;
   layout.quality.slice(0, nQuality).forEach((d) => {
     const type = rotation[(counters[spec.phase] ?? 0) % rotation.length];
@@ -305,7 +306,7 @@ export function generatePlan(i: RunnerInput, options: GenerateOptions = {}): Gen
       const longKm = kept.find((x) => x.workout_type === "long")?.target_distance;
       if (longKm) longs.push(longKm);
     });
-    const workouts = built.flat();
+    const { workouts, focus } = tuneWorkouts(built.flat(), input);
     const weekly = new Map<number, number>();
     for (const w of workouts) if (RUN_TYPES.has(w.workout_type) && w.workout_type !== "race") weekly.set(w.week_number, (weekly.get(w.week_number) ?? 0) + (w.target_distance ?? 0));
     const longest = Math.max(0, ...longs);
@@ -318,7 +319,7 @@ export function generatePlan(i: RunnerInput, options: GenerateOptions = {}): Gen
       assessment: {
         summary: `${runs} runs a week, building from about ${Math.round(startKm)} km to ${Math.round(Math.max(...weekly.values()))} km with a longest run of ${longest} km.`,
         runsPerWeek: runs, startingWeeklyKm: Math.round(startKm), peakWeeklyKm: Math.round(Math.max(...weekly.values())), longestRunKm: longest,
-        weeks, qualityPerWeek: quality, paces, assumptions, warnings: [...warnings, ...extra], recommendedWeeks: recommended, phases, prediction,
+        weeks, qualityPerWeek: quality, paces, assumptions, warnings: [...warnings, ...extra], recommendedWeeks: recommended, phases, prediction, raceFocus: focus,
       },
     };
     issues = validatePlan(plan, input, { continuing });

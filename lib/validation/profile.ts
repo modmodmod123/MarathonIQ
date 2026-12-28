@@ -66,6 +66,9 @@ export const stepSchemas = {
   goal: ({ today, raceDate }: Ctx) => z.object({
     race_name: z.string().trim().min(1, "Enter the name of your marathon.").max(120, "Keep this under 120 characters."),
     race_location: f.optionalText(120),
+    /** Set when the runner picks a race or a town from our lists. Typing anything else clears them. */
+    race_key: z.string().max(40).nullable(), race_place_id: z.number().int().positive().nullable(),
+    course_terrain: f.optionalOneOf(["flat", "rolling", "hilly"]), race_start_time: z.string().trim().regex(/^(([01]\d|2[0-3]):[0-5]\d)?$/, "Enter a time like 09:00.").transform((s) => s || null),
     race_date: f.date("Choose your race date.").refine((d) => diffDays(today, d) >= 56 || d === raceDate, `Choose a race at least 8 weeks away, on or after ${addDays(today, 56)}.`).refine((d) => diffDays(today, d) <= 730, "Choose a race within the next two years."),
     first_marathon: z.boolean(),
     goal_type: f.oneOf(["finish", "improve", "target_time", "personal_best"], "Choose your main objective."),

@@ -10,6 +10,7 @@ import { mergeActivities, recentBase, type Activity } from "@/lib/training/stats
 import { PlanError, RUN_TYPES, type Assessment, type Phase, type RunnerInput, type WorkoutType } from "@/lib/training/types";
 import type { Database, Json } from "@/types/database";
 import { loadRunnerData, must, type RunnerData } from "./profile";
+import { raceConditions } from "./race";
 
 type Tables = Database["public"]["Tables"];
 export type WorkoutRow = Tables["workouts"]["Row"];
@@ -71,7 +72,7 @@ export function toRunnerInput(d: RunnerData, activities: Activity[], today: stri
     restingHr: n("resting_hr"), maxHr: hr("max_hr"), thresholdHr: hr("lactate_threshold_hr"), recentLoggedWeeklyKm: base.weeklyKm, recentLoggedLongestKm: base.longestKm,
     goal: {
       type: d.goal.goal_type as "finish", raceName: d.goal.race_name, raceDate: d.goal.race_date, targetSeconds: d.goal.target_finish_seconds,
-      programmeWeeks: d.goal.programme_duration, intensity: d.goal.intensity_preference as "balanced",
+      programmeWeeks: d.goal.programme_duration, intensity: d.goal.intensity_preference as "balanced", race: raceConditions(d.goal, d.profile.timezone),
     },
   };
 }

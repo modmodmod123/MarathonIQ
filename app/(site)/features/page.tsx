@@ -10,6 +10,7 @@ const FEATURES = [
   ["Recovery check-in", "Free", ["A few quick questions, all optional", "Sleep, energy, soreness, stress and pain", "A readiness estimate from your answers"]],
   ["AI coach", "Premium", ["Answers based on your own plan", "Suggests changes for you to approve", "Clear limits on health questions"]],
   ["Progress", "Free basics, more in Premium", ["Mileage, long runs, pace and completion", "Marathon prediction with a range and its reasons", "Personal bests and race history", "Heart-rate and load trends in Elite"]],
+  ["Your race, anywhere in the world", "Free, with the countdown and course file in Premium", ["Usual weather, altitude and time difference for any town", "Hill, heat and altitude practice in your plan, when your race needs it", "A long run that rehearses race morning", "A dated countdown for that race", "Splits that follow the hills, from the course file"]],
   ["Race day", "Premium", ["Split times for three pacing strategies", "A fuelling schedule from the products you have practised with", "Kit and preparation checklists"]],
   ["Marathon Academy", "Selected articles free", ["Training, pacing, nutrition, sleep and more", "Practical, short and jargon-free"]],
 ] as const;

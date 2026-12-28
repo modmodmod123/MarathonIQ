@@ -48,7 +48,7 @@ export function summarise(d: RunnerData, u: Units): Record<StepName, Line[]> {
       { label: "Strength", value: a && { none: "Bodyweight", home: "Some at home", gym: "Gym" }[a.strength_access as "none"] }, { label: "Constraints", value: a?.schedule_constraints ?? null },
     ],
     goal: [
-      { label: "Marathon", value: g?.race_name ?? null }, { label: "Date", value: g && formatDate(g.race_date, "long") }, { label: "Location", value: g?.race_location ?? null },
+      { label: "Marathon", value: g?.race_name ?? null }, { label: "Date", value: g && formatDate(g.race_date, "long") }, { label: "Location", value: g?.race_location ?? null }, { label: "Course", value: g?.course_terrain ? { flat: "Flat", rolling: "Rolling", hilly: "Hilly" }[g.course_terrain as "flat"] : null },
       { label: "Objective", value: g ? GOAL[g.goal_type as "finish"] : null }, { label: "Target time", value: g?.target_finish_seconds ? formatClock(g.target_finish_seconds) : null },
       { label: "Programme", value: g && (g.programme_duration === 52 ? "12-month pathway" : g.programme_duration === 26 ? "6 months" : `${g.programme_duration} weeks`) },
     ],
