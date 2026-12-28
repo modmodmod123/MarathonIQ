@@ -18,6 +18,8 @@ const csp = [
 
 const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "1mb" } },
+  // Place and climate files are read from disk by lib/race/places.ts.
+  outputFileTracingIncludes: { "/*": ["./data/*.gz"] },
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   headers: async () => [{

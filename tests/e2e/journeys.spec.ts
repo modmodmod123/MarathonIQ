@@ -115,6 +115,31 @@ test("saves a race-day plan", async () => {
   await page.getByRole("button", { name: "Save race plan" }).click(); await expect(page.getByText("Race-day plan saved.")).toBeVisible();
   await page.reload(); await expect(main().getByLabel("Finish time to plan around")).toHaveValue("4:15:00");
 });
+test("prepares for a race on the other side of the world", async () => {
+  await page.goto("/app/race-day"); await main().getByRole("link", { name: "Add race details" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Marathon" }).fill("Queenstown Marathon");
+  await dialog.getByRole("combobox", { name: "Town or city" }).fill("Queenstown, New Zealand");
+  await dialog.getByRole("option", { name: /Queenstown, New Zealand/ }).click();
+  await expect(dialog.getByText("We know the usual weather")).toBeVisible();
+  await dialog.getByRole("radio", { name: "Hilly" }).check(); await dialog.getByLabel("Start time").fill("08:20");
+  await dialog.getByRole("button", { name: "Save changes" }).click(); await expect(dialog).toBeHidden();
+  await page.goto("/app/race-day");
+  await expect(main()).toContainText("What to expect at Queenstown Marathon"); await expect(main()).toContainText("Time difference"); await expect(main()).toContainText("Race day, 08:20 local time");
+  // The course file stays on the device. Only its heights are saved.
+  const gpx = `<gpx version="1.1">${Array.from({ length: 845 }, (_, n) => `<trkpt lat="${(-45 + n / 20 / 111.195).toFixed(7)}" lon="168.7"><ele>${(330 + 60 * Math.sin(n / 60)).toFixed(1)}</ele></trkpt>`).join("")}</gpx>`;
+  await main().locator('input[type="file"]').setInputFiles({ name: "course.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from("not a course") });
+  await expect(main().getByText(/Choose a GPX file/)).toBeVisible();
+  await main().locator('input[type="file"]').setInputFiles({ name: "course.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(gpx) });
+  await expect(page.getByText("Course saved. Your splits now follow the hills.")).toBeVisible();
+  await expect(main().getByLabel("Estimated split times")).toContainText("Up or down");
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
+  const { data } = await db().from("marathon_goals").select("race_place_id, course_profile").eq("user_id", id).eq("is_active", true).single();
+  expect(data!.race_place_id).toBeTruthy(); expect(Object.keys(data!.course_profile).sort()).toEqual(["down", "heights", "up"]);
+  // Rebuilding the plan puts the race into the training.
+  await page.goto("/app/training-plan"); await page.getByRole("button", { name: /update my plan/i }).first().click();
+  await expect(main()).toContainText("Built for your race", { timeout: 20_000 });
+});
 test("11. changes the profile and units", async () => {
   await page.goto("/app/settings");
   await page.getByText("Miles", { exact: true }).click(); await page.getByRole("button", { name: "Save units and time zone" }).click();

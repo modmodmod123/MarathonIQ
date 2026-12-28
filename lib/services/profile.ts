@@ -4,6 +4,8 @@ import { CONSENT_VERSION } from "@/lib/validation/auth";
 import { show } from "@/lib/validation/fields";
 import { FITNESS_METRICS, RACES, type StepInput, type StepName, type StepOutput } from "@/lib/validation/profile";
 import type { Runner } from "@/lib/auth";
+import { knownRace } from "@/lib/race/catalogue";
+import { placeById } from "@/lib/race/places";
 import type { MeasurementType, RaceDistance } from "@/lib/training/types";
 import { admin } from "@/lib/supabase/admin";
 import type { Database, Json } from "@/types/database";
@@ -65,7 +67,8 @@ export function toForm(d: RunnerData, u: Runner["units"]): { [S in StepName]: St
       strength_access: (d.availability?.strength_access ?? "none") as "none", environment: (d.availability?.environment ?? "outdoor") as "outdoor",
     },
     goal: {
-      race_name: d.goal?.race_name ?? "", race_location: d.goal?.race_location ?? "", race_date: d.goal?.race_date ?? "", first_marathon: d.goal?.first_marathon ?? (d.background?.marathons_completed ?? 0) === 0,
+      race_name: d.goal?.race_name ?? "", race_location: d.goal?.race_location ?? "", race_date: d.goal?.race_date ?? "",
+      race_key: d.goal?.race_key ?? null, race_place_id: d.goal?.race_place_id ?? null, course_terrain: (d.goal?.course_terrain ?? "") as "", race_start_time: d.goal?.race_start_time ?? "", first_marathon: d.goal?.first_marathon ?? (d.background?.marathons_completed ?? 0) === 0,
       goal_type: (d.goal?.goal_type ?? "") as "finish", target_time: show.clock(d.goal?.target_finish_seconds),
       programme_duration: (d.goal?.programme_duration ?? (null as unknown as 20)) as 20, intensity_preference: (d.goal?.intensity_preference ?? "balanced") as "balanced",
     },
@@ -132,12 +135,14 @@ export async function saveStep<S extends StepName>(ctx: Ctx, step: S, value: Ste
       return;
     case "goal": {
       const { target_time, ...v } = value as StepOutput<"goal">;
-      const row = { ...v, target_finish_seconds: target_time };
+      const place = placeById(v.race_place_id), row = { ...v, target_finish_seconds: target_time, race_place_id: place?.id ?? null, race_key: knownRace(v.race_key)?.key ?? null };
+      // A course file belongs to one race and to the terrain it showed. Changing either means it no longer applies.
+      const sameCourse = d.goal && d.goal.race_name === v.race_name && d.goal.race_place_id === row.race_place_id && d.goal.course_terrain === (v.course_terrain ?? null);
       // Once a race has been run it stays as history, and the next marathon gets a goal and race-day plan of its own.
       if (d.goal && d.goal.race_date < ctx.today && v.race_date > ctx.today) {
         await must(db.from("marathon_goals").update({ is_active: false }).eq("id", d.goal.id).eq("user_id", id));
         await must(db.from("marathon_goals").insert({ user_id: id, ...row }));
-      } else if (d.goal) await must(db.from("marathon_goals").update(row).eq("id", d.goal.id).eq("user_id", id));
+      } else if (d.goal) await must(db.from("marathon_goals").update(sameCourse ? row : { ...row, course_profile: null }).eq("id", d.goal.id).eq("user_id", id));
       else await must(db.from("marathon_goals").insert({ user_id: id, ...row }));
     }
   }

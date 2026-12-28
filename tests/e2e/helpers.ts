@@ -74,7 +74,7 @@ export async function onboard(page: Page) {
   await page.getByLabel("Time for a normal session").fill("75");
   await page.getByLabel("Time for the long run").fill("210");
   await next(page); await step(page, 7);
-  await page.getByRole("textbox", { name: "Marathon" }).fill("Cork City Marathon");
+  await page.getByRole("combobox", { name: "Marathon" }).fill("Cork City Marathon");
   await page.getByLabel("Race date").fill(inDays(112));
   await page.getByLabel("Programme length").selectOption("16");
   await page.getByRole("radio", { name: "Finish comfortably" }).check();

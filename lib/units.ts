@@ -9,6 +9,9 @@ export const distanceUnit = (u: Units) => (u === "metric" ? "km" : "mi");
 const trim = (n: number, dp: number) => String(Number(n.toFixed(dp)));
 
 export const formatDistance = (km: number | null | undefined, u: Units, dp = 1) => (km == null ? "–" : `${trim(toDisplayDistance(km, u), dp)} ${distanceUnit(u)}`);
+/** Heights and temperatures, in the units that go with the runner's distances. */
+export const formatHeight = (m: number, u: Units) => (u === "metric" ? `${Math.round(m).toLocaleString("en-GB")} m` : `${Math.round(m / 0.3048).toLocaleString("en-GB")} ft`);
+export const formatTemperature = (c: number, u: Units) => (u === "metric" ? `${Math.round(c)}°C`.replace("-", "−") : `${Math.round(c * 1.8 + 32)}°F`.replace("-", "−"));
 /** 1:05:09 or 5:09 */
 export function formatClock(seconds: number) {
   const s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, "0");
@@ -33,6 +36,8 @@ export function parseClock(text: string, bare: "minutes" | "reject" = "reject"):
   if (s > 59 || (m[1] != null && min > 59)) return null;
   return h * 3600 + min * 60 + s;
 }
-/** Instructions are written in km. Convert the numbers when a runner prefers miles. */
-export const localiseText = (text: string, u: Units) =>
-  u === "metric" ? text : text.replace(/(\d+(?:\.\d+)?) km\b/g, (_, n) => `${trim(Number(n) / KM_PER_MILE, 1)} mi`);
+/** Instructions are written in km, and altitudes as "at 2240 m". Convert the numbers when a runner prefers miles. Repetitions such as 800 m stay as they are. */
+export const localiseText = (text: string, u: Units) => {
+  const heights = text.replace(/\b(at) (\d{4}) m\b/gi, (_, at, n) => `${at} ${formatHeight(Number(n), u)}`);
+  return u === "metric" ? heights : heights.replace(/(\d+(?:\.\d+)?) km\b/g, (_, n) => `${trim(Number(n) / KM_PER_MILE, 1)} mi`);
+};

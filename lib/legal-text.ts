@@ -17,7 +17,7 @@ ${who}, runs Marathon IQ and is the controller of your personal data. ${reach}
 ## What we collect
 
 - **Account.** First name, email address, password (stored only as a one-way hash), time zone and preferred units.
-- **Training profile.** Date of birth, running experience, recent mileage, race results, training days, equipment and marathon goal.
+- **Training profile.** Date of birth, running experience, recent mileage, race results, training days, equipment and marathon goal, including where the race is and, if you add them, its start time and the heights along its course.
 - **Training.** Your plan, logged sessions with any notes, runs you add or import, and your race-day plan.
 - **Health information, only if you agree.** Heart rate, fitness test values, sleep, daily check-ins, pain reports, a current limitation, and whether you have had a running injury.
 - **Connected devices, only if you connect one.** Your runs and the device name and, if you agreed to health information, resting heart rate, heart rate variability and sleep. We do not store your route.
@@ -27,7 +27,7 @@ ${who}, runs Marathon IQ and is the controller of your personal data. ${reach}
 - **Use of the app.** Simple events such as "plan generated", linked to your account and never containing health values. We also count visits to the sign-up page without recording who visited.
 - **Security.** To stop abuse we keep a scrambled code made from your IP address, account or email address, for about a day. Our hosting providers also keep short-lived server logs that include IP addresses.
 
-When you import files, they are read on your own device. We receive the date, distance, time and heart rate of each run, never the file or your route.
+When you import files, they are read on your own device. We receive the date, distance, time and heart rate of each run, never the file or your route. A course file is read the same way: we receive only the heights, never the route. Looking up a town uses a list inside Marathon IQ, so it is not sent to any other company.
 
 You need to give us the account details, date of birth, running experience, training days and goal, because we cannot build a plan without them. Everything else is optional.
 

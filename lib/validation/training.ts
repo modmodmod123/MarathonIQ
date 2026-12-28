@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COURSE_POINTS } from "@/lib/training/course";
 import { isDate } from "@/lib/training/dates";
 import type { Units } from "@/lib/units";
 import * as f from "./fields";
@@ -42,3 +43,5 @@ export const raceDaySchema = z.object({
   fuel_products: f.optionalText(1000), fuel_strategy: f.optionalText(2000), fuel_interval_minutes: f.num("interval", 10, 90, "minutes", undefined, true), carbs_per_serving: f.num("carbohydrate", 5, 100, "g", undefined, true),
   hydration_notes: f.optionalText(1000), travel_notes: f.optionalText(2000), race_notes: f.optionalText(2000), kit_checklist: checklist, prep_checklist: checklist,
 });
+/** A course file, already reduced to heights in the runner's browser. */
+export const courseSchema = z.object({ heights: z.array(z.number().int().min(-450).max(6000)).length(COURSE_POINTS), up: z.number().int().min(0).max(6000), down: z.number().int().min(0).max(6000) }).nullable();

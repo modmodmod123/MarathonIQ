@@ -207,14 +207,14 @@ isOneToOne: true
                   ]
                 },"marathon_goals": {
                   Row: {
-                    "created_at": string,"first_marathon": boolean,"goal_type": string,"id": string,"intensity_preference": string,"is_active": boolean,"programme_duration": number,"race_date": string,"race_location": string | null,"race_name": string,"target_finish_seconds": number | null,"updated_at": string,"user_id": string
+                    "course_profile": Json | null,"course_terrain": string | null,"created_at": string,"first_marathon": boolean,"goal_type": string,"id": string,"intensity_preference": string,"is_active": boolean,"programme_duration": number,"race_date": string,"race_key": string | null,"race_location": string | null,"race_name": string,"race_place_id": number | null,"race_start_time": string | null,"target_finish_seconds": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"first_marathon"?: boolean,"goal_type": string,"id"?: string,"intensity_preference"?: string,"is_active"?: boolean,"programme_duration": number,"race_date": string,"race_location"?: string | null,"race_name": string,"target_finish_seconds"?: number | null,"updated_at"?: string,"user_id": string
+                    "course_profile"?: Json | null,"course_terrain"?: string | null,"created_at"?: string,"first_marathon"?: boolean,"goal_type": string,"id"?: string,"intensity_preference"?: string,"is_active"?: boolean,"programme_duration": number,"race_date": string,"race_key"?: string | null,"race_location"?: string | null,"race_name": string,"race_place_id"?: number | null,"race_start_time"?: string | null,"target_finish_seconds"?: number | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"first_marathon"?: boolean,"goal_type"?: string,"id"?: string,"intensity_preference"?: string,"is_active"?: boolean,"programme_duration"?: number,"race_date"?: string,"race_location"?: string | null,"race_name"?: string,"target_finish_seconds"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "course_profile"?: Json | null,"course_terrain"?: string | null,"created_at"?: string,"first_marathon"?: boolean,"goal_type"?: string,"id"?: string,"intensity_preference"?: string,"is_active"?: boolean,"programme_duration"?: number,"race_date"?: string,"race_key"?: string | null,"race_location"?: string | null,"race_name"?: string,"race_place_id"?: number | null,"race_start_time"?: string | null,"target_finish_seconds"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

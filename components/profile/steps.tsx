@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { saveProfileStep } from "@/actions/profile";
+import { RaceFields, StartTime } from "./race-fields";
 import { useServerErrors } from "@/components/auth/forms";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Choices, Field, FormMessage, Input, Scale, Select, Textarea } from "@/components/ui/form";
@@ -190,10 +191,10 @@ function Goal({ form, today }: BodyProps<"goal">) {
   const { register, watch, setValue } = form, type = watch("goal_type");
   return (
     <>
-      <Grid>
-        <Field label="Marathon" error={err(form, "race_name")}>{(a) => <Input {...a} placeholder="Dublin Marathon" autoComplete="off" {...register("race_name")} />}</Field>
-        <Field label="Location" optional error={err(form, "race_location")}>{(a) => <Input {...a} autoComplete="off" {...register("race_location")} />}</Field>
+      <RaceFields form={form as never} error={(p) => err(form, p)} />
+      <Grid cols={3}>
         <Field label="Race date" hint="Check the date on the organiser's website." error={err(form, "race_date")}>{(a) => <Input {...a} type="date" min={today} {...register("race_date")} />}</Field>
+        <StartTime form={form as never} error={err(form, "race_start_time")} />
         <Field label="Programme length" hint="We check this against your current base." error={err(form, "programme_duration")}>{(a) => (
           <Select {...a} value={watch("programme_duration") ?? ""} onChange={(e) => setValue("programme_duration", Number(e.target.value) as 12, { shouldValidate: true })}>
             <option value="">Choose a length</option><option value="12">12 weeks</option><option value="16">16 weeks</option><option value="20">20 weeks</option><option value="24">24 weeks</option><option value="26">6 months</option><option value="52">12-month pathway</option>

@@ -27,6 +27,27 @@ export const QUALITY_TYPES: ReadonlySet<WorkoutType> = new Set([
 
 export interface RacePerformance { distance: RaceDistance; seconds: number; date: string }
 
+export type Terrain = "flat" | "rolling" | "hilly";
+export type Heat = "cold" | "cool" | "mild" | "warm" | "hot";
+/** What is known about the race itself. Anything unknown is null, and is never guessed. */
+export interface RaceConditions {
+  place: string | null;
+  terrain: Terrain | null;
+  /** Total climb and overall change in height, in metres. Only from a course file. */
+  climb: number | null;
+  net: number | null;
+  /** The finish is well below the start. */
+  downhill: boolean;
+  /** Averages for the month, not a forecast. `stress` estimates wet-bulb globe temperature at its highest during the race. */
+  weather: { start: number; later: number; stress: number; heat: Heat; wet: boolean; windy: boolean } | null;
+  altitude: number | null;
+  /** Hours the race's clock is ahead of the runner's own. Negative means behind. */
+  shift: number | null;
+  /** Local start, HH:MM. `startKnown` is false when 09:00 is only our assumption. */
+  startTime: string;
+  startKnown: boolean;
+}
+
 /** Everything the engine may use. Unknown values are null, never guessed. */
 export interface RunnerInput {
   today: string;
@@ -61,6 +82,7 @@ export interface RunnerInput {
     targetSeconds: number | null;
     programmeWeeks: number;
     intensity: IntensityPreference;
+    race?: RaceConditions | null;
   };
 }
 
@@ -114,6 +136,8 @@ export interface Assessment {
   recommendedWeeks: number;
   phases: { phase: Phase; weeks: number }[];
   prediction: MarathonPrediction | null;
+  /** What was changed in the plan because of this particular race. Missing on plans made before this existed. */
+  raceFocus?: string[];
 }
 
 export interface GeneratedPlan {
