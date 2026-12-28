@@ -1,10 +1,11 @@
+import { siteUrl } from "@/lib/site-url";
 import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Marathon IQ: personalised marathon training", template: "%s | Marathon IQ" },
   description: "Marathon training built around your fitness, running history, recovery and week. Your plan adapts as you do.",
   openGraph: { siteName: "Marathon IQ", type: "website" },

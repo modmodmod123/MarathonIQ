@@ -7,7 +7,7 @@ Copy `.env.example` to `.env.local` for local work. In production, set the same 
 | `NEXT_PUBLIC_SUPABASE_URL` | Everything | The app does not start |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Everything | The app does not start |
 | `SUPABASE_SECRET_KEY` | Everything. Server only | The app does not start |
-| `NEXT_PUBLIC_SITE_URL` | Links, emails, payment return pages | Uses `http://localhost:3000` |
+| `NEXT_PUBLIC_SITE_URL` | Links, emails, payment return pages | Uses the production domain Vercel assigned, or `http://localhost:3000` locally |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Paid plans | Upgrade buttons say payments are not open yet |
 | `ANTHROPIC_API_KEY` | AI coach | The coach page says it is switched off |
 | `COACH_MODEL` | Choosing a model | Uses `claude-opus-5-6` |
