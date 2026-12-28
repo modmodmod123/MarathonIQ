@@ -1,4 +1,5 @@
 import "server-only";
+import { flag } from "@/lib/flags";
 import { env } from "@/lib/env";
 import { must } from "@/lib/services/profile";
 import { admin } from "@/lib/supabase/admin";
@@ -17,11 +18,11 @@ export const isConfigured = (p: Provider) => Boolean(p.oauth && process.env[p.oa
 export const redirectUri = (id: ProviderId) => `${env.siteUrl}/api/integrations/${id}/callback`;
 
 export async function listProviders(userId: string): Promise<ProviderView[]> {
-  const rows = await must(admin().from("integrations").select("*").eq("user_id", userId));
+  const [rows, whoopOn] = await Promise.all([must(admin().from("integrations").select("*").eq("user_id", userId)), flag("whoop")]);
   return PROVIDERS.map((p) => {
     const row = rows.find((r) => r.provider === p.id);
     const linked = row && row.connection_status !== "disconnected";
-    const state = p.mode === "unavailable" ? "unavailable" : linked ? (row.connection_status as "connected") : isConfigured(p) ? "available" : "not_configured";
+    const state = p.mode === "unavailable" ? "unavailable" : linked ? (row.connection_status as "connected") : isConfigured(p) && (p.id !== "whoop" || whoopOn) ? "available" : "not_configured";
     return { id: p.id, name: p.name, brings: p.brings, state, lastSync: row?.last_sync_at ?? null, reason: p.reason ?? (state === "not_configured" ? "This connection has not been switched on yet. Enter values by hand or import a TCX or GPX file." : null) };
   });
 }

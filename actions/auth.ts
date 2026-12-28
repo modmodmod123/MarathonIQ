@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { getUserId } from "@/lib/auth";
+import { flag } from "@/lib/flags";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { allowed, logError } from "@/lib/telemetry";
@@ -17,6 +18,7 @@ export async function signUp(input: unknown): Promise<ActionResult<{ email: stri
   if (!p.success) return invalid(p.error);
   if (!(await allowed(`signup:${await ip()}`, 10, 3600))) return fail(SLOW);
   const { email, password, ...meta } = p.data;
+  if (!(await flag("signup"))) return fail("New accounts are paused for the moment. Please try again soon.");
   const db = await createClient();
   const { data, error } = await db.auth.signUp({ email, password, options: { data: { ...meta, consent_version: CONSENT_VERSION }, emailRedirectTo: `${env.siteUrl}/auth/confirm` } });
   if (error) {

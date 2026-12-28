@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { FinalCta, PageIntro, Section } from "@/components/site/parts";
+import { PROVIDERS } from "@/lib/integrations/providers";
+
+export const metadata: Metadata = { title: "Features", description: "Personalised plans, adaptive training, an AI coach, analytics, race-day planning and the Marathon Academy.", alternates: { canonical: "/features" } };
+const FEATURES = [
+  ["Personalised plan", "Free: first 4 weeks", ["12 to 24 weeks, 6 months, or a 12-month pathway", "13 kinds of session, from easy runs to strength", "Fits your days, time and equipment", "Pace, effort and heart-rate guidance, when the data supports it"]],
+  ["Calendar and workouts", "Free", ["Month, week and day views", "Clear warm-up, main set and cool-down", "Reschedule or shorten a session, with safety checks", "Log distance, time, effort and notes"]],
+  ["Adaptive training", "Premium", ["Learns from results and check-ins", "Explains every suggestion", "Never adds missed distance back", "Safety advice is free for everyone"]],
+  ["Recovery check-in", "Free", ["Under a minute a day", "Sleep, energy, soreness, stress and pain", "A readiness estimate from your answers"]],
+  ["AI coach", "Premium", ["Answers based on your own plan", "Suggests changes for you to approve", "Clear limits on health questions"]],
+  ["Progress", "Free basics, more in Premium", ["Mileage, long runs, pace and completion", "Marathon prediction with a range and its reasons", "Personal bests and race history", "Heart-rate and load trends in Elite"]],
+  ["Race day", "Premium", ["Split times for three pacing strategies", "A fuelling schedule from the products you have practised with", "Kit and preparation checklists"]],
+  ["Marathon Academy", "Selected articles free", ["Training, pacing, nutrition, sleep and more", "Practical, short and jargon-free"]],
+] as const;
+export default function Page() {
+  return (
+    <>
+      <PageIntro title="Everything between today and the finish line">One place for the plan, the training and race day.</PageIntro>
+      <Section><div className="divide-y border-y">{FEATURES.map(([t, tier, list]) => <section key={t} className="grid gap-4 py-10 md:grid-cols-[1fr_1.4fr] md:gap-12"><div><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t}</h2><p className="mt-1 text-soft">{tier}</p></div><ul className="grid gap-x-10 gap-y-3 text-lg text-soft sm:grid-cols-2">{list.map((x) => <li key={x}>{x}</li>)}</ul></section>)}</div></Section>
+      <div className="border-t bg-surface"><Section><h2 className="text-3xl font-bold tracking-tight">Devices and apps</h2><p className="mt-3 max-w-2xl text-lg text-soft">You never need one. Here is where each connection stands today.</p><dl className="mt-8 divide-y border-y"><div className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-medium">TCX and GPX files</dt><dd className="text-soft">Available. Export a run from almost any watch or app and import it.</dd></div>{PROVIDERS.map((p) => <div key={p.id} className="grid gap-1 py-4 sm:grid-cols-[200px_1fr]"><dt className="font-medium">{p.name}</dt><dd className="text-soft">{p.reason ?? `Built. ${p.brings} Available in the app once the connection has been switched on.`}</dd></div>)}</dl></Section></div>
+      <FinalCta />
+    </>
+  );
+}

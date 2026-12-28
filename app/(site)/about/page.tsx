@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+import { FinalCta, Heading, PageIntro, Section } from "@/components/site/parts";
+
+export const metadata: Metadata = { title: "About", description: "Why Marathon IQ exists and what it stands for.", alternates: { canonical: "/about" } };
+const VALUES = [["You are not an average runner", "Two people with the same goal time can need very different training. A plan should start with the person."], ["Honest about uncertainty", "We show estimates as estimates, and say what they are based on. If we do not know, we tell you."], ["Health before the schedule", "A training plan is never worth an injury. When something sounds wrong, we tell you to stop and see a professional."], ["Your data is yours", "Health information is optional, used only for your training, and yours to export or delete."], ["Encouragement without guilt", "A missed run is part of life. We will never shame you into training."]] as const;
+export default function Page() {
+  return <><PageIntro title="Marathon training that starts with you">Marathon IQ exists because most plans begin with the race and work backwards, as if every runner were the same. We begin with the runner.</PageIntro>
+    <Section><div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]"><Heading title="What we stand for" /><dl className="divide-y border-y">{VALUES.map(([t, d]) => <div key={t} className="py-6"><dt className="text-xl font-semibold">{t}</dt><dd className="mt-1.5 text-lg text-soft">{d}</dd></div>)}</dl></div></Section>
+    <div className="border-t bg-surface"><Section className="grid gap-12 lg:grid-cols-2"><Heading title="What Marathon IQ is not" /><div className="space-y-4 text-lg text-soft"><p>It is not a medical service. It cannot diagnose an injury or tell you whether it is safe for you to run.</p><p>It does not replace a good human coach, physiotherapist or dietitian. It gives you a sound plan, helps you follow it, and tells you when to ask someone qualified.</p></div></Section></div><FinalCta /></>;
+}

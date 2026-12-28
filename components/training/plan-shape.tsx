@@ -4,8 +4,8 @@ import { PHASE } from "./kind";
 
 export interface ShapeWeek { week: number; km: number; long: number; phase: keyof typeof PHASE; state: "past" | "current" | "future"; locked?: boolean }
 /** The whole programme as one bar per week. The solid part is the long run. */
-export function PlanShape({ weeks, units, className, caption }: { weeks: ShapeWeek[]; units: Units; className?: string; caption?: string }) {
-  const max = Math.max(1, ...weeks.map((w) => w.km));
+export function PlanShape({ weeks, units, className, caption, max: scale }: { weeks: ShapeWeek[]; units: Units; className?: string; caption?: string; max?: number }) {
+  const max = scale ?? Math.max(1, ...weeks.map((w) => w.km));
   const phases = weeks.reduce<{ phase: ShapeWeek["phase"]; n: number }[]>((a, w) => { const l = a.at(-1); if (l?.phase === w.phase) l.n++; else a.push({ phase: w.phase, n: 1 }); return a; }, []);
   return (
     <figure className={className}>

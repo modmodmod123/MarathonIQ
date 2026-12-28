@@ -51,6 +51,7 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   if (error) return fail("Please check the highlighted fields.", { password: "That password is not correct." });
   try {
     await cancelForDeletion(user.id); // Never leave someone paying for an account that no longer exists.
+    await must(admin().from("support_requests").delete().eq("user_id", user.id));
     const { error: failed } = await admin().auth.admin.deleteUser(user.id);
     if (failed) throw failed;
   } catch (e) {

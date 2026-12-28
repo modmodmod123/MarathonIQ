@@ -1,0 +1,3 @@
+import { z } from "zod";
+export const TOPICS = { support: "Help with the app", billing: "Billing", privacy: "Privacy or my data", partnerships: "Partnerships", other: "Something else" } as const;
+export const contactSchema = z.object({ name: z.string().trim().min(1, "Enter your name.").max(100), email: z.string().trim().toLowerCase().max(200).pipe(z.email("Enter a valid email address.")), topic: z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS, ...(keyof typeof TOPICS)[]], { error: "Choose a topic." }), message: z.string().trim().min(10, "Tell us a little more.").max(4000, "Keep this under 4,000 characters."), website: z.string().max(200).default("") });
