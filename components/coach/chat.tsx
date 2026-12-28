@@ -28,7 +28,16 @@ function Text({ children }: { children: string }) {
   const blocks = children.split(/\n{2,}/).map((b) => b.split("\n"));
   return <div className="space-y-3">{blocks.map((lines, n) => lines.every((l) => /^[-•] /.test(l)) ? <ul key={n} className="list-disc space-y-1 pl-5">{lines.map((l, i) => <li key={i}>{l.slice(2)}</li>)}</ul> : <p key={n} className="whitespace-pre-line">{lines.join("\n")}</p>)}</div>;
 }
-export function Chat({ initial, conversationId, conversations, draft, left }: { initial: Message[]; conversationId: string | null; conversations: { id: string; title: string; updated_at: string }[]; draft: string; left: number }) {
+interface ChatProps { initial: Message[]; conversationId: string | null; conversations: { id: string; title: string; updated_at: string }[]; draft: string; left: number }
+/** Opening another conversation starts afresh. When the open one is saved for the first time it stays as it is, so nothing being typed is lost. */
+export function Chat(props: ChatProps) {
+  const { conversationId } = props, [saved, setSaved] = useState<{ id: string; key: string; loaded: boolean } | null>(null), [fresh, setFresh] = useState(0);
+  if (saved && !saved.loaded && conversationId === saved.id) setSaved({ ...saved, loaded: true });
+  const same = saved && (conversationId === saved.id || (!conversationId && !saved.loaded));
+  const key = same ? saved.key : conversationId ?? `new-${fresh}-${saved?.id ?? ""}`;
+  return <Thread key={key} {...props} onSaved={(id) => setSaved({ id, key, loaded: false })} onNew={() => { setSaved(null); setFresh(fresh + 1); }} />;
+}
+function Thread({ initial, conversationId, conversations, draft, left, onSaved, onNew }: ChatProps & { onSaved: (id: string) => void; onNew: () => void }) {
   const router = useRouter(), [messages, setMessages] = useState(initial), [id, setId] = useState(conversationId), [text, setText] = useState(draft), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null), del = useAction(deleteConversation, { onSuccess: () => router.push("/app/coach") });
   useEffect(() => { if (messages.length > initial.length || busy) end.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [messages, busy, initial.length]);
@@ -43,6 +52,7 @@ export function Chat({ initial, conversationId, conversations, draft, left }: { 
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
       setMessages((m) => [...m, { id: `a${m.length}`, role: "assistant", content: data.reply, adjustment: data.adjustment }]);
       setId(data.conversationId);
+      if (data.conversationId !== id) { onSaved(data.conversationId); window.history.replaceState(null, "", `/app/coach?c=${data.conversationId}`); } // Survives a reload.
       router.refresh();
     } catch (e) {
       // Give the question back, so nothing typed is lost.
@@ -73,7 +83,7 @@ export function Chat({ initial, conversationId, conversations, draft, left }: { 
         </form>
       </section>
       <aside aria-label="Past conversations" className="space-y-3 max-lg:order-last">
-        <Button variant="secondary" size="sm" asChild className="w-full"><Link href="/app/coach"><MessageSquarePlus aria-hidden />New conversation</Link></Button>
+        <Button variant="secondary" size="sm" asChild className="w-full"><Link href="/app/coach" onClick={onNew}><MessageSquarePlus aria-hidden />New conversation</Link></Button>
         {conversations.length > 0 && <ul className="space-y-0.5">{conversations.map((c) => <li key={c.id} className={cn("flex items-center rounded-md", c.id === id ? "bg-elevated" : "hover:bg-card")}><Link href={`/app/coach?c=${c.id}`} aria-current={c.id === id ? "page" : undefined} className="min-w-0 flex-1 px-3 py-2"><span className="block truncate text-[15px]">{c.title}</span><span className="text-sm text-soft">{formatDate(c.updated_at, "day")}</span></Link>
           <Confirm trigger={<Button variant="ghost" size="icon" aria-label={`Delete conversation: ${c.title}`}><Trash2 /></Button>} title="Delete this conversation?" description="The messages are removed for good." confirmLabel="Delete" danger onConfirm={() => del.run(c.id)} /></li>)}</ul>}
       </aside>

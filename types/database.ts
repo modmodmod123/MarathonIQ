@@ -373,14 +373,14 @@ isOneToOne: true
                   ]
                 },"subscriptions": {
                   Row: {
-                    "billing_period": string | null,"cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"id": string,"last_event_at": string | null,"plan_type": Database["public"]['Enums']["plan_tier"],"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string,"user_id": string
+                    "billing_period": string | null,"cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"id": string,"last_event_at": string | null,"past_due_since": string | null,"plan_type": Database["public"]['Enums']["plan_tier"],"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id": string
+                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

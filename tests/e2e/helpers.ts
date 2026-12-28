@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
@@ -5,6 +6,26 @@ export const PASSWORD = "marathon2027";
 export const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 export const newEmail = () => `runner-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
+/** Service access to the local database, to set up things a test cannot wait for, such as the date of a session. */
+export function db() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  if (!/127\.0\.0\.1|localhost/.test(url)) throw new Error("End-to-end tests only run against a local Supabase.");
+  return createClient(url, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+}
+export async function userId(page: Page) {
+  const out = await (await page.request.get("/api/export")).json();
+  return out.profiles[0].user_id as string;
+}
+/** Makes the first upcoming run today's session. */
+export async function runToday(id: string) {
+  const today = inDays(0), { data } = await db().from("workouts").select("id").eq("user_id", id).gte("scheduled_date", today).in("workout_type", ["easy", "tempo", "threshold", "long", "marathon_pace"]).order("scheduled_date").limit(1).single();
+  await db().from("workouts").delete().eq("user_id", id).eq("scheduled_date", today).neq("id", data!.id);
+  await db().from("workouts").update({ scheduled_date: today }).eq("id", data!.id);
+  return data!.id as string;
+}
+export async function setTier(id: string, tier: string) { await db().from("subscriptions").update({ plan_type: tier, status: tier === "free" ? "none" : "active" }).eq("user_id", id); }
+/** Each test browser gets its own address, so the sign-up limit per address does not affect other tests. */
+export const ownAddress = (page: Page) => page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join(".")}` });
 export async function emailLink(email: string, subject: RegExp) {
   for (let n = 0; n < 40; n++) {
     const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
@@ -16,6 +37,7 @@ export async function emailLink(email: string, subject: RegExp) {
 }
 export async function signUp(page: Page, name = "Aoife") {
   const email = newEmail();
+  await ownAddress(page);
   await page.goto("/signup");
   await page.getByLabel("First name").fill(name);
   await page.getByLabel("Email", { exact: true }).fill(email);

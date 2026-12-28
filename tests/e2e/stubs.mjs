@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 
 const body = (req) => new Promise((r) => { let s = ""; req.on("data", (c) => (s += c)); req.on("end", () => r(s)); });
 export const cancelled = [];
+const subscriptions = new Map(); // What the stand-in Stripe currently holds, set by tests through /__subscription.
 export function startStubs(port = 4010) {
   return createServer(async (req, res) => {
     const text = await body(req), json = (o, status = 200) => { res.writeHead(status, { "content-type": "application/json", "request-id": "req_stub" }); res.end(JSON.stringify(o)); };
@@ -10,6 +11,8 @@ export function startStubs(port = 4010) {
     if (url === "/v1/customers") return json({ id: `cus_${Date.now()}${Math.floor(Math.random() * 1e4)}`, object: "customer" });
     if (url === "/v1/checkout/sessions") return json({ id: "cs_1", object: "checkout.session", url: `http://localhost:${port}/pay?${text}` });
     if (url === "/v1/billing_portal/sessions") return json({ id: "bps_1", object: "billing_portal.session", url: `http://localhost:${port}/portal` });
+    if (url === "/__subscription") { const s = JSON.parse(text); subscriptions.set(s.id, s); return json(s); }
+    if (url.startsWith("/v1/subscriptions/") && req.method === "GET") { const s = subscriptions.get(url.split("/").pop()); return s ? json(s) : json({ error: { message: "No such subscription", type: "invalid_request_error" } }, 404); }
     if (url.startsWith("/v1/subscriptions/") && req.method === "DELETE") { cancelled.push(url.split("/").pop()); return json({ id: url.split("/").pop(), object: "subscription", status: "canceled" }); }
     if (url === "/cancelled") return json(cancelled);
     if (url === "/pay" || url === "/portal") { res.writeHead(200, { "content-type": "text/html" }); return res.end(`<h1>Stripe stand-in: ${url.slice(1)}</h1>`); }

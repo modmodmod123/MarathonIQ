@@ -103,7 +103,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="Training progress" description="Distance run in each of the last 8 weeks" action={<Link href="/app/progress" className="text-sm text-soft underline underline-offset-4 hover:text-ink">All charts</Link>} />
+          <CardHeader title="Training progress" description="Distance run in each of the last 8 weeks" action={<Link href="/app/progress" className="text-sm whitespace-nowrap text-soft underline underline-offset-4 hover:text-ink">All charts</Link>} />
           <MiniBars data={weeks.map((w) => ({ label: `Week of ${formatDate(w.start, "day")}`, tick: formatDate(w.start, "day"), value: w.km, text: formatDistance(w.km, units) }))} empty="Your weekly distance appears here after your first logged run." />
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t pt-5 sm:grid-cols-3">
             <Metric label="Longest run, 8 weeks" value={weeks.some((w) => w.longest) ? formatDistance(Math.max(...weeks.map((w) => w.longest)), units) : "–"} />

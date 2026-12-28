@@ -13,10 +13,10 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-bg"><div className="wrap-page flex h-16 items-center justify-between gap-6">
       <Link href="/" aria-label="Marathon IQ home"><Wordmark /></Link>
-      <nav aria-label="Main" className="hidden items-center gap-1 md:flex">{LINKS.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cn("flex h-11 items-center rounded-md px-3 text-[15px]", path === href ? "text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
+      <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">{LINKS.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cn("flex h-11 items-center rounded-md px-3 text-[15px]", path === href ? "text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
       <div className="flex items-center gap-1">
-        {signedIn ? <Button size="sm" asChild><Link href="/app/dashboard">Open app</Link></Button> : <><Button variant="ghost" size="sm" asChild className="max-md:hidden"><Link href="/login">Log in</Link></Button><Button size="sm" asChild><Link href="/signup">Get started</Link></Button></>}
-        <Menu><MenuTrigger asChild><Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu"><MenuIcon /></Button></MenuTrigger><MenuContent>{LINKS.map(([href, label]) => <MenuItem key={href} asChild><Link href={href}>{label}</Link></MenuItem>)}{!signedIn && <><MenuSeparator /><MenuItem asChild><Link href="/login">Log in</Link></MenuItem></>}</MenuContent></Menu>
+        {signedIn ? <Button size="sm" asChild><Link href="/app/dashboard">Open app</Link></Button> : <><Button variant="ghost" size="sm" asChild className="max-lg:hidden"><Link href="/login">Log in</Link></Button><Button size="sm" asChild><Link href="/signup">Get started</Link></Button></>}
+        <Menu><MenuTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu"><MenuIcon /></Button></MenuTrigger><MenuContent>{LINKS.map(([href, label]) => <MenuItem key={href} asChild><Link href={href}>{label}</Link></MenuItem>)}{!signedIn && <><MenuSeparator /><MenuItem asChild><Link href="/login">Log in</Link></MenuItem></>}</MenuContent></Menu>
       </div></div></header>
   );
 }

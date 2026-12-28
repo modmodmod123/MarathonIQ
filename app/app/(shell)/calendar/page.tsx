@@ -73,8 +73,8 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
-        <div className="flex items-center gap-2">
-          <nav aria-label="Calendar view" className="flex rounded-md border p-0.5">{VIEWS.map((v) => <Link key={v} href={href(v, date)} aria-current={v === view ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-3.5 text-[15px] font-medium capitalize", v === view ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{v}</Link>)}</nav>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <nav aria-label="Calendar view" className="flex rounded-md border p-0.5">{VIEWS.map((v) => <Link key={v} href={href(v, date)} aria-current={v === view ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2.5 text-[15px] font-medium capitalize sm:px-3.5", v === view ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{v}</Link>)}</nav>
           <Button variant="ghost" size="icon" asChild><Link href={href(view, step(-1))} aria-label={`Previous ${view}`}><ChevronLeft /></Link></Button>
           <Button variant="secondary" size="sm" asChild><Link href={href(view, today)}>Today</Link></Button>
           <Button variant="ghost" size="icon" asChild><Link href={href(view, step(1))} aria-label={`Next ${view}`}><ChevronRight /></Link></Button>

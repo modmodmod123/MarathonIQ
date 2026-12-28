@@ -3,6 +3,6 @@ import { spawn } from "node:child_process";
 import { startStubs } from "./stubs.mjs";
 startStubs(4010);
 const port = process.env.E2E_PORT ?? "3000";
-const child = spawn("npx", ["next", "start", "-p", port], { stdio: "inherit", env: { ...process.env, STRIPE_SECRET_KEY: "sk_test_stub", STRIPE_WEBHOOK_SECRET: "whsec_e2e", STRIPE_API_HOST: "localhost:4010", ANTHROPIC_API_KEY: "stub", ANTHROPIC_BASE_URL: "http://localhost:4010" } });
+const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", port], { stdio: "inherit", env: { ...process.env, STRIPE_SECRET_KEY: "sk_test_stub", STRIPE_WEBHOOK_SECRET: "whsec_e2e", STRIPE_API_HOST: "localhost:4010", ANTHROPIC_API_KEY: "stub", ANTHROPIC_BASE_URL: "http://localhost:4010" } });
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { child.kill(s); process.exit(0); });
 child.on("exit", (c) => process.exit(c ?? 0));

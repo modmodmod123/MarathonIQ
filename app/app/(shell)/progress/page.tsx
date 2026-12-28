@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
   return (
     <div className="space-y-6">
       <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect."><AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader>
-      <nav aria-label="Date range" className="-mt-2 inline-flex flex-wrap rounded-md border p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-3.5 text-[15px] font-medium", k === range ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
+      <nav aria-label="Date range" className="-mt-2 inline-flex flex-wrap rounded-md border p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2 text-[15px] font-medium sm:px-3.5", k === range ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart title="Weekly mileage" description="Total distance run each week" kind="bar" unit={unit} data={weekly} empty="Log a run to see your weekly distance." />
         <Chart title="Workout completion" description="Share of planned sessions done each week" kind="bar" unit="Done" max={100} data={completion} empty="Appears after your first planned sessions." />

@@ -10,7 +10,7 @@ ${LEGAL.entity ?? "[Company name and address to be added]"} runs Marathon IQ and
 
 ## What we store
 
-- **Account.** First name, email address, country, time zone and an encrypted password.
+- **Account.** First name, email address, country, time zone and a one-way hash of your password.
 - **Training profile.** Date of birth, running background, race results, availability and goal.
 - **Training.** Your plan, logged sessions, runs you add or import, race-day plan and notes.
 - **Health information, only with your consent.** Height, weight, heart rate, sleep, check-ins, injuries and pain reports.

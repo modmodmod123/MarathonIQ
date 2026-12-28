@@ -11,7 +11,7 @@ export const PAIN_LABEL: Record<(typeof PAIN)[number], { label: string; hint?: s
 export const resultSchema = (units: Units) => z.object({
   workoutId: z.uuid(), completion_status: z.enum(["completed", "partial", "skipped"]),
   distance: f.distance("distance", 0, 250, units), duration: f.clock("time", 60, 86400, "52:30"),
-  heart_rate: f.num("average heart rate", 40, 230, "bpm", undefined, true), perceived_effort: z.number().int().min(1).max(10).nullable(),
+  heart_rate: f.num("average heart rate", 40, 230, "bpm", undefined, true), perceived_effort: z.number().int().min(1, "Choose an effort from 1 to 10.").max(10, "Choose an effort from 1 to 10.").nullable(),
   pain_reported: z.enum(PAIN), notes: f.optionalText(1000), needsDistance: z.boolean(),
 }).superRefine((v, ctx) => {
   if (v.completion_status === "skipped") return;

@@ -310,7 +310,8 @@ create table public.subscriptions (
   billing_period text check (billing_period in ('month', 'year')),
   current_period_end timestamptz,
   cancel_at_period_end boolean not null default false,
-  last_event_at timestamptz,             -- guards against out-of-order webhooks
+  past_due_since timestamptz,            -- start of the 7-day grace period after a failed payment
+  last_event_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -343,7 +344,7 @@ language sql stable security definer set search_path = '' as $$
     select s.plan_type from public.subscriptions s
     where s.user_id = p_user
       and (s.status in ('active', 'trialing')
-        or (s.status = 'past_due' and s.current_period_end > now() - interval '7 days'))
+        or (s.status = 'past_due' and s.past_due_since > now() - interval '7 days'))
   ), 'free'::public.plan_tier)
 $$;
 

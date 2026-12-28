@@ -40,21 +40,21 @@ async function apply(event: Stripe.Event): Promise<string> {
   const db = admin();
   switch (event.type) {
     case "customer.subscription.created": case "customer.subscription.updated": case "customer.subscription.deleted": {
-      const s = event.data.object, customer = idOf(s.customer)!;
+      // Webhooks can arrive late or out of order, so the event is only a signal. The current state always comes from Stripe.
+      const s = await stripe()!.subscriptions.retrieve(event.data.object.id), customer = idOf(s.customer)!;
       const row = await must(db.from("subscriptions").select("*").eq("stripe_customer_id", customer).maybeSingle());
       if (!row) return "unknown_customer";
       const at = new Date(event.created * 1000).toISOString();
-      if (row.last_event_at && Date.parse(row.last_event_at) > event.created * 1000) return "stale";
       // A late event about an old subscription must not cancel a newer one.
       const current = row.stripe_subscription_id, live = PAID.includes(row.status);
       if (current && current !== s.id && live && !PAID.includes(s.status)) return "other_subscription";
       const item = s.items.data[0], match = await tierForPrice(item?.price.id);
-      if (!match && event.type !== "customer.subscription.deleted") throw Object.assign(new Error("Unknown price"), { code: "stripe_unknown_price" });
-      const ended = event.type === "customer.subscription.deleted" || !PAID.includes(s.status);
+      if (!match && PAID.includes(s.status)) throw Object.assign(new Error("Unknown price"), { code: "stripe_unknown_price" });
+      const ended = !PAID.includes(s.status);
       const end = item?.current_period_end ?? null;
       await must(db.from("subscriptions").update({
-        stripe_subscription_id: s.id, status: event.type === "customer.subscription.deleted" ? "canceled" : s.status, plan_type: ended ? "free" : match!.tier, billing_period: match?.period ?? row.billing_period,
-        current_period_end: end ? new Date(end * 1000).toISOString() : row.current_period_end, cancel_at_period_end: s.cancel_at_period_end || Boolean(s.cancel_at), last_event_at: at,
+        stripe_subscription_id: s.id, status: s.status, plan_type: ended ? "free" : match!.tier, billing_period: match?.period ?? row.billing_period,
+        current_period_end: end ? new Date(end * 1000).toISOString() : row.current_period_end, cancel_at_period_end: s.cancel_at_period_end || Boolean(s.cancel_at), past_due_since: s.status === "past_due" ? row.past_due_since ?? at : null, last_event_at: at,
       }).eq("id", row.id));
       if (!live && !ended) { await track(row.user_id, "subscription_started", { tier: match!.tier, period: match!.period }); await notify(row.user_id, [{ type: "billing", key: `sub:${s.id}`, title: `Welcome to ${match!.tier === "elite" ? "Elite" : "Premium"}`, message: "Your subscription is active and everything is unlocked.", href: "/app/subscription" }]); }
       if (live && ended) { await track(row.user_id, "subscription_cancelled"); await notify(row.user_id, [{ type: "billing", key: `end:${s.id}`, title: "Your subscription has ended", message: "You are on the Free plan. Everything you logged is still here.", href: "/app/subscription" }]); }
