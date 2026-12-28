@@ -31,7 +31,7 @@ test("slow, broken and missing connections keep the runner's work", async ({ pag
   await page.context().setOffline(false);
   await page.route("**/app/workout/**", async (r) => { await new Promise((x) => setTimeout(x, 1200)); await r.continue(); });
   await save.click(); await expect(dialog.locator("button[type=submit]")).toBeDisabled(); await expect(dialog).toBeHidden();
-  await page.unroute("**/app/workout/**");
+  await page.unrouteAll({ behavior: "wait" }); // Lets delayed requests finish first.
   expect((await db().from("workout_results").select("actual_distance").eq("user_id", id)).data).toEqual([{ actual_distance: 7.7 }]);
 
   // The coach: a failing server and an unusable answer both give the question back.
