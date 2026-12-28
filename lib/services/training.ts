@@ -128,6 +128,13 @@ export async function reassess(ctx: Ctx) {
 }
 
 export async function storeProposal(ctx: Pick<Ctx, "user" | "today">, planId: string, source: "engine" | "coach" | "runner", p: Proposal) {
+  // A new coach suggestion replaces older open ones for the same session, so the runner is never asked to choose between copies.
+  if (source === "coach") {
+    const ids = new Set(p.changes.map((c) => c.workoutId));
+    const open = await must(admin().from("plan_adjustments").select("id, changes").eq("user_id", ctx.user.id).eq("source", "coach").eq("status", "pending"));
+    const replaced = open.filter((o) => (o.changes as unknown as Proposal["changes"]).some((c) => ids.has(c.workoutId))).map((o) => o.id);
+    if (replaced.length) await must(admin().from("plan_adjustments").update({ status: "expired", resolved_at: new Date().toISOString() }).in("id", replaced));
+  }
   const row = await must(admin().from("plan_adjustments").insert({
     user_id: ctx.user.id, plan_id: planId, source, level: p.level, rule: p.rule, title: p.title, reason: p.reason, changes: p.changes as unknown as NonNullable<Json>, expires_on: addDays(ctx.today, p.level === 5 ? 7 : 4),
   }).select("id").single());

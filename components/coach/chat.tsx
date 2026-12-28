@@ -62,7 +62,7 @@ function Thread({ initial, conversationId, conversations, draft, left, onSaved, 
     } finally { setBusy(false); box.current?.focus(); }
   }
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_240px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
       <section aria-label="Conversation" className="flex min-w-0 flex-col">
         <div className="flex-1 space-y-5" aria-live="polite" aria-busy={busy}>
           {!messages.length && <div><p className="text-soft">Ask about a session, your recovery, pacing, fuelling or fitting training around your week.</p><ul className="mt-4 grid gap-2 sm:grid-cols-2">{IDEAS.map((i) => <li key={i}><button type="button" onClick={() => send(i)} className="h-full w-full rounded-md border bg-surface px-4 py-3 text-left text-[15px] transition-colors hover:border-muted">{i}</button></li>)}</ul></div>}

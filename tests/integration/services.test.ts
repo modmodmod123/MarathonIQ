@@ -90,6 +90,9 @@ describe("AI coach", () => {
     const r = await propose(c, (await loadPlan(c))!.id, data.action!, context.codes);
     expect(r.note).toBeNull();
     expect((await must(c.db.from("plan_adjustments").select("status, source").eq("id", r.id!).single()))).toEqual({ status: "pending", source: "coach" });
+    // Asking again replaces the open suggestion instead of adding a copy.
+    const again = await propose(c, (await loadPlan(c))!.id, data.action!, context.codes), rows = await must(c.db.from("plan_adjustments").select("id, status").in("id", [r.id!, again.id!]));
+    expect(Object.fromEntries(rows.map((x) => [x.id, x.status]))).toEqual({ [r.id!]: "expired", [again.id!]: "pending" });
   });
   it("rejects malformed answers and changes that break the rules", async () => {
     await expect(ask("x", [], "broken")).rejects.toMatchObject({ code: "invalid" });

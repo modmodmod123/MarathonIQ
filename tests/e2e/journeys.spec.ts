@@ -84,6 +84,9 @@ test("10. asks the coach, and approves a change", async () => {
   await expect(page.getByText("Your plan has been updated.").first()).toBeVisible();
   expect(await count()).toBe(1);
   await page.reload(); await expect(main()).toContainText("Can you shorten my next run?");
+  // Saved conversations fit a phone screen.
+  const size = page.viewportSize()!; await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0); await page.setViewportSize(size);
   await page.getByRole("link", { name: "New conversation" }).click(); await expect(main()).toContainText("Ask about a session");
   // A second new conversation, started right after a saved one.
   await box.fill("One more question"); await box.press("Enter"); await expect(main()).toContainText("Easy runs build endurance");
