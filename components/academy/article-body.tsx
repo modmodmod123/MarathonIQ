@@ -16,7 +16,7 @@ export function ArticleBody({ content }: { content: string }) {
       {blocks.map((b, n) => {
         const lines = b.split("\n");
         if (b.startsWith("### ")) return <h3 key={n} className="pt-2 text-lg font-semibold">{inline(b.slice(4))}</h3>;
-        if (b.startsWith("## ")) return <h2 key={n} className="pt-4 text-2xl font-semibold tracking-tight">{inline(b.slice(3))}</h2>;
+        if (b.startsWith("## ")) return <h2 key={n} className="title pt-6 text-2xl sm:text-3xl">{inline(b.slice(3))}</h2>;
         if (lines.every((l) => l.startsWith("- "))) return <ul key={n} className="list-disc space-y-2 pl-6 marker:text-soft">{lines.map((l, i) => <li key={i}>{inline(l.slice(2))}</li>)}</ul>;
         if (lines.every((l) => /^\d+\. /.test(l))) return <ol key={n} className="list-decimal space-y-2 pl-6 marker:text-soft">{lines.map((l, i) => <li key={i}>{inline(l.replace(/^\d+\. /, ""))}</li>)}</ol>;
         return <p key={n}>{inline(b.replaceAll("\n", " "))}</p>;

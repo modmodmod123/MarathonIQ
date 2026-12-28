@@ -56,46 +56,45 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
   const s = summarise(activities, workouts, from, today, today);
 
   return (
-    <div className="space-y-6">
-      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect.">{full && <Button variant="secondary" asChild><Link href="/app/progress/report">Training report</Link></Button>}<AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader><SourceCredit className="-mt-3 mb-6" />
-      <nav aria-label="Date range" className="-mt-2 inline-flex flex-wrap rounded-md border p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2 text-[15px] font-medium sm:px-3.5", k === range ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
-      <Card aria-label="Summary"><dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+    <div className="space-y-12">
+      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect.">{full && <Button variant="secondary" asChild><Link href="/app/progress/report">Training report</Link></Button>}<AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader><SourceCredit className="-mt-8" />
+      <nav aria-label="Date range" className="inline-flex flex-wrap rounded-md border border-muted p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2 text-[15px] font-semibold sm:px-3.5", k === range ? "bg-ink text-bg" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
+      <Card aria-label="Summary"><dl className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 [&_.figure]:text-5xl sm:[&_.figure]:text-6xl">
         <Metric label="Runs a week" value={s.runs ? s.runsPerWeek : "–"} note={s.runs ? `${s.runs} in ${RANGES[range][0]}` : "No runs yet"} />
         <Metric label="Average pace" value={s.pace ? formatPace(s.pace, units) : "–"} note="All timed runs" />
         <Metric label="Training intensity" value={s.effort.easy == null ? "–" : `${s.effort.easy}% easy`} note={s.effort.easy == null ? "Needs runs with an effort score" : `${s.effort.moderate}% moderate, ${s.effort.hard}% hard, by time`} />
         <Metric label="Consistency" value={s.due ? `${Math.round((s.done / s.due) * 100)}%` : "–"} note={s.due ? `${s.done} of ${s.due} planned sessions` : "Appears after your first planned sessions"} />
       </dl></Card>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Chart title="Weekly mileage" description="Total distance run each week" kind="bar" unit={unit} data={weekly} empty="Log a run to see your weekly distance." />
-        <Chart title="Workout completion" description="Share of planned sessions done each week" kind="bar" unit="Done" max={100} data={completion} empty="Appears after your first planned sessions." />
-        {full ? (
-          <>
-            <Chart title="Monthly mileage" description="Total distance run each month" kind="bar" unit={unit} data={monthly} empty="Log a run to see your monthly distance." />
-            <Chart title="Long-run progression" description="Longest single run each week" kind="bar" unit={unit} data={long} empty="Log a run to see how your long run grows." />
-            <Chart title="Pace progression" description="Average pace of easy and long runs. Faster is higher." kind="line" format="clock" invert unit={`min /${unit}`} data={pace} minPoints={2} empty="Needs runs in at least two weeks, with distance and time." />
-            {(advanced || !consent?.granted) && <Chart title="Heart-rate trend" description="Average heart rate on easy and long runs" kind="line" unit="bpm" data={hr} minPoints={2} empty={consent?.granted ? "Needs heart rate from runs in at least two weeks." : "Health information is switched off, so heart rate is not stored."} />}
-            {advanced && <Chart title="Training-load trend" description="Minutes multiplied by perceived effort, added up each week. An estimate." kind="bar" unit="Points" data={load} empty="Log sessions with an effort score to see training load." />}
-            {!advanced && consent?.granted && <EmptyState icon={Lock} title="Heart-rate and training-load trends" action={<Button size="sm" variant="secondary" asChild><Link href="/app/subscription">Compare plans</Link></Button>}>Part of Elite, for runners who record heart rate and effort regularly.</EmptyState>}
-            <Chart title="Race history" description="Average pace of each race. Faster is higher." kind="line" format="clock" invert unit={`min /${unit}`} data={raceData} empty="Add a race result to start your race history." />
-          </>
-        ) : <EmptyState icon={Lock} className="lg:col-span-2" title="More charts and your marathon estimate" action={<Button size="sm" asChild><Link href="/app/subscription">See plans</Link></Button>}>Premium adds monthly mileage, long-run and pace progression, race history and a marathon prediction built from your own results.</EmptyState>}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {full && <Card><h2 className="flex items-center gap-2 text-lg font-semibold">Marathon prediction <Tag>Estimate</Tag></h2>
+      <Chart title="Weekly mileage" description="Total distance run each week" kind="bar" unit={unit} data={weekly} empty="Log a run to see your weekly distance." />
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
+        {full && <Card><h2 className="flex items-center gap-2 title text-xl">Marathon prediction <Tag>Estimate</Tag></h2>
           {prediction ? (
-            <><p className="num mt-4 text-4xl font-bold tracking-tight">{formatClock(prediction.low)} to {formatClock(prediction.high)}</p>
+            <><p className="figure mt-6 text-6xl sm:text-7xl">{formatClock(prediction.low)} to {formatClock(prediction.high)}</p>
               <dl className="mt-5 grid grid-cols-2 gap-5"><Metric label="Pace range" value={formatPaceRange(prediction.paceMin, prediction.paceMax, units)} /><Metric label="Confidence" value={cap(prediction.confidence)} /><Metric label="Worked out" value={formatDate(today, "medium")} /><Metric label="Main evidence" value={`${cap(RACE_LABEL[prediction.basedOn.distance])}, ${formatClock(prediction.basedOn.seconds)}`} note={formatDate(prediction.basedOn.date, "medium")} /></dl>
               <h3 className="mt-6 text-[15px] font-semibold">What went into it</h3><ul className="mt-2 space-y-1.5 text-[15px] text-soft">{prediction.factors.map((f) => <li key={f}>{localiseText(f, units)}</li>)}</ul>
               <p className="mt-4 text-sm text-soft">A guide, not a promise. Weather, course, pacing and fuelling can move a marathon time by many minutes.</p></>
           ) : <p className="mt-3 text-soft">We need a race or time trial from the last 12 months. Weekly distance alone is not enough to estimate a time honestly.</p>}</Card>}
-        <Card id="races" className={cn("scroll-mt-24", !full && "lg:col-span-2")}><div className="flex items-start justify-between gap-4"><h2 className="text-lg font-semibold">Personal bests</h2><AddRace today={today} /></div>
+        <Card id="races" className={cn("scroll-mt-24", !full && "lg:col-span-2")}><div className="flex items-start justify-between gap-4"><h2 className="title text-xl">Personal bests</h2><AddRace today={today} /></div>
           <dl className="mt-5 grid grid-cols-2 gap-5">{best.map(({ k, r }) => <Metric key={k} label={cap(RACE_LABEL[k])} value={r ? formatClock(r.finish_seconds) : "–"} note={r ? formatDate(r.race_date, "medium") : "No result yet"} />)}
             <Metric label="Longest logged run" value={farthest ? formatDistance(farthest.km, units) : "–"} note={farthest && formatDate(farthest.date, "medium")} /><Metric label="Biggest logged week" value={biggest?.km ? formatDistance(biggest.km, units) : "–"} note={biggest?.km ? `Week of ${formatDate(biggest.start, "day")}` : undefined} /></dl>
           {races.length > 0 && <ul className="mt-6 divide-y border-t">{races.map((r) => <li key={r.id} className="flex items-center justify-between gap-3 py-1 text-[15px]"><span>{r.race_name ?? cap(RACE_LABEL[r.distance_type as RaceDistance])}<span className="block text-sm text-soft">{cap(RACE_LABEL[r.distance_type as RaceDistance])}, {formatDate(r.race_date, "medium")}</span></span><span className="flex items-center gap-2"><span className="num font-semibold">{formatClock(r.finish_seconds)}</span><DeleteItem kind="race" id={r.id} name="race result" /></span></li>)}</ul>}</Card>
       </div>
 
-      <Card><h2 className="mb-2 text-lg font-semibold">Recent activity</h2>
+      {full ? (
+        <details><summary className="title flex min-h-14 items-center border-t border-muted/60 pt-3 text-xl underline decoration-muted underline-offset-4 hover:decoration-lime">More charts</summary>
+          <div className="mt-6 grid gap-x-10 gap-y-12 lg:grid-cols-2">
+            <Chart title="Long-run progression" description="Longest single run each week" kind="bar" unit={unit} data={long} empty="Log a run to see how your long run grows." />
+            <Chart title="Pace progression" description="Average pace of easy and long runs. Faster is higher." kind="line" format="clock" invert unit={`min /${unit}`} data={pace} minPoints={2} empty="Needs runs in at least two weeks, with distance and time." />
+            <Chart title="Workout completion" description="Share of planned sessions done each week" kind="bar" unit="Done" max={100} data={completion} empty="Appears after your first planned sessions." />
+            <Chart title="Monthly mileage" description="Total distance run each month" kind="bar" unit={unit} data={monthly} empty="Log a run to see your monthly distance." />
+            {(advanced || !consent?.granted) && <Chart title="Heart-rate trend" description="Average heart rate on easy and long runs" kind="line" unit="bpm" data={hr} minPoints={2} empty={consent?.granted ? "Needs heart rate from runs in at least two weeks." : "Health information is switched off, so heart rate is not stored."} />}
+            {advanced && <Chart title="Training-load trend" description="Minutes multiplied by perceived effort, added up each week. An estimate." kind="bar" unit="Points" data={load} empty="Log sessions with an effort score to see training load." />}
+            {!advanced && consent?.granted && <EmptyState icon={Lock} title="Heart-rate and training-load trends" action={<Button size="sm" variant="secondary" asChild><Link href="/app/subscription">Compare plans</Link></Button>}>Part of Elite, for runners who record heart rate and effort regularly.</EmptyState>}
+            <Chart title="Race history" description="Average pace of each race. Faster is higher." kind="line" format="clock" invert unit={`min /${unit}`} data={raceData} empty="Add a race result to start your race history." />
+          </div>
+        </details>
+      ) : <EmptyState icon={Lock} title="More charts and your marathon estimate" action={<Button size="sm" asChild><Link href="/app/subscription">See plans</Link></Button>}>Premium adds monthly mileage, long-run and pace progression, race history and a marathon prediction built from your own results.</EmptyState>}
+      <Card><h2 className="mb-2 title text-xl">Recent activity</h2>
         {all.length ? <ul className="divide-y">{all.slice(0, 15).map((a) => (
           <li key={a.id} className="flex min-h-14 items-center gap-4 py-1.5 text-[15px]"><div className="min-w-0 flex-1">{a.workoutId ? <Link href={`/app/workout/${a.workoutId}`} className="font-medium underline-offset-4 hover:underline">{a.title}</Link> : <span className="font-medium">{a.title}</span>}<p className="text-sm text-soft">{formatDate(a.date, "short")}, {sources(a)}</p></div>
             <p className="num text-right"><span className="font-semibold">{a.km ? formatDistance(a.km, units, 2) : a.seconds ? formatClock(a.seconds) : ""}</span>{a.km && a.seconds ? <span className="block text-sm text-soft">{formatClock(a.seconds)}, {formatPace(a.seconds / a.km, units)}</span> : null}</p>

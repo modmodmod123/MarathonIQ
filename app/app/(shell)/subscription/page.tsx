@@ -17,14 +17,14 @@ export default async function Page({ searchParams }: PageProps<"/app/subscriptio
   const [sub, products, on, used] = await Promise.all([must(db.from("subscriptions").select("*").eq("user_id", user.id).single()), must(db.from("plan_products").select("*")), flag("checkout"), coachUsage(user.id, today)]);
   const paid = tier !== "free", end = sub.current_period_end && formatDate(sub.current_period_end, "long"), ready = Boolean(env.stripeKey && on && products.some((p) => p.stripe_price_month));
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <PageHeader title="Subscription" />
       {checkout === "done" && !paid && <CheckoutPending />}
       {checkout === "done" && paid && <Notice role="status" tone="success" title={`You are on ${TIER_NAME[tier]}`}>Your payment is confirmed and everything is unlocked. <Link className="text-ink underline underline-offset-4" href="/app/training-plan">See your full plan</Link></Notice>}
       {checkout === "cancelled" && !paid && <Notice role="status">Checkout was cancelled. You have not been charged.</Notice>}
       {sub.status === "past_due" && <Notice tone="warning" title="Your last payment did not go through" action={<ManageBilling label="Update payment details" />}>{paid ? "You keep access for 7 days after your renewal date while we retry the payment." : "Your access is on hold until the payment succeeds. Your data is safe."}</Notice>}
       <Card className="flex flex-wrap items-center justify-between gap-6"><div>
-        <h2 className="flex items-center gap-3 text-xl font-semibold">{TIER_NAME[tier]}{sub.cancel_at_period_end && paid && <Tag tone="warning">Ends {end}</Tag>}</h2>
+        <h2 className="flex items-center gap-3 title text-xl">{TIER_NAME[tier]}{sub.cancel_at_period_end && paid && <Tag tone="warning">Ends {end}</Tag>}</h2>
         <p className="mt-1 text-soft">{!paid ? `You can see weeks 1 to ${limits.visible_plan_weeks} of your plan. No card on file and nothing to cancel.` : sub.cancel_at_period_end ? `You keep ${TIER_NAME[tier]} until ${end}. After that you move to Free and keep all your data.` : end ? `Renews on ${end}, ${sub.billing_period === "year" ? "yearly" : "monthly"}.` : "Active."}</p>
         {limits.coach_messages_per_month > 0 && <p className="mt-1 text-soft">{used} of {limits.coach_messages_per_month} coach messages used this month.</p>}</div>
         {sub.stripe_customer_id && sub.stripe_subscription_id && <ManageBilling label={paid ? "Change or cancel" : "Billing history"} />}</Card>

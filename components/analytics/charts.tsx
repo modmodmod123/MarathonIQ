@@ -25,20 +25,20 @@ export function Chart({ title, description, data, kind, empty, unit, format, inv
   ];
   return (
     <Card className="flex flex-col">
-      <div className="mb-4 flex items-start justify-between gap-4"><div><h2 className="text-lg font-semibold">{title}</h2><p className="mt-0.5 text-sm text-soft">{description}</p></div>
+      <div className="mb-4 flex items-start justify-between gap-4"><div><h2 className="title text-xl">{title}</h2><p className="mt-0.5 text-sm text-soft">{description}</p></div>
         {ready && <Button variant="ghost" size="sm" className="-mt-1 -mr-2" aria-pressed={table} onClick={() => setTable(!table)} aria-label={`${table ? "Show chart" : "Show table"}: ${title}`}>{table ? "Chart" : "Table"}</Button>}</div>
-      {!ready ? <p className="grid min-h-56 flex-1 place-items-center rounded-md border border-dashed px-6 text-center text-[15px] text-soft">{empty}</p> : table ? (
+      {!ready ? <p className="grid min-h-56 flex-1 place-items-center bg-surface px-6 text-center text-[15px] text-soft">{empty}</p> : table ? (
         <div className="max-h-64 overflow-y-auto" tabIndex={0} role="region" aria-label={`${title} table`}>
-          <table className="w-full text-[15px]"><thead className="sticky top-0 bg-card text-left text-sm text-soft"><tr><th className="py-2 font-medium">Period</th><th className="py-2 text-right font-medium">{unit}</th></tr></thead>
+          <table className="w-full text-[15px]"><thead className="sticky top-0 bg-bg text-left text-sm text-soft"><tr><th className="py-2 font-medium">Period</th><th className="py-2 text-right font-medium">{unit}</th></tr></thead>
             <tbody className="divide-y">{data.map((d) => <tr key={d.full}><td className="py-2">{d.full}{d.note && <span className="block text-sm text-soft">{d.note}</span>}</td><td className="num py-2 text-right">{d.value == null ? "–" : d.text}</td></tr>)}</tbody></table>
         </div>
       ) : (
         <div className="h-64" role="img" aria-label={`${title}. ${known.length} data points. Latest: ${known.at(-1)!.text}, ${known.at(-1)!.full}. Use the table button for all values.`}>
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 256 }}>
             {kind === "bar" ? (
-              <BarChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ fill: "#202925" }} /><Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={36} isAnimationActive={false}>{data.map((d, n) => <Cell key={n} fill={d.mark ? "#C6FF3D" : "#7FA32E"} />)}</Bar></BarChart>
+              <BarChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ fill: "#202925" }} /><Bar dataKey="value" maxBarSize={56} isAnimationActive={false}>{data.map((d, n) => <Cell key={n} fill={d.mark ? "#C6FF3D" : "#FFFFFF"} />)}</Bar></BarChart>
             ) : (
-              <LineChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ stroke: "#748078" }} /><Line dataKey="value" stroke="#C6FF3D" strokeWidth={2} dot={{ r: 4, fill: "#C6FF3D", stroke: "#171E1B", strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} /></LineChart>
+              <LineChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ stroke: "#748078" }} /><Line dataKey="value" stroke="#C6FF3D" strokeWidth={3} dot={{ r: 4, fill: "#C6FF3D", stroke: "#080B0A", strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} /></LineChart>
             )}
           </ResponsiveContainer>
         </div>

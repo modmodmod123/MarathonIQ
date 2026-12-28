@@ -35,7 +35,7 @@ export function LogForm({ workoutId, isRun, units, health, defaults, onDone }: {
             <legend className="mb-2 text-sm font-medium">Perceived effort <span className="font-normal text-soft">(optional, but it helps your plan learn)</span></legend>
             <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
               {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                <label key={n} className="num flex h-11 items-center justify-center rounded-md border bg-surface font-semibold transition-colors hover:border-muted has-checked:border-lime has-checked:bg-lime has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
+                <label key={n} className="figure flex h-12 items-center justify-center rounded-md border border-muted text-xl transition-colors hover:border-ink has-checked:border-lime has-checked:bg-lime has-checked:text-on-lime has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
                   <input type="radio" name="effort" className="sr-only" checked={effort === n} onChange={() => set("perceived_effort", n)} onClick={() => effort === n && set("perceived_effort", null)} aria-label={`${n}, ${EFFORT[n]}`} />{n}
                 </label>
               ))}

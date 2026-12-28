@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-export const Section = ({ children, className, id }: { children: ReactNode; className?: string; id?: string }) => <section id={id} className={cn("wrap-page py-16 sm:py-24", className)}>{children}</section>;
-export const Heading = ({ title, children, className }: { title: string; children?: ReactNode; className?: string }) => <div className={cn("max-w-2xl", className)}><h2 className="text-3xl font-bold tracking-tight sm:text-[42px] sm:leading-[1.1]">{title}</h2>{children && <div className="mt-4 text-lg text-soft">{children}</div>}</div>;
-export const PageIntro = ({ title, children }: { title: string; children: ReactNode }) => <div className="wrap-page pt-16 pb-6 sm:pt-24"><div className="max-w-3xl"><h1 className="text-4xl font-bold tracking-tight sm:text-6xl sm:leading-[1.05]">{title}</h1><div className="mt-5 max-w-2xl text-lg text-soft">{children}</div></div></div>;
+export const Section = ({ children, className, id }: { children: ReactNode; className?: string; id?: string }) => <section id={id} className={cn("wrap-page py-20 sm:py-32", className)}>{children}</section>;
+export const Heading = ({ title, children, className }: { title: ReactNode; children?: ReactNode; className?: string }) => <div className={cn("max-w-5xl", className)}><h2 className="display text-[clamp(36px,6vw,84px)]">{title}</h2>{children && <div className="mt-6 max-w-xl text-lg text-soft">{children}</div>}</div>;
+/** Heading beside a narrower column of content, for the supporting pages. */
+export const SideHeading = ({ title, children }: { title: string; children?: ReactNode }) => <div><h2 className="display text-[clamp(30px,3.6vw,52px)]">{title}</h2>{children && <div className="mt-5 max-w-md text-lg text-soft">{children}</div>}</div>;
+export const PageIntro = ({ title, children }: { title: string; children: ReactNode }) => <div className="wrap-page pt-16 pb-6 sm:pt-28"><h1 className="display max-w-6xl text-[clamp(42px,8vw,120px)]">{title}</h1><div className="mt-8 max-w-xl text-lg text-soft sm:text-xl">{children}</div></div>;
 export const FinalCta = () => (
-  <section className="bg-lime text-bg"><div className="wrap-page flex flex-col items-start justify-between gap-8 py-16 sm:py-20 lg:flex-row lg:items-end"><div><h2 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">One Runner. One Goal. One Personalised Plan.</h2><p className="mt-4 text-lg">Answer a few questions and see your own plan. It takes about five minutes.</p></div>
-    <Button size="lg" className="bg-bg text-ink hover:bg-surface active:bg-card" asChild><Link href="/signup">Build My Marathon Plan</Link></Button></div></section>
+  <section className="field-lime"><div className="wrap-page py-20 sm:py-32"><h2 className="display text-[clamp(38px,7.3vw,112px)]">One runner.<br />One goal.<br />One personalised plan.</h2>
+    <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4"><Button size="lg" asChild><Link href="/signup">Build my marathon plan</Link></Button><p className="text-lg">About five minutes. No card needed.</p></div></div></section>
 );
 export interface Faq { q: string; a: string }
 export const FAQS: Faq[] = [
@@ -23,4 +25,4 @@ export const FAQS: Faq[] = [
   { q: "Can I cancel at any time?", a: "Yes. You keep access until the end of the period you paid for, then move to the Free plan with your history intact." },
   { q: "How accurate is the marathon prediction?", a: "It is an estimate based on your race results and recent training, shown as a range with a confidence level. Weather, course, pacing and fuelling all affect the day." },
 ];
-export const FaqList = ({ items }: { items: Faq[] }) => <div className="divide-y border-y">{items.map((f) => <details key={f.q} className="group"><summary className="flex min-h-16 list-none items-center justify-between gap-6 py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">{f.q}<span aria-hidden className="text-2xl font-normal text-soft transition-transform group-open:rotate-45">+</span></summary><p className="max-w-prose pb-6 text-soft">{f.a}</p></details>)}</div>;
+export const FaqList = ({ items }: { items: Faq[] }) => <div className="divide-y border-y">{items.map((f) => <details key={f.q} className="group"><summary className="flex min-h-16 list-none items-center justify-between gap-6 py-4 title text-lg sm:text-xl [&::-webkit-details-marker]:hidden">{f.q}<span aria-hidden className="text-2xl font-normal text-soft transition-transform group-open:rotate-45">+</span></summary><p className="max-w-prose pb-6 text-soft">{f.a}</p></details>)}</div>;

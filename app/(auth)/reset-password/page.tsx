@@ -5,5 +5,5 @@ import { getUserId } from "@/lib/auth";
 export const metadata: Metadata = { title: "Choose a new password" };
 export default async function Page() {
   if (!(await getUserId())) redirect("/forgot-password?expired=1");
-  return <><h1 className="mb-8 text-3xl font-bold tracking-tight">Choose a new password</h1><PasswordForm onDone="dashboard" /></>;
+  return <><h1 className="mb-8 display text-[40px] sm:text-5xl">Choose a new password</h1><PasswordForm onDone="dashboard" /></>;
 }

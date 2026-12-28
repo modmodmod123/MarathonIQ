@@ -178,7 +178,7 @@ function Availability({ form }: BodyProps<"availability">) {
         <legend className="mb-1.5 text-sm font-medium">Which days can you train?</legend>
         <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
           {DAY_NAMES.map((d, n) => (
-            <label key={d} className="flex h-11 items-center justify-center rounded-md border bg-surface font-medium transition-colors hover:border-muted has-checked:border-lime has-checked:bg-lime has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
+            <label key={d} className="flex h-11 items-center justify-center rounded-md border border-muted font-semibold transition-colors hover:border-ink has-checked:border-lime has-checked:bg-lime has-checked:text-on-lime has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
               <input type="checkbox" className="sr-only" aria-label={d} checked={days.includes(n)} onChange={(e) => {
                 const next = e.target.checked ? [...days, n].sort() : days.filter((x) => x !== n);
                 setValue("available_days", next, { shouldValidate: form.formState.isSubmitted });

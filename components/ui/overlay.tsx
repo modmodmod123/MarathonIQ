@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 
-const overlay = "fixed inset-0 z-50 bg-bg/80 animate-fade";
-const panel = "fixed z-50 inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-lg border bg-card p-5 animate-rise sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100%-32px)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-6 sm:animate-fade";
+const overlay = "fixed inset-0 z-50 bg-bg/85 animate-fade";
+const panel = "fixed z-50 inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-lg bg-card p-5 animate-rise sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-[calc(100%-32px)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-8 sm:animate-fade";
 
 export function Dialog({ trigger, title, description, children, open, onOpenChange }: { trigger?: ReactNode; title: string; description?: string; children: ReactNode; open?: boolean; onOpenChange?: (o: boolean) => void }) {
   return (
@@ -16,7 +16,7 @@ export function Dialog({ trigger, title, description, children, open, onOpenChan
         <D.Overlay className={overlay} />
         <D.Content className={panel} {...(description ? {} : { "aria-describedby": undefined })}>
           <div className="mb-4 flex items-start justify-between gap-4">
-            <div><D.Title className="text-xl font-semibold">{title}</D.Title>{description && <D.Description className="mt-1 text-[15px] text-soft">{description}</D.Description>}</div>
+            <div><D.Title className="title text-2xl">{title}</D.Title>{description && <D.Description className="mt-1 text-[15px] text-soft">{description}</D.Description>}</div>
             <D.Close asChild><Button variant="ghost" size="icon" className="-mt-2 -mr-2" aria-label="Close"><X /></Button></D.Close>
           </div>
           {children}
@@ -32,7 +32,7 @@ export function Confirm({ trigger, title, description, confirmLabel, onConfirm, 
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={overlay} />
         <AlertDialog.Content className={panel}>
-          <AlertDialog.Title className="text-xl font-semibold">{title}</AlertDialog.Title>
+          <AlertDialog.Title className="title text-2xl">{title}</AlertDialog.Title>
           <AlertDialog.Description className="mt-2 text-[15px] text-soft">{description}</AlertDialog.Description>
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <AlertDialog.Cancel asChild><Button variant="secondary">Cancel</Button></AlertDialog.Cancel>
@@ -53,7 +53,7 @@ export function Tooltip({ content, children }: { content: ReactNode; children: R
 export const Tabs = T.Root;
 export const TabsContent = ({ className, ...p }: ComponentProps<typeof T.Content>) => <T.Content className={cn("pt-6", className)} {...p} />;
 export const TabsList = ({ className, ...p }: ComponentProps<typeof T.List>) => <T.List className={cn("-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0", className)} {...p} />;
-export const TabsTrigger = ({ className, ...p }: ComponentProps<typeof T.Trigger>) => <T.Trigger className={cn("-mb-px h-11 shrink-0 border-b-2 border-transparent px-3 text-[15px] font-medium text-soft hover:text-ink data-[state=active]:border-lime data-[state=active]:text-ink", className)} {...p} />;
+export const TabsTrigger = ({ className, ...p }: ComponentProps<typeof T.Trigger>) => <T.Trigger className={cn("-mb-px h-11 shrink-0 border-b-2 border-transparent px-3 text-[15px] font-semibold text-soft hover:text-ink data-[state=active]:border-lime data-[state=active]:text-ink", className)} {...p} />;
 
 export const Menu = DropdownMenu.Root;
 export const MenuTrigger = DropdownMenu.Trigger;
