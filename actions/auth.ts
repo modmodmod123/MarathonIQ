@@ -34,8 +34,10 @@ export async function resendConfirmation(input: unknown): Promise<ActionResult> 
   const p = emailSchema.safeParse(input);
   if (!p.success) return invalid(p.error);
   if (!(await allowed(`resend:${p.data.email}`, 3, 900))) return fail(SLOW);
-  await (await createClient()).auth.resend({ type: "signup", email: p.data.email });
-  return ok("If that address is waiting for confirmation, a new email is on its way.");
+  const { error } = await (await createClient()).auth.resend({ type: "signup", email: p.data.email, options: { emailRedirectTo: `${env.siteUrl}/auth/confirm` } });
+  if (error) await logError("resend", error);
+  // The same answer whether or not it was sent, so accounts cannot be discovered here.
+  return ok("If that address is waiting for confirmation, a new email should arrive in a few minutes. If it does not, check your spam folder, or try again in an hour.");
 }
 export async function logIn(input: unknown, next?: string): Promise<ActionResult> {
   const p = loginSchema.safeParse(input);
