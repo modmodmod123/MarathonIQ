@@ -1,9 +1,13 @@
 import { z } from "zod";
 
+/** Pages the coach may point to. Opening one changes nothing. */
+export const PAGES = { goal: { href: "/app/profile?tab=goal", label: "Review my marathon goal" }, availability: { href: "/app/profile?tab=availability", label: "Review my training days" }, calendar: { href: "/app/calendar?view=week", label: "Open my week" }, race_day: { href: "/app/race-day", label: "Open race day" }, recovery: { href: "/app/recovery", label: "Check in" } } as const;
+export type PageId = keyof typeof PAGES;
 /** What the model must return. The app decides what happens next: an action is only ever a request. */
 export const coachReply = z.object({
   reply: z.string().describe("The answer to the runner. Plain text with short paragraphs. Lines starting with '- ' become a list."),
   refer: z.boolean().describe("True when the runner should be told to see a medical professional."),
+  page: z.enum(["goal", "availability", "calendar", "race_day", "recovery"]).nullable().describe("A page worth opening next, or null. Use goal when the race, date or target looks worth changing, and availability when the training days do not fit."),
   action: z.object({
     type: z.enum(["move", "scale", "make_easy", "rest"]),
     workout: z.string().describe("The session code from the schedule, such as S3."),

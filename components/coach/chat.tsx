@@ -10,10 +10,11 @@ import { Confirm } from "@/components/ui/overlay";
 import { Card } from "@/components/ui/surface";
 import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/cn";
+import { PAGES, type PageId } from "@/lib/coach/schema";
 import { formatDate } from "@/lib/format";
 
-export interface Message { id: string; role: "user" | "assistant"; content: string; adjustment?: AdjustmentView | null; outcome?: string | null }
-const IDEAS = ["Why do I have an easy run today?", "How should I pace my next long run?", "I'm tired this week. What should I do?", "How should I prepare for race week?"];
+export interface Message { id: string; role: "user" | "assistant"; content: string; adjustment?: AdjustmentView | null; outcome?: string | null; page?: PageId | null }
+const IDEAS = ["Why do I have an easy run today?", "How should I pace my next long run?", "Review my last week.", "Is my marathon goal still realistic?", "I'm tired this week. What should I do?", "How should I prepare for race week?"];
 
 export function CoachConsent() {
   const router = useRouter(), on = useAction(setConsent, { quiet: true, onSuccess: () => router.refresh() });
@@ -50,7 +51,7 @@ function Thread({ initial, conversationId, conversations, draft, left, onSaved, 
       const res = await fetch("/api/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: q, conversationId: id }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
-      setMessages((m) => [...m, { id: `a${m.length}`, role: "assistant", content: data.reply, adjustment: data.adjustment }]);
+      setMessages((m) => [...m, { id: `a${m.length}`, role: "assistant", content: data.reply, adjustment: data.adjustment, page: data.page }]);
       setId(data.conversationId);
       if (data.conversationId !== id) { onSaved(data.conversationId); window.history.replaceState(null, "", `/app/coach?c=${data.conversationId}`); } // Survives a reload.
       router.refresh();
@@ -67,7 +68,7 @@ function Thread({ initial, conversationId, conversations, draft, left, onSaved, 
           {!messages.length && <div><p className="text-soft">Ask about a session, your recovery, pacing, fuelling or fitting training around your week.</p><ul className="mt-4 grid gap-2 sm:grid-cols-2">{IDEAS.map((i) => <li key={i}><button type="button" onClick={() => send(i)} className="h-full w-full rounded-md border bg-surface px-4 py-3 text-left text-[15px] transition-colors hover:border-muted">{i}</button></li>)}</ul></div>}
           {messages.map((m) => (
             <div key={m.id} className={cn("max-w-prose", m.role === "user" ? "ml-auto w-fit rounded-lg bg-elevated px-4 py-3" : "")}><p className="sr-only">{m.role === "user" ? "You" : "Coach"}</p>{m.role === "user" ? <p className="whitespace-pre-line">{m.content}</p> : <Text>{m.content}</Text>}
-              {m.adjustment && <AdjustmentCard a={m.adjustment} className="mt-4" />}{m.outcome && <p className="mt-3 text-sm text-soft">{m.outcome}</p>}</div>
+              {m.adjustment && <AdjustmentCard a={m.adjustment} className="mt-4" />}{m.page && <Button size="sm" variant="secondary" asChild className="mt-4"><Link href={PAGES[m.page].href}>{PAGES[m.page].label}</Link></Button>}{m.outcome && <p className="mt-3 text-sm text-soft">{m.outcome}</p>}</div>
           ))}
           {busy && <p className="animate-pulse text-soft" role="status">Looking at your training…</p>}
           <div ref={end} className="h-px scroll-mb-48" />

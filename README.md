@@ -26,7 +26,9 @@ A demo account with six weeks of sample training: `DEMO_EMAIL=demo@example.com D
 | `npm run typecheck` | Types |
 | `npm test` | Plan engine, paces, adaptation, pacing, imports, coach safety, validation |
 | `npm run test:integration` | Data isolation, plan limits, saving plans, consent, Stripe webhooks, coach, daily job. Needs `db:start` |
-| `npm run build && npm run test:e2e` | The full runner journey, and every page at three sizes with accessibility checks. Needs `db:start` |
+| `npm run build && npm run test:e2e` | The full runner journey, slow and failing connections, and every page at three sizes with accessibility checks. Needs `db:start` |
+
+GitHub runs all of these on every push (`.github/workflows/ci.yml`).
 
 The tests refuse to run against anything but a local Supabase. Stripe and the AI provider are replaced by local stand-ins, so tests cost nothing. Browser tests need `npx playwright install chromium`, or `CHROMIUM_PATH` pointing to a Chromium you already have.
 

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getUserId, requireRunner } from "@/lib/auth";
 import { redFlag } from "@/lib/coach/safety";
-import { questionSchema } from "@/lib/coach/schema";
+import { questionSchema, type PageId } from "@/lib/coach/schema";
 import { ask, buildContext, CoachError, coachUsage, logCoach, propose } from "@/lib/coach/service";
 import { env } from "@/lib/env";
 import { flag } from "@/lib/flags";
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     if (conversationId && !(await must(db.from("coach_conversations").select("id").eq("id", conversationId).eq("user_id", user.id).maybeSingle()))) return no(404, "We could not find that conversation.");
     const history = conversationId ? (await must(db.from("coach_messages").select("role, content").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(12))).reverse() as { role: "user" | "assistant"; content: string }[] : [];
 
-    let reply: string, adjustmentId: string | null = null;
+    let reply: string, adjustmentId: string | null = null, page: PageId | null = null;
     if (urgent) { reply = urgent; await logCoach(user.id, { outcome: "safety_reply" }); }
     else {
       const context = await buildContext(runner);
@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
         return no(e.code === "refused" ? 422 : 503, ERRORS[e.code]);
       }
       reply = answer.data.reply.slice(0, 11000);
+      page = answer.data.page;
       if (answer.data.action && context.plan?.status === "active") {
         const r = await propose(runner, context.plan.id, answer.data.action, context.codes);
         adjustmentId = r.id;
@@ -60,10 +61,10 @@ export async function POST(request: NextRequest) {
     conversationId ??= (await must(db.from("coach_conversations").insert({ user_id: user.id, title: message.replace(/\s+/g, " ").slice(0, 80) }).select("id").single())).id;
     // Messages are written by the server only, so an answer can never be forged.
     const now = Date.now();
-    await must(admin().from("coach_messages").insert([{ conversation_id: conversationId, user_id: user.id, role: "user", content: message, created_at: new Date(now).toISOString() }, { conversation_id: conversationId, user_id: user.id, role: "assistant", content: reply, adjustment_id: adjustmentId, created_at: new Date(now + 1).toISOString() }]));
+    await must(admin().from("coach_messages").insert([{ conversation_id: conversationId, user_id: user.id, role: "user", content: message, created_at: new Date(now).toISOString() }, { conversation_id: conversationId, user_id: user.id, role: "assistant", content: reply, adjustment_id: adjustmentId, suggested_page: page, created_at: new Date(now + 1).toISOString() }]));
     await must(admin().from("coach_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("user_id", user.id));
     const adjustment = adjustmentId ? await loadAdjustment(runner, adjustmentId) : null;
-    return NextResponse.json({ conversationId, reply, adjustment });
+    return NextResponse.json({ conversationId, reply, adjustment, page });
   } catch (e) {
     await logError("coach", e);
     return no(500, "Something went wrong on our side. Please try again.");

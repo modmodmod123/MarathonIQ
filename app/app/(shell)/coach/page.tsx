@@ -26,8 +26,8 @@ export default async function Page({ searchParams }: PageProps<"/app/coach">) {
   const current = c.success ? conversations.find((x) => x.id === c.data) ?? null : null;
   let initial: Message[] = [];
   if (current) {
-    const [rows, workouts] = await Promise.all([must(db.from("coach_messages").select("id, role, content, plan_adjustments(*)").eq("conversation_id", current.id).order("created_at").limit(200)), loadWorkouts(runner, addDays(today, -21), addDays(today, 42))]);
-    initial = rows.map((m) => { const a = m.plan_adjustments; return { id: m.id, role: m.role as "user", content: m.content, adjustment: a?.status === "pending" ? describeAdjustment(a, workouts) : null, outcome: a && a.status !== "pending" ? `${a.title}: ${a.status === "applied" ? "applied to your plan" : a.status === "dismissed" ? "you kept your plan as it was" : "no longer relevant"}.` : null }; });
+    const [rows, workouts] = await Promise.all([must(db.from("coach_messages").select("id, role, content, suggested_page, plan_adjustments(*)").eq("conversation_id", current.id).order("created_at").limit(200)), loadWorkouts(runner, addDays(today, -21), addDays(today, 42))]);
+    initial = rows.map((m) => { const a = m.plan_adjustments; return { id: m.id, role: m.role as "user", content: m.content, page: m.suggested_page as Message["page"], adjustment: a?.status === "pending" ? describeAdjustment(a, workouts) : null, outcome: a && a.status !== "pending" ? `${a.title}: ${a.status === "applied" ? "applied to your plan" : a.status === "dismissed" ? "you kept your plan as it was" : "no longer relevant"}.` : null }; });
   }
   return <>{header}<Chat initial={initial} conversationId={current?.id ?? null} conversations={conversations} draft={typeof q.ask === "string" ? q.ask.slice(0, 500) : ""} left={Math.max(0, limits.coach_messages_per_month - used)} /></>;
 }

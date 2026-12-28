@@ -45,7 +45,7 @@ describe("what runners cannot change themselves", () => {
     expect((await a.db.from("user_roles").insert({ user_id: a.user.id, role: "admin" })).error?.code).toBe("42501");
     expect((await a.db.from("profiles").update({ is_demo: true }).eq("user_id", a.user.id)).error?.code).toBe("42501");
   });
-  it.each(["save_training_plan", "apply_adjustment", "admin_stats", "purge_expired_data", "check_rate_limit"])("cannot call %s", async (fn) => {
+  it.each(["save_training_plan", "apply_adjustment", "admin_stats", "admin_funnel", "purge_expired_data", "check_rate_limit"])("cannot call %s", async (fn) => {
     const args = { save_training_plan: { p_user: a.user.id, p_goal: a.user.id, p_plan: {}, p_workouts: [] }, apply_adjustment: { p_user: a.user.id, p_adjustment: a.user.id, p_workouts: [] }, check_rate_limit: { p_key: "x", p_max: 1, p_window_seconds: 1 } }[fn] ?? {};
     expect((await a.db.rpc(fn as never, args as never)).error?.code).toBe("42501");
   });

@@ -14,6 +14,7 @@ import { must } from "@/lib/services/profile";
 import { loadActivities, loadWorkouts } from "@/lib/services/training";
 import { addDays, addMonths, firstOfMonth, mondayOf } from "@/lib/training/dates";
 import { predictMarathon, RACE_KM, RACE_LABEL } from "@/lib/training/paces";
+import { summarise } from "@/lib/training/report";
 import { byMonth, byWeek, isRunActivity, recentBase } from "@/lib/training/stats";
 import { RUN_TYPES, type RaceDistance, type RacePerformance } from "@/lib/training/types";
 import { distanceUnit, formatClock, formatDistance, formatPace, formatPaceRange, localiseText, toDisplayDistance, toDisplayPace } from "@/lib/units";
@@ -49,10 +50,18 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
   const best = (["5k", "10k", "half", "marathon"] as const).map((k) => ({ k, r: races.filter((r) => r.distance_type === k).sort((a, b) => a.finish_seconds - b.finish_seconds)[0] }));
   const runs = all.filter(isRunActivity), farthest = runs.filter((a) => a.km).sort((a, b) => b.km! - a.km!)[0], biggest = all.length ? byWeek(all, all.at(-1)!.date, today).sort((a, b) => b.km - a.km)[0] : null;
 
+  const s = summarise(activities, workouts, from, today, today);
+
   return (
     <div className="space-y-6">
-      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect."><AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader>
+      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect.">{full && <Button variant="secondary" asChild><Link href="/app/progress/report">Training report</Link></Button>}<AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader>
       <nav aria-label="Date range" className="-mt-2 inline-flex flex-wrap rounded-md border p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2 text-[15px] font-medium sm:px-3.5", k === range ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
+      <Card aria-label="Summary"><dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        <Metric label="Runs a week" value={s.runs ? s.runsPerWeek : "–"} note={s.runs ? `${s.runs} in ${RANGES[range][0]}` : "No runs yet"} />
+        <Metric label="Average pace" value={s.pace ? formatPace(s.pace, units) : "–"} note="All timed runs" />
+        <Metric label="Training intensity" value={s.effort.easy == null ? "–" : `${s.effort.easy}% easy`} note={s.effort.easy == null ? "Needs runs with an effort score" : `${s.effort.moderate}% moderate, ${s.effort.hard}% hard, by time`} />
+        <Metric label="Consistency" value={s.due ? `${Math.round((s.done / s.due) * 100)}%` : "–"} note={s.due ? `${s.done} of ${s.due} planned sessions` : "Appears after your first planned sessions"} />
+      </dl></Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart title="Weekly mileage" description="Total distance run each week" kind="bar" unit={unit} data={weekly} empty="Log a run to see your weekly distance." />
         <Chart title="Workout completion" description="Share of planned sessions done each week" kind="bar" unit="Done" max={100} data={completion} empty="Appears after your first planned sessions." />

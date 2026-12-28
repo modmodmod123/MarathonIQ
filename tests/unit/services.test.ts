@@ -13,7 +13,7 @@ process.env.INTEGRATION_ENCRYPTION_KEY = Buffer.alloc(32, 1).toString("base64");
 describe("coach safety", () => {
   it.each(["I had chest pain on my run", "I nearly fainted, then I fainted", "I passed out after 10k", "sudden shortness of breath", "I want to kill myself", "I've been making... make myself sick after meals"])("answers without the AI: %s", (t) => expect(redFlag(t)).not.toBeNull());
   it.each(["How do I pace my long run?", "My calves are sore", "I'm out of breath on hills", "This tempo is killing me", "I died at 30 km last year"])("lets normal questions through: %s", (t) => expect(redFlag(t)).toBeNull());
-  it("discards anything that is not the agreed format", () => { for (const t of ["", "hello", "{}", '{"reply":"","refer":false,"action":null}', '{"reply":"x","refer":false,"action":{"type":"delete_plan"}}']) expect(() => parseReply(t)).toThrow(); });
+  it("discards anything that is not the agreed format", () => { for (const t of ["", "hello", "{}", '{"reply":"","refer":false,"page":null,"action":null}', '{"reply":"x","refer":false,"page":null,"action":{"type":"delete_plan"}}']) expect(() => parseReply(t)).toThrow(); });
   it("only maps known sessions and sensible amounts", () => {
     const codes = new Map([["S1", { id: "w1" }]]), a = { type: "scale" as const, workout: "S1", to_date: null, factor: 0.7, title: "", reason: "" };
     expect(toChange(a, codes)).toEqual({ type: "scale", workoutId: "w1", factor: 0.7 });

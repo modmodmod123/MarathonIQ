@@ -21,8 +21,8 @@ export function startStubs(port = 4010) {
       const today = q.match(/Today:.*?\((\d{4}-\d\d-\d\d)\)/)?.[1] ?? "";
       const easy = [...q.matchAll(/^(S\d+) \| (\d{4}-\d\d-\d\d).*?km.*\| planned$/gm)].find((m) => m[2] > today);
       const out = /broken/.test(question) ? "this is not json" : JSON.stringify(/shorten/i.test(question) && easy
-        ? { reply: "You have had a busy week, so a shorter run makes sense. Check the change below.", refer: false, action: { type: "scale", workout: easy[1], to_date: null, factor: 0.7, title: "Shorten your next run", reason: "It keeps the habit going while you recover." } }
-        : { reply: "Easy runs build endurance without wearing you out.\n\n- Keep the effort light\n- You should be able to chat", refer: false, action: null });
+        ? { reply: "You have had a busy week, so a shorter run makes sense. Check the change below.", refer: false, page: null, action: { type: "scale", workout: easy[1], to_date: null, factor: 0.7, title: "Shorten your next run", reason: "It keeps the habit going while you recover." } }
+        : { reply: "Easy runs build endurance without wearing you out.\n\n- Keep the effort light\n- You should be able to chat", refer: false, page: /goal/i.test(question) ? "goal" : null, action: null });
       return json({ id: "msg_1", type: "message", role: "assistant", model: "stub", content: [{ type: "text", text: out }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 900, output_tokens: 60 } });
     }
     json({ error: { message: `No stub for ${req.method} ${url}` } }, 404);

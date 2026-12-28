@@ -23,7 +23,7 @@ const useActive = () => { const path = usePathname(); return (href: string) => p
 export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const active = useActive();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-surface px-3 py-5 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-surface px-3 py-5 lg:flex print:hidden">
       <Link href="/app/dashboard" className="px-3" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
       <nav aria-label="Main" className="mt-8 flex-1 overflow-y-auto">
         {[MAIN, ACCOUNT].map((group, g) => (
@@ -41,7 +41,7 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
 }
 export function TopBar({ name, email, unread, children }: { name: string; email: string; unread: number; children?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-bg px-4 sm:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-bg px-4 sm:px-8 print:hidden">
       <Link href="/app/dashboard" className="lg:hidden" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
       <div className="hidden min-w-0 lg:block">{children}</div>
       <div className="flex items-center gap-1">
@@ -64,7 +64,7 @@ export function BottomNav() {
   const active = useActive(), more = [...MAIN, ...ACCOUNT].filter((i) => !BOTTOM.includes(i));
   const cell = "flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium";
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
       {BOTTOM.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={cn(cell, active(href) ? "text-ink [&_svg]:text-lime" : "text-soft")}><Icon className="size-5" aria-hidden />{label}</Link>)}
       <Menu>
         <MenuTrigger className={cn(cell, more.some((i) => active(i.href)) ? "text-ink [&_svg]:text-lime" : "text-soft")}><MenuIcon className="size-5" aria-hidden />More</MenuTrigger>

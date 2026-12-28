@@ -16,7 +16,7 @@ ${LEGAL.entity ?? "[Company name and address to be added]"} runs Marathon IQ and
 - **Health information, only with your consent.** Height, weight, heart rate, sleep, check-ins, injuries and pain reports.
 - **Coach conversations,** if you use the AI coach.
 - **Billing.** Your subscription status and Stripe customer number. Stripe holds your card details. We never see them.
-- **Use of the app.** Simple events such as "plan generated". They never contain health values.
+- **Use of the app.** Simple events such as "plan generated". They never contain health values. We also count visits to the sign-up page, without anything that identifies the visitor.
 
 When you import a GPX or TCX file, we keep distance, time, date and heart rate. We do not store your route.
 

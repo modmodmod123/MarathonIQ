@@ -91,14 +91,14 @@ export type Database = {
                   ]
                 },"coach_messages": {
                   Row: {
-                    "adjustment_id": string | null,"content": string,"conversation_id": string,"created_at": string,"id": string,"role": string,"user_id": string
+                    "adjustment_id": string | null,"content": string,"conversation_id": string,"created_at": string,"id": string,"role": string,"suggested_page": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "adjustment_id"?: string | null,"content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"role": string,"user_id": string
+                    "adjustment_id"?: string | null,"content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"role": string,"suggested_page"?: string | null,"user_id": string
                   }
                   Update: {
-                    "adjustment_id"?: string | null,"content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"role"?: string,"user_id"?: string
+                    "adjustment_id"?: string | null,"content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"role"?: string,"suggested_page"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -512,6 +512,8 @@ isOneToOne: false
               "category": string,"description": string,"free_access": boolean,"reading_time": number,"reviewed_at": string,"slug": string,"title": string
             }[]
                            },
+"admin_funnel":
+{ Args: never; Returns: Json },
 "admin_stats":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

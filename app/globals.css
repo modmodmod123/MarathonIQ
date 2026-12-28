@@ -43,6 +43,11 @@
     *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 }
+/* Printed reports are dark on white, without navigation. */
+@media print {
+  :root { --color-bg: #FFFFFF; --color-surface: #FFFFFF; --color-card: #FFFFFF; --color-elevated: #FFFFFF; --color-ink: #111614; --color-soft: #4A534E; --color-line: #C9D0CC; }
+  html { color-scheme: light; }
+}
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @utility animate-rise { animation: rise 160ms ease-out; }
