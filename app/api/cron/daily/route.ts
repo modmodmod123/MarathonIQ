@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { sync } from "@/lib/integrations/service";
 import type { ProviderId } from "@/lib/integrations/providers";
 import { dailyRefresh } from "@/lib/services/notifications";
+import { retryContracts } from "@/lib/services/contracts";
 import { must } from "@/lib/services/profile";
 import type { Ctx } from "@/lib/services/training";
 import { admin } from "@/lib/supabase/admin";
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
     }
   };
   await must(db.rpc("purge_expired_data"));
+  try { await retryContracts(); } catch (e) { await logError("cron_contracts", e); }
   const linked = await must(db.from("integrations").select("user_id, provider").in("connection_status", ["connected", "error"]).limit(5000));
   await run(linked, "cron_sync", (i) => sync(i.user_id, i.provider as ProviderId), "synced");
   const plans = await must(db.from("training_plans").select("user_id").eq("status", "active").limit(20000));

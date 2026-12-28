@@ -1,5 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { sendMessage } from "@/actions/contact";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ export function ContactForm({ email }: { email: string }) {
       <Field label="Topic" error={e.topic?.message}>{(a) => <Select {...a} {...form.register("topic")}>{Object.entries(TOPICS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>}</Field>
       <Field label="Message" hint="Please leave out medical details." error={e.message?.message}>{(a) => <Textarea {...a} className="min-h-40" {...form.register("message")} />}</Field>
       <div className="hidden" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" {...form.register("website")} /></label></div>
+      <p className="text-sm text-soft">We use your name, email address and message only to answer you, and delete them 24 months after we close your request. See the <Link className="underline underline-offset-4" href="/privacy">privacy policy</Link>.</p>
       {send.result && !send.result.ok && <FormMessage result={send.result} />}
       <Button type="submit" loading={send.pending}>Send message</Button>
     </form>

@@ -6,10 +6,6 @@ export const fromDisplayDistance = (d: number, u: Units) => (u === "metric" ? d 
 export const toDisplayPace = (secPerKm: number, u: Units) => (u === "metric" ? secPerKm : secPerKm * KM_PER_MILE);
 export const fromDisplayPace = (sec: number, u: Units) => (u === "metric" ? sec : sec / KM_PER_MILE);
 export const distanceUnit = (u: Units) => (u === "metric" ? "km" : "mi");
-export const kgToLb = (kg: number) => kg * 2.2046226218;
-export const lbToKg = (lb: number) => lb / 2.2046226218;
-export const cmToIn = (cm: number) => cm / 2.54;
-export const inToCm = (i: number) => i * 2.54;
 const trim = (n: number, dp: number) => String(Number(n.toFixed(dp)));
 
 export const formatDistance = (km: number | null | undefined, u: Units, dp = 1) => (km == null ? "–" : `${trim(toDisplayDistance(km, u), dp)} ${distanceUnit(u)}`);

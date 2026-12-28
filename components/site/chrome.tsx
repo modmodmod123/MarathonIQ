@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/overlay";
 import { Wordmark } from "@/components/ui/surface";
+import { BusinessDetails } from "@/components/site/business";
 import { cn } from "@/lib/cn";
+import { LEGAL } from "@/lib/legal";
 
 const LINKS = [["/how-it-works", "How it works"], ["/features", "Features"], ["/pricing", "Pricing"]] as const;
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
@@ -20,12 +22,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       </div></div></header>
   );
 }
-const FOOT = [["/how-it-works", "How it works"], ["/features", "Features"], ["/pricing", "Pricing"], ["/faq", "FAQ"], ["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]] as const;
+const FOOT = [["/how-it-works", "How it works"], ["/features", "Features"], ["/pricing", "Pricing"], ["/faq", "FAQ"], ["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/cookies", "Cookies"], ["/accessibility", "Accessibility"]] as const;
 export function SiteFooter() {
   return (
     <footer className="wrap-page py-12 sm:py-16">
       <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6"><Wordmark className="text-2xl" /><nav aria-label="Footer"><ul className="flex flex-wrap gap-x-6">{FOOT.map(([href, label]) => <li key={href}><Link href={href} className="inline-flex min-h-11 items-center text-[15px] text-soft hover:text-ink">{label}</Link></li>)}</ul></nav></div>
-      <p className="mt-10 max-w-xl text-sm text-soft">Marathon IQ gives general training guidance. It is not a medical service. Speak to a doctor before you start if you have a health condition.</p>
+      {LEGAL.entity && <BusinessDetails className="mt-10 max-w-xl text-sm text-soft" />}
+      <p className={cn("max-w-xl text-sm text-soft", LEGAL.entity ? "mt-4" : "mt-10")}>Marathon IQ gives general training guidance. It is not a medical service. Speak to a doctor before you start if you have a health condition.</p>
     </footer>
   );
 }

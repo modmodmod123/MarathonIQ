@@ -9,25 +9,19 @@ export const RACES = ["5k", "10k", "half", "marathon"] as const satisfies readon
 export const FITNESS_METRICS = ["resting_hr", "max_hr", "hrv", "vo2max", "lactate_threshold_hr", "lactate_threshold_pace", "cadence"] as const;
 export type FitnessMetric = (typeof FITNESS_METRICS)[number];
 export const SOURCES = ["measured", "estimated", "self_reported"] as const;
-export const RECOVERY_OPTIONS = ["Full rest days", "Easy walking", "Gentle cycling or swimming", "Stretching or yoga", "Massage or foam rolling"] as const;
 
 /** `raceDate` is the date already saved, which stays valid as race day gets closer. */
 export interface Ctx { units: Units; today: string; raceDate?: string | null }
 
 /** One schema per onboarding step, shared by the browser form, the profile editor and the server. */
 export const stepSchemas = {
-  personal: ({ units, today }: Ctx) => z.object({
+  personal: ({ today }: Ctx) => z.object({
     first_name: z.string().trim().min(1, "Enter your first name.").max(60, "Keep this under 60 characters."),
     date_of_birth: f.date("Enter your date of birth.").refine((d) => ageOn(d, today) >= 18, "Marathon IQ is for runners aged 18 or over.").refine((d) => ageOn(d, today) <= 100, "Check the year of birth."),
-    height: f.height(units), weight: f.weight(units),
-    body_fat: f.num("body fat", 3, 60, "%"),
-    sex_information: f.optionalOneOf(["female", "male", "intersex"]),
-    gender_information: f.optionalText(60),
     health_consent: z.boolean(),
   }),
   background: ({ units, today }: Ctx) => z.object({
     experience_level: f.oneOf(["beginner", "novice", "intermediate", "advanced"], "Choose the description closest to you."),
-    years_running: f.num("years running", 0, 80, "years"),
     marathons_completed: f.num("marathons completed", 0, 1000, "", undefined, true),
     runs_per_week: f.num("runs per week", 0, 14, "", undefined, true),
     weekly_distance: f.distance("weekly distance", 0, 250, units),
@@ -59,8 +53,7 @@ export const stepSchemas = {
     sleep_duration: f.num("sleep", 2, 14, "hours"),
     sleep_quality: z.number().int().min(1).max(5).nullable(), training_fatigue: z.number().int().min(1).max(5).nullable(),
     current_limitation: f.oneOf(["none", "managing", "limiting"], "Choose the option that fits today."),
-    limitation_notes: f.optionalText(1000), injury_history: f.optionalText(1000),
-    recovery_preferences: z.array(z.enum(RECOVERY_OPTIONS)).max(RECOVERY_OPTIONS.length),
+    has_injury_history: z.boolean(),
   }),
   availability: () => z.object({
     available_days: z.array(z.number().int().min(0).max(6)).min(3, "Choose at least 3 days. Marathon training is not sensible on fewer.").max(7).transform((d) => [...new Set(d)].sort()),

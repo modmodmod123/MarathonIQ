@@ -72,7 +72,7 @@ export function OnboardingStep({ step, reached, forms, units, today, healthConse
               </section>
             ))}
           </div>
-          <div className="flex justify-between">{back}<Button loading={moving} onClick={() => advance(10)}>This is right</Button></div>
+          <div className="flex justify-between">{back}<Button loading={moving} onClick={() => advance(10)}>These details are correct</Button></div>
         </div>
       )}
       {step === 10 && preview && (

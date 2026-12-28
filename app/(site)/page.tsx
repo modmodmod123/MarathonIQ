@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
       <Section><Heading title="Open it. Know what to run." className="mb-12 sm:mb-16" />
         <figure><SessionPanel as="h3" when="Sunday" title={today.title} distance={formatDistance(today.target_distance, "metric")} time={formatDuration(today.target_duration_seconds)} target={<TargetLine w={today} units="metric" className="mt-5 font-semibold" />} /><figcaption className="mt-3 text-sm text-soft">From the plan of the runner chasing a faster time.</figcaption></figure>
         <div className="mt-20 grid gap-x-16 gap-y-16 sm:mt-28 lg:grid-cols-2">
-          <div><h3 className="display text-3xl sm:text-5xl">Life happens. Your plan adjusts.</h3><p className="mt-5 max-w-md text-lg text-soft">Miss a long run or sleep badly for a week, and it suggests a way back. Nothing changes until you say yes.</p></div>
+          <div><h3 className="display text-3xl sm:text-5xl">Life happens. Your plan adjusts.</h3><p className="mt-5 max-w-md text-lg text-soft">Miss a long run or sleep badly for a week, and it suggests a way back. Nothing changes until you say yes. Part of Premium.</p></div>
           <div><h3 className="display text-3xl sm:text-5xl">A coach that has read your plan.</h3><p className="mt-5 max-w-md text-lg text-soft">Ask why today is easy, or what to do when Thursday falls apart. The AI coach answers from your own training. Part of Premium.</p></div>
         </div></Section>
 

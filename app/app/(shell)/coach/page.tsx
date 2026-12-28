@@ -18,7 +18,7 @@ import { addDays } from "@/lib/training/dates";
 export const metadata: Metadata = { title: "Coach" };
 export default async function Page({ searchParams }: PageProps<"/app/coach">) {
   const runner = await requireOnboarded(), { db, user, limits, today } = runner, q = await searchParams;
-  const header = <PageHeader title="Coach" description="Answers based on your own plan and training." />;
+  const header = <PageHeader title="Coach" description="An AI that answers from your own plan and training." />;
   if (!limits.coach_messages_per_month) return <>{header}<EmptyState icon={MessageSquareText} title="The AI coach is part of Premium" action={<Button asChild><Link href="/app/subscription">See plans</Link></Button>}>Ask why a session is there, how to handle a busy week, or how to pace your long run. The coach sees your plan and logged training, and can suggest changes for you to approve.</EmptyState></>;
   if (!env.coachEnabled || !(await flag("coach"))) return <>{header}<EmptyState icon={MessageSquareText} title="The coach is not available at the moment" action={<Button variant="secondary" asChild><Link href="/app/academy">Browse the Academy</Link></Button>}>Your plan, check-ins and suggestions keep working without it. For training questions, the Academy covers pacing, fuelling, recovery and more.</EmptyState></>;
   const consent = await must(db.from("user_consents").select("granted").eq("user_id", user.id).eq("consent_type", "ai_coach").maybeSingle());

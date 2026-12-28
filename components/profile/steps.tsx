@@ -1,5 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { saveProfileStep } from "@/actions/profile";
@@ -12,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { HOW_LABEL } from "@/lib/metrics";
 import { DAY_NAMES } from "@/lib/training/dates";
 import { distanceUnit, type Units } from "@/lib/units";
-import { RACES, RECOVERY_OPTIONS, SOURCES, stepSchemas, type StepInput, type StepName } from "@/lib/validation/profile";
+import { RACES, SOURCES, stepSchemas, type StepInput, type StepName } from "@/lib/validation/profile";
 
 type Form<S extends StepName> = UseFormReturn<StepInput<S> & FieldValues, unknown, any>;
 export interface StepProps { step: StepName; defaults: StepInput<StepName>; units: Units; today: string; healthConsent: boolean; submitLabel: string; onSaved: (r: { next: number; needsReview: boolean } | undefined) => void; back?: ReactNode }
@@ -43,7 +44,6 @@ const err = (form: UseFormReturn<any, unknown, any>, path: string): string | und
   return e?.message;
 };
 const Grid = ({ children, cols = 2 }: { children: ReactNode; cols?: 2 | 3 }) => <div className={cn("grid items-start gap-5", cols === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>{children}</div>;
-const Why = ({ children }: { children: ReactNode }) => <p className="border-l-2 border-line pl-3 text-sm text-soft">{children}</p>;
 
 /** Text input with an "I don't know" switch that clears and disables it. */
 function Known({ form, name, label, hint, suffix, optional, ...rest }: { form: UseFormReturn<any, unknown, any>; name: string; label: string; hint?: string; suffix?: string; optional?: boolean; placeholder?: string; inputMode?: "decimal" | "numeric" | "text" }) {
@@ -59,32 +59,18 @@ function Known({ form, name, label, hint, suffix, optional, ...rest }: { form: U
 }
 const NoConsent = () => <Notice title="Health data is switched off">You chose not to share health information, so there is nothing to fill in here. Your plan will rely on your running history and availability. You can switch this on in About you.</Notice>;
 
-function Personal({ form, units }: BodyProps<"personal">) {
-  const { register, watch } = form, consent = watch("health_consent");
+function Personal({ form }: BodyProps<"personal">) {
+  const { register } = form;
   return (
     <>
       <Grid>
         <Field label="First name" error={err(form, "first_name")}>{(a) => <Input {...a} autoComplete="given-name" {...register("first_name")} />}</Field>
-        <Field label="Date of birth" hint="Sets how often we schedule recovery weeks." error={err(form, "date_of_birth")}>{(a) => <Input {...a} type="date" autoComplete="bday" {...register("date_of_birth")} />}</Field>
+        <Field label="Date of birth" hint="Confirms you are 18 or over, and sets how often we schedule recovery weeks." error={err(form, "date_of_birth")}>{(a) => <Input {...a} type="date" autoComplete="bday" {...register("date_of_birth")} />}</Field>
       </Grid>
       <div className="rounded-lg border bg-surface p-4">
-        <Checkbox {...register("health_consent")} label={<strong className="font-semibold">Use my health information to personalise training</strong>}
-          hint="This covers weight, heart rate, sleep, check-ins and injuries. It is used only for your plan and insights, never sold, and never used for advertising. You can withdraw this at any time, which deletes the data. Without it you still get a plan." />
+        <Checkbox {...register("health_consent")} label={<strong className="font-semibold">I agree that Marathon IQ may use my health information to personalise my training</strong>}
+          hint={<>Optional. This covers heart rate, fitness test values, sleep, check-ins, pain and injuries. We use it for your plan, readiness and charts, and never sell it or use it for advertising. You can withdraw at any time in Settings, which deletes the data. Without it you still get a plan. <Link href="/privacy" target="_blank" className="underline underline-offset-4">Privacy policy<span className="sr-only"> (opens in a new tab)</span></Link></>} />
       </div>
-      {consent && (
-        <>
-          <Grid>
-            <Field label="Height" optional error={err(form, "height")}>{(a) => <Input {...a} inputMode="decimal" suffix={units === "metric" ? "cm" : "in"} {...register("height")} />}</Field>
-            <Field label="Weight" optional error={err(form, "weight")}>{(a) => <Input {...a} inputMode="decimal" suffix={units === "metric" ? "kg" : "lb"} {...register("weight")} />}</Field>
-          </Grid>
-          <Why>Height and weight add context to your records. They never decide how hard you train, and we never set weight-loss targets.</Why>
-          <Grid>
-            <Field label="Body fat" optional error={err(form, "body_fat")}>{(a) => <Input {...a} inputMode="decimal" suffix="%" {...register("body_fat")} />}</Field>
-            <Field label="Sex, for physiology" optional hint="Can help interpret fitness test results." error={err(form, "sex_information")}>{(a) => <Select {...a} {...register("sex_information")}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="intersex">Intersex</option></Select>}</Field>
-            <Field label="Gender identity" optional hint="In your own words. Never used in training calculations." error={err(form, "gender_information")}>{(a) => <Input {...a} autoComplete="off" {...register("gender_information")} />}</Field>
-          </Grid>
-        </>
-      )}
     </>
   );
 }
@@ -97,8 +83,7 @@ function Background({ form, units, today }: BodyProps<"background">) {
         { value: "novice", label: "Regular runner", hint: "Running most weeks, new to structured training" },
         { value: "intermediate", label: "Experienced", hint: "Comfortable with tempo runs or intervals, training for times" },
         { value: "advanced", label: "Advanced", hint: "Years of structured training and high weekly mileage" }]} />
-      <Grid cols={3}>
-        <Field label="Years running" optional error={err(form, "years_running")}>{(a) => <Input {...a} inputMode="decimal" {...register("years_running")} />}</Field>
+      <Grid>
         <Field label="Marathons finished" optional error={err(form, "marathons_completed")}>{(a) => <Input {...a} inputMode="numeric" {...register("marathons_completed")} />}</Field>
         <Field label="Runs per week" optional error={err(form, "runs_per_week")}>{(a) => <Input {...a} inputMode="numeric" {...register("runs_per_week")} />}</Field>
       </Grid>
@@ -146,7 +131,7 @@ function Metrics({ form, units, today, healthConsent }: BodyProps<"metrics">) {
   );
 }
 function Recovery({ form, healthConsent }: BodyProps<"recovery">) {
-  const { register, watch, setValue } = form, limit = watch("current_limitation"), prefs = watch("recovery_preferences") as string[];
+  const { register, watch, setValue } = form, limit = watch("current_limitation");
   return (
     <>
       {healthConsent ? (
@@ -159,14 +144,9 @@ function Recovery({ form, healthConsent }: BodyProps<"recovery">) {
           <Choices columns={3} legend="Any injury or physical limitation right now?" name="current_limitation" value={limit} onChange={(v) => setValue("current_limitation", v as "none", { shouldValidate: true })} error={err(form, "current_limitation")} options={[
             { value: "none", label: "None" }, { value: "managing", label: "Managing something", hint: "I can run normally, with care" }, { value: "limiting", label: "It affects my running", hint: "It changes how, or how much, I run" }]} />
           {limit === "limiting" && <Notice tone="warning" title="Please have this assessed first">See a doctor or physiotherapist before starting marathon training. We will begin gently, but we cannot judge whether it is safe for you to run.</Notice>}
-          {(limit === "managing" || limit === "limiting") && <Field label="Anything to note about it?" optional hint="A few words are enough. Please leave out medical details you would not want stored." error={err(form, "limitation_notes")}>{(a) => <Textarea {...a} {...register("limitation_notes")} />}</Field>}
-          <Field label="Past running injuries" optional hint="For example: shin splints in 2024. This adds more low-impact options to your plan." error={err(form, "injury_history")}>{(a) => <Textarea {...a} {...register("injury_history")} />}</Field>
+          <Checkbox {...register("has_injury_history")} label="I have had a running injury before" hint="Adds more low-impact options to your plan. We do not need to know what it was." />
         </>
       ) : <NoConsent />}
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">How do you like to recover? <span className="font-normal text-soft">(optional)</span></legend>
-        <div className="grid sm:grid-cols-2">{RECOVERY_OPTIONS.map((o) => <Checkbox key={o} label={o} checked={prefs.includes(o)} onChange={(e) => setValue("recovery_preferences", (e.target.checked ? [...prefs, o] : prefs.filter((x) => x !== o)) as never)} />)}</div>
-      </fieldset>
     </>
   );
 }
@@ -202,7 +182,7 @@ function Availability({ form }: BodyProps<"availability">) {
         <Field label="Strength equipment">{(a) => <Select {...a} {...register("strength_access")}><option value="none">None, bodyweight only</option><option value="home">Some at home</option><option value="gym">Gym access</option></Select>}</Field>
         <Field label="Where will you run?">{(a) => <Select {...a} {...register("environment")}><option value="outdoor">Outdoors</option><option value="treadmill">Treadmill</option><option value="both">Both</option></Select>}</Field>
       </Grid>
-      <Field label="Work or schedule constraints" optional hint="Your coach can take this into account. The schedule itself uses the days above." error={err(form, "schedule_constraints")}>{(a) => <Textarea {...a} placeholder="For example: night shifts every third week" {...register("schedule_constraints")} />}</Field>
+      <Field label="Work or schedule constraints" optional hint="Only the AI coach uses this, if you turn it on. The schedule itself uses the days above. Please leave out health details." error={err(form, "schedule_constraints")}>{(a) => <Textarea {...a} placeholder="For example: night shifts every third week" {...register("schedule_constraints")} />}</Field>
     </>
   );
 }

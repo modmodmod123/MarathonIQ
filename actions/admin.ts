@@ -60,6 +60,11 @@ export async function setFlag(key: string, enabled: boolean): Promise<ActionResu
   if (!/^[a-z0-9_]{2,60}$/.test(key) || typeof enabled !== "boolean") return fail(GENERIC);
   return audited(enabled ? "flag_on" : "flag_off", key, () => must(admin().from("feature_flags").update({ enabled }).eq("key", key)), `${key} is ${enabled ? "on" : "off"}.`);
 }
+export async function markRefunded(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  if (!z.uuid().safeParse(id).success) return fail(GENERIC);
+  return audited("cancellation_refunded", id, () => must(admin().from("contract_cancellations").update({ refunded_at: new Date().toISOString() }).eq("id", id).is("refunded_at", null)), "Marked as refunded.");
+}
 export async function setSupportStatus(id: string, status: string): Promise<ActionResult> {
   await requireAdmin();
   const p = z.object({ id: z.uuid(), status: z.enum(["open", "in_progress", "closed"]) }).safeParse({ id, status });

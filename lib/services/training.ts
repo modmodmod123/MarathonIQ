@@ -67,7 +67,7 @@ export function toRunnerInput(d: RunnerData, activities: Activity[], today: stri
     races: d.races.map((r) => ({ distance: r.distance_type as "5k", seconds: r.finish_seconds, date: r.race_date })), marathonsCompleted: d.background.marathons_completed ?? 0,
     availableDays: d.availability.available_days, longRunDay: d.availability.long_run_day, sessionMinutes: d.availability.session_minutes, longRunMinutes: d.availability.long_run_minutes,
     strengthAccess: d.availability.strength_access as "none", treadmillOnly: d.availability.environment === "treadmill",
-    limitation: (d.background.current_limitation ?? "none") as "none", hasInjuryHistory: Boolean(d.background.injury_history), fatigue: n("training_fatigue"), sleepHours: n("sleep_duration"),
+    limitation: (d.background.current_limitation ?? "none") as "none", hasInjuryHistory: Boolean(d.background.has_injury_history), fatigue: n("training_fatigue"), sleepHours: n("sleep_duration"),
     restingHr: n("resting_hr"), maxHr: hr("max_hr"), thresholdHr: hr("lactate_threshold_hr"), recentLoggedWeeklyKm: base.weeklyKm, recentLoggedLongestKm: base.longestKm,
     goal: {
       type: d.goal.goal_type as "finish", raceName: d.goal.race_name, raceDate: d.goal.race_date, targetSeconds: d.goal.target_finish_seconds,

@@ -24,9 +24,9 @@ export function IntegrationList({ providers, returnTo }: { providers: ProviderVi
               <p className="mt-1 text-[15px] text-soft">{p.reason ?? p.brings}{linked && (p.lastSync ? <> {p.push ? "Last data received" : "Last successful sync"}: {relativeTime(p.lastSync).replace("Just", "just")}.</> : p.push && p.state === "connected" ? <> Nothing has arrived yet. Runs from before you connected are not sent, so import those from files.</> : null)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              {(p.state === "available" || p.state === "expired") && <Button variant="secondary" size="sm" asChild><a href={`/api/integrations/${p.id}/connect?return=${encodeURIComponent(returnTo)}`}>{p.state === "expired" ? "Reconnect" : "Connect"}</a></Button>}
-              {(p.state === "connected" || p.state === "error") && <Button variant="secondary" size="sm" loading={sync.pending} onClick={() => sync.run(p.id)}>{p.push ? "Check connection" : "Sync now"}</Button>}
-              {linked && <Confirm trigger={<Button variant="ghost" size="sm" loading={off.pending}>Disconnect</Button>} title={`Disconnect ${p.name}?`} description="We will stop syncing and delete our access. Data already imported stays in your history until you remove it." confirmLabel="Disconnect" onConfirm={() => off.run(p.id)} />}
+              {(p.state === "available" || p.state === "expired") && <Button variant="secondary" size="sm" asChild><a href={`/api/integrations/${p.id}/connect?return=${encodeURIComponent(returnTo)}`}>{p.state === "expired" ? `Reconnect ${p.name}` : `Connect ${p.name}`}</a></Button>}
+              {(p.state === "connected" || p.state === "error") && <Button variant="secondary" size="sm" loading={sync.pending} onClick={() => sync.run(p.id)}>{p.push ? "Check connection" : "Sync now"}<span className="sr-only"> {p.name}</span></Button>}
+              {linked && <Confirm trigger={<Button variant="ghost" size="sm" loading={off.pending}>Disconnect<span className="sr-only"> {p.name}</span></Button>} title={`Disconnect ${p.name}?`} description="We will stop syncing and delete our access. Data already imported stays in your history until you remove it." confirmLabel="Disconnect" onConfirm={() => off.run(p.id)} />}
             </div>
           </li>
         );

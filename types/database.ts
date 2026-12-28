@@ -115,6 +115,34 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"consent_log": {
+                  Row: {
+                    "consent_type": string,"consent_version": string,"created_at": string,"granted": boolean,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_type": string,"consent_version": string,"created_at"?: string,"granted": boolean,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "consent_type"?: string,"consent_version"?: string,"created_at"?: string,"granted"?: boolean,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"contract_cancellations": {
+                  Row: {
+                    "acknowledged_at": string | null,"billing_stopped_at": string | null,"contract": string,"contract_started_at": string,"email": string,"id": string,"name": string,"refunded_at": string | null,"stripe_customer_id": string | null,"stripe_subscription_id": string,"submitted_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acknowledged_at"?: string | null,"billing_stopped_at"?: string | null,"contract": string,"contract_started_at": string,"email": string,"id"?: string,"name": string,"refunded_at"?: string | null,"stripe_customer_id"?: string | null,"stripe_subscription_id": string,"submitted_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "acknowledged_at"?: string | null,"billing_stopped_at"?: string | null,"contract"?: string,"contract_started_at"?: string,"email"?: string,"id"?: string,"name"?: string,"refunded_at"?: string | null,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string,"submitted_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"daily_checkins": {
                   Row: {
                     "checkin_date": string,"created_at": string,"energy_level": number | null,"id": string,"notes": string | null,"pain_reported": string,"recovery_rating": number | null,"sleep_duration": number | null,"sleep_quality": number | null,"soreness_level": number | null,"stress_level": number | null,"updated_at": string,"user_id": string
@@ -255,14 +283,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "country": string | null,"created_at": string,"date_of_birth": string | null,"first_name": string,"gender_information": string | null,"height": number | null,"id": string,"is_demo": boolean,"onboarding_completed": boolean,"onboarding_step": number,"preferred_units": string,"sex_information": string | null,"timezone": string,"updated_at": string,"user_id": string,"weight": number | null
+                    "created_at": string,"date_of_birth": string | null,"first_name": string,"id": string,"is_demo": boolean,"onboarding_completed": boolean,"onboarding_step": number,"preferred_units": string,"timezone": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "country"?: string | null,"created_at"?: string,"date_of_birth"?: string | null,"first_name": string,"gender_information"?: string | null,"height"?: number | null,"id"?: string,"is_demo"?: boolean,"onboarding_completed"?: boolean,"onboarding_step"?: number,"preferred_units"?: string,"sex_information"?: string | null,"timezone"?: string,"updated_at"?: string,"user_id": string,"weight"?: number | null
+                    "created_at"?: string,"date_of_birth"?: string | null,"first_name": string,"id"?: string,"is_demo"?: boolean,"onboarding_completed"?: boolean,"onboarding_step"?: number,"preferred_units"?: string,"timezone"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "country"?: string | null,"created_at"?: string,"date_of_birth"?: string | null,"first_name"?: string,"gender_information"?: string | null,"height"?: number | null,"id"?: string,"is_demo"?: boolean,"onboarding_completed"?: boolean,"onboarding_step"?: number,"preferred_units"?: string,"sex_information"?: string | null,"timezone"?: string,"updated_at"?: string,"user_id"?: string,"weight"?: number | null
+                    "created_at"?: string,"date_of_birth"?: string | null,"first_name"?: string,"id"?: string,"is_demo"?: boolean,"onboarding_completed"?: boolean,"onboarding_step"?: number,"preferred_units"?: string,"timezone"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -317,14 +345,14 @@ isOneToOne: true
                   ]
                 },"runner_background": {
                   Row: {
-                    "created_at": string,"current_limitation": string | null,"experience_level": string | null,"id": string,"injury_history": string | null,"limitation_notes": string | null,"marathons_completed": number | null,"recovery_preferences": (string)[],"runs_per_week": number | null,"updated_at": string,"user_id": string,"years_running": number | null
+                    "created_at": string,"current_limitation": string | null,"experience_level": string | null,"has_injury_history": boolean | null,"id": string,"marathons_completed": number | null,"runs_per_week": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"current_limitation"?: string | null,"experience_level"?: string | null,"id"?: string,"injury_history"?: string | null,"limitation_notes"?: string | null,"marathons_completed"?: number | null,"recovery_preferences"?: (string)[],"runs_per_week"?: number | null,"updated_at"?: string,"user_id": string,"years_running"?: number | null
+                    "created_at"?: string,"current_limitation"?: string | null,"experience_level"?: string | null,"has_injury_history"?: boolean | null,"id"?: string,"marathons_completed"?: number | null,"runs_per_week"?: number | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"current_limitation"?: string | null,"experience_level"?: string | null,"id"?: string,"injury_history"?: string | null,"limitation_notes"?: string | null,"marathons_completed"?: number | null,"recovery_preferences"?: (string)[],"runs_per_week"?: number | null,"updated_at"?: string,"user_id"?: string,"years_running"?: number | null
+                    "created_at"?: string,"current_limitation"?: string | null,"experience_level"?: string | null,"has_injury_history"?: boolean | null,"id"?: string,"marathons_completed"?: number | null,"runs_per_week"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -373,14 +401,14 @@ isOneToOne: true
                   ]
                 },"subscriptions": {
                   Row: {
-                    "billing_period": string | null,"cancel_at_period_end": boolean,"created_at": string,"current_period_end": string | null,"id": string,"last_event_at": string | null,"past_due_since": string | null,"plan_type": Database["public"]['Enums']["plan_tier"],"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string,"user_id": string
+                    "billing_period": string | null,"cancel_at_period_end": boolean,"contract_confirmed_at": string | null,"contract_started_at": string | null,"created_at": string,"current_period_end": string | null,"id": string,"last_event_at": string | null,"past_due_since": string | null,"plan_type": Database["public"]['Enums']["plan_tier"],"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id": string
+                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"contract_confirmed_at"?: string | null,"contract_started_at"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "billing_period"?: string | null,"cancel_at_period_end"?: boolean,"contract_confirmed_at"?: string | null,"contract_started_at"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"id"?: string,"last_event_at"?: string | null,"past_due_since"?: string | null,"plan_type"?: Database["public"]['Enums']["plan_tier"],"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -513,7 +541,8 @@ isOneToOne: false
             }[]
                            },
 "admin_funnel":
-{ Args: never; Returns: Json },
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_stats":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

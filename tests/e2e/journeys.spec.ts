@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import Stripe from "stripe";
 import { db, onboard, PASSWORD, runToday, signUp, userId } from "./helpers";
@@ -8,11 +9,11 @@ test.describe.configure({ mode: "serial" });
 let page: Page, id: string, email: string, session: string;
 const problems: string[] = [];
 test.beforeAll(async ({ browser }) => {
-  page = await browser.newPage();
+  page = await (await browser.newContext()).newPage(); // The accessibility checker needs a page with its own context.
   page.on("console", (m) => { if (m.type() === "error" && !page.url().includes(":4010")) problems.push(`${page.url()} ${m.text()}`); });
   page.on("pageerror", (e) => problems.push(`${page.url()} ${e.message}`));
 });
-test.afterAll(async () => { await db().from("plan_products").update({ stripe_price_month: null }).eq("tier", "premium"); await page.close(); });
+test.afterAll(async () => { await db().from("plan_products").update({ stripe_price_month: null }).eq("tier", "premium"); await page.context().close(); });
 const main = () => page.getByRole("main");
 
 test("1. signs up and confirms the email address", async () => { email = await signUp(page); });
@@ -54,6 +55,12 @@ test("9. upgrades, and only the signed webhook unlocks access", async ({ request
   await page.goto("/app/coach"); await expect(main()).toContainText("Premium");
   await page.goto("/app/subscription");
   await page.getByRole("button", { name: "Choose Premium" }).click();
+  // The order summary shows the price and terms, and needs a clear request to start now.
+  const order = page.getByRole("dialog"); await expect(order).toContainText("€9.99 every month until you stop it"); await expect(order).toContainText("Cancel within 14 days for a full refund");
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => v.id)).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/order.png` });
+  await order.getByRole("button", { name: "Continue to payment" }).click(); await expect(order.getByRole("alert")).toContainText("Tick this box");
+  await order.getByRole("checkbox").check(); await order.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByRole("heading", { name: "Stripe stand-in: pay" })).toBeVisible();
   // Coming back claiming success is not enough.
   await page.goto("/app/subscription?checkout=done"); await expect(page.getByText("Confirming your payment")).toBeVisible();
@@ -65,12 +72,12 @@ test("9. upgrades, and only the signed webhook unlocks access", async ({ request
   expect((await request.post("/api/stripe/webhook", { data: body, headers: { "stripe-signature": signature, "content-type": "application/json" } })).status()).toBe(200);
   await expect(main().getByText("Your current plan")).toBeVisible();
   await expect(page.getByText("Confirming your payment")).toBeHidden({ timeout: 25_000 });
-  await page.getByRole("button", { name: "Change or cancel" }).first().click();
+  await page.getByRole("button", { name: "Change plan or stop renewal" }).first().click();
   await expect(page.getByRole("heading", { name: "Stripe stand-in: portal" })).toBeVisible();
 });
 test("10. asks the coach, and approves a change", async () => {
   await page.goto("/app/coach");
-  await page.getByRole("button", { name: "Turn on the coach" }).click();
+  await page.getByRole("button", { name: "I agree, turn on the coach" }).click();
   const box = page.getByLabel("Your question");
   await box.fill("Why are easy runs easy?"); await box.press("Enter");
   await expect(main()).toContainText("Easy runs build endurance");
@@ -110,7 +117,7 @@ test("saves a race-day plan", async () => {
 });
 test("11. changes the profile and units", async () => {
   await page.goto("/app/settings");
-  await page.getByText("Miles, pounds").click(); await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.getByText("Miles", { exact: true }).click(); await page.getByRole("button", { name: "Save units and time zone" }).click();
   await expect(page.getByText("Saved.").first()).toBeVisible();
   await page.goto("/app/dashboard"); await expect(main()).toContainText(/\d mi\b/); await expect(main()).not.toContainText(/\d km\b/);
   await page.goto("/app/profile?tab=personal");
@@ -131,6 +138,8 @@ test("12. exports everything, then deletes the account", async ({ request }) => 
   await expect(page).toHaveURL(/\?deleted=1/);
   expect(await (await request.get("http://localhost:4010/cancelled")).json()).toContain(`sub_${id}`);
   expect((await db().from("workouts").select("id").eq("user_id", id)).data).toEqual([]);
+  // Leaving in the first 14 days is a cancellation, so the refund owed outlives the account.
+  expect((await db().from("contract_cancellations").select("user_id, name, refunded_at").eq("stripe_subscription_id", `sub_${id}`).single()).data).toEqual({ user_id: null, name: "Niamh", refunded_at: null });
   await page.goto("/app/dashboard"); await expect(page).toHaveURL(/login/);
 });
 test("no browser errors along the way", () => expect(problems).toEqual([]));

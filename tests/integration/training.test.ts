@@ -76,8 +76,7 @@ describe("imports and consent", () => {
     await eraseHealthData(c);
     expect(await must(c.db.from("daily_checkins").select("id"))).toEqual([]);
     expect((await must(c.db.from("runner_metrics").select("metric_type"))).map((m) => m.metric_type).sort()).toEqual(["longest_run", "typical_pace", "weekly_distance"]);
-    expect((await must(c.db.from("profiles").select("weight, height").single()))).toEqual({ weight: null, height: null });
-    expect((await must(c.db.from("runner_background").select("injury_history").single())).injury_history).toBeNull();
+    expect((await must(c.db.from("runner_background").select("has_injury_history").single())).has_injury_history).toBeNull();
     const r = await must(c.db.from("workout_results").select("actual_distance, average_heart_rate")); expect(r).toEqual([{ actual_distance: 8, average_heart_rate: null }]);
   });
   it("removes every trace when an account is deleted", async () => {

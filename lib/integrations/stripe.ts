@@ -1,19 +1,13 @@
 import "server-only";
-import Stripe from "stripe";
-import { env } from "@/lib/env";
+import type Stripe from "stripe";
+import { PAID, stripe } from "@/lib/integrations/stripe-client";
+import { confirmContract } from "@/lib/services/contracts";
 import { notify } from "@/lib/services/notifications";
 import { must } from "@/lib/services/profile";
 import { admin } from "@/lib/supabase/admin";
 import { track } from "@/lib/telemetry";
 import type { Tier } from "@/lib/products";
 
-let client: Stripe | null = null;
-export function stripe() {
-  if (!env.stripeKey) return null;
-  const mock = process.env.STRIPE_API_HOST; // Points at a local stand-in during tests.
-  return (client ??= new Stripe(env.stripeKey, { maxNetworkRetries: 2, timeout: 20_000, ...(mock ? { host: mock.split(":")[0], port: Number(mock.split(":")[1]), protocol: "http" as const } : {}) }));
-}
-export const PAID = ["active", "trialing", "past_due"];
 
 async function tierForPrice(price: string | undefined): Promise<{ tier: Tier; period: "month" | "year" } | null> {
   if (!price) return null;
@@ -52,10 +46,14 @@ async function apply(event: Stripe.Event): Promise<string> {
       if (!match && PAID.includes(s.status)) throw Object.assign(new Error("Unknown price"), { code: "stripe_unknown_price" });
       const ended = !PAID.includes(s.status);
       const end = item?.current_period_end ?? null;
+      // A new subscription, or a switch to another plan or billing period, is a new contract with its own 14 days to cancel.
+      const newContract = !ended && (!live || !row.contract_started_at || row.plan_type !== match!.tier || row.billing_period !== match!.period);
       await must(db.from("subscriptions").update({
         stripe_subscription_id: s.id, status: s.status, plan_type: ended ? "free" : match!.tier, billing_period: match?.period ?? row.billing_period,
         current_period_end: end ? new Date(end * 1000).toISOString() : row.current_period_end, cancel_at_period_end: s.cancel_at_period_end || Boolean(s.cancel_at), past_due_since: s.status === "past_due" ? row.past_due_since ?? at : null, last_event_at: at,
+        ...(newContract ? { contract_started_at: at, contract_confirmed_at: null } : {}),
       }).eq("id", row.id));
+      if (newContract) await confirmContract(row.user_id);
       if (!live && !ended) { await track(row.user_id, "subscription_started", { tier: match!.tier, period: match!.period }); await notify(row.user_id, [{ type: "billing", key: `sub:${s.id}`, title: `Welcome to ${match!.tier === "elite" ? "Elite" : "Premium"}`, message: "Your subscription is active and everything is unlocked.", href: "/app/subscription" }]); }
       if (live && ended) { await track(row.user_id, "subscription_cancelled"); await notify(row.user_id, [{ type: "billing", key: `end:${s.id}`, title: "Your subscription has ended", message: "You are on the Free plan. Everything you logged is still here.", href: "/app/subscription" }]); }
       return "updated";
@@ -69,6 +67,8 @@ async function apply(event: Stripe.Event): Promise<string> {
     case "charge.refunded": {
       const customer = idOf(event.data.object.customer);
       const row = customer && (await must(db.from("subscriptions").select("user_id").eq("stripe_customer_id", customer).maybeSingle()));
+      // The refund owed after a cancellation has been paid once the whole charge is returned.
+      if (customer && event.data.object.refunded) await must(db.from("contract_cancellations").update({ refunded_at: new Date().toISOString() }).eq("stripe_customer_id", customer).is("refunded_at", null));
       if (row) await notify(row.user_id, [{ type: "billing", key: `refund:${event.data.object.id}`, title: "Your refund is on its way", message: "It usually reaches your account within 5 to 10 working days.", href: "/app/subscription" }]);
       return "notified";
     }

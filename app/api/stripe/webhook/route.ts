@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { env } from "@/lib/env";
-import { handleStripeEvent, stripe } from "@/lib/integrations/stripe";
+import { handleStripeEvent } from "@/lib/integrations/stripe";
+import { stripe } from "@/lib/integrations/stripe-client";
 import { logError } from "@/lib/telemetry";
 
 /** The source of truth for paid access. Unsigned or badly signed requests never reach the database. */
