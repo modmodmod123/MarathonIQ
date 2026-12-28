@@ -16,7 +16,9 @@ Copy `.env.example` to `.env.local` for local work. In production, set the same 
 | `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET` | Polar | Shown as "not switched on yet" |
 | `INTEGRATION_ENCRYPTION_KEY` | Every device connection. `openssl rand -base64 32` | All device connections stay off |
 | `CRON_SECRET` | The daily job. `openssl rand -hex 32` | The job refuses to run |
-| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LEGAL_ENTITY` | Contact and legal pages | A visible placeholder |
+| `NEXT_PUBLIC_LEGAL_ENTITY`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_CONTACT_EMAIL` | Legal pages, contact page, footer, contract emails | A visible placeholder, and paid plans stay closed |
+| `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_COMPANY_REGISTRATION`, `NEXT_PUBLIC_VAT_NUMBER` | The same places, when they apply | Left out |
+| `SMTP_URL`, `EMAIL_FROM` | Contract confirmations and cancellation receipts | Paid plans stay closed |
 
 Never put `NEXT_PUBLIC_` in front of a secret: those values are sent to the browser.
 

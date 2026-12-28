@@ -25,13 +25,13 @@ async function main() {
     if (!p.is_demo) throw new Error("That email address belongs to a real account. Choose another one.");
     await db.auth.admin.deleteUser(old.id);
   }
-  const made = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { first_name: "Demo", country: "IE", timezone: "Europe/Dublin", terms: true, consent_version: "demo" } });
+  const made = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { first_name: "Demo", timezone: "Europe/Dublin", terms: true, consent_version: "demo" } });
   if (made.error) throw made.error;
   const user_id = made.data.user.id, today = new Date().toISOString().slice(0, 10), start = addDays(mondayOf(today), -42), race = addDays(start, 18 * 7 - 1);
-  await must(db.from("profiles").update({ date_of_birth: "1989-05-20", weight: 68, height: 174, is_demo: true, onboarding_completed: true, onboarding_step: 10 }).eq("user_id", user_id).select());
+  await must(db.from("profiles").update({ date_of_birth: "1989-05-20", is_demo: true, onboarding_completed: true, onboarding_step: 10 }).eq("user_id", user_id).select());
   await must(db.from("user_consents").upsert({ user_id, consent_type: "health_data", granted: true, consent_version: "demo" }, { onConflict: "user_id,consent_type" }).select());
   await must(db.from("subscriptions").update({ plan_type: "elite", status: "active" }).eq("user_id", user_id).select());
-  await must(db.from("runner_background").insert({ user_id, experience_level: "intermediate", years_running: 4, marathons_completed: 1, runs_per_week: 4, current_limitation: "none" }).select());
+  await must(db.from("runner_background").insert({ user_id, experience_level: "intermediate", marathons_completed: 1, runs_per_week: 4, current_limitation: "none" }).select());
   const days = [0, 1, 3, 5, 6];
   await must(db.from("training_availability").insert({ user_id, available_days: days, long_run_day: 6, session_minutes: 75, long_run_minutes: 200, strength_access: "home" }).select());
   await must(db.from("race_performances").insert([{ user_id, distance_type: "half", finish_seconds: 6480, race_date: addDays(start, -40), race_name: "Demo half marathon" }, { user_id, distance_type: "10k", finish_seconds: 2985, race_date: addDays(start, -150), race_name: "Demo 10K" }]).select());

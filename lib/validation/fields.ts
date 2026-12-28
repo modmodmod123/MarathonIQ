@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isDate } from "@/lib/training/dates";
-import { cmToIn, distanceUnit, formatClock, fromDisplayDistance, fromDisplayPace, inToCm, kgToLb, lbToKg, parseClock, toDisplayDistance, toDisplayPace, type Units } from "@/lib/units";
+import { distanceUnit, formatClock, fromDisplayDistance, fromDisplayPace, parseClock, toDisplayDistance, toDisplayPace, type Units } from "@/lib/units";
 
 /** Field builders. Each takes the string a person typed and yields a canonical value, or null when left blank. */
 type Convert = (n: number) => number;
@@ -40,8 +40,6 @@ export const distance = (label: string, minKm: number, maxKm: number, u: Units) 
   num(label, Math.ceil(toDisplayDistance(minKm, u)), Math.round(toDisplayDistance(maxKm, u)), distanceUnit(u), (n) => Math.round(fromDisplayDistance(n, u) * 100) / 100);
 export const pace = (label: string, u: Units) =>
   clock(label, Math.round(toDisplayPace(150, u)), Math.round(toDisplayPace(780, u)), u === "metric" ? "5:45" : "9:15", (n) => Math.round(fromDisplayPace(n, u)));
-export const weight = (u: Units) => u === "metric" ? num("weight", 30, 250, "kg") : num("weight", 66, 550, "lb", (n) => Math.round(lbToKg(n) * 10) / 10);
-export const height = (u: Units) => u === "metric" ? num("height", 100, 250, "cm") : num("height", 40, 98, "inches", (n) => Math.round(inToCm(n) * 10) / 10);
 
 /** Canonical value to the string shown in an input. */
 const str = (n: number | null | undefined, dp = 1) => (n == null ? "" : String(Number(n.toFixed(dp))));
@@ -50,6 +48,4 @@ export const show = {
   distance: (km: number | null | undefined, u: Units) => str(km == null ? null : toDisplayDistance(km, u)),
   pace: (s: number | null | undefined, u: Units) => (s == null ? "" : formatClock(toDisplayPace(s, u))),
   clock: (s: number | null | undefined) => (s == null ? "" : formatClock(s)),
-  weight: (kg: number | null | undefined, u: Units) => str(kg == null ? null : u === "metric" ? kg : kgToLb(kg)),
-  height: (cm: number | null | undefined, u: Units) => str(cm == null ? null : u === "metric" ? cm : cmToIn(cm)),
 };

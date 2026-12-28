@@ -1,10 +1,11 @@
 "use server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { getUserId } from "@/lib/auth";
 import { flag } from "@/lib/flags";
 import { env } from "@/lib/env";
+import { cookieBase, STAY_COOKIE, STAY_SECONDS } from "@/lib/supabase/cookies";
 import { createClient } from "@/lib/supabase/server";
 import { allowed, logError } from "@/lib/telemetry";
 import { CONSENT_VERSION, emailSchema, loginSchema, newPasswordSchema, safeNext, signupSchema } from "@/lib/validation/auth";
@@ -40,7 +41,8 @@ export async function logIn(input: unknown, next?: string): Promise<ActionResult
   const p = loginSchema.safeParse(input);
   if (!p.success) return invalid(p.error);
   if (!(await allowed(`login:${await ip()}`, 30, 900)) || !(await allowed(`login:${p.data.email}`, 10, 900))) return fail(SLOW);
-  const { error } = await (await createClient()).auth.signInWithPassword(p.data);
+  const { email, password, stay } = p.data;
+  const { error } = await (await createClient(stay)).auth.signInWithPassword({ email, password });
   if (error) {
     const e = error as ErrorLike;
     if (e.code === "email_not_confirmed") return fail("Please confirm your email first. Check your inbox for our link.", { unconfirmed: "1" });
@@ -48,6 +50,8 @@ export async function logIn(input: unknown, next?: string): Promise<ActionResult
     await logError("login", error);
     return fail(e.status === 429 ? SLOW : GENERIC);
   }
+  const jar = await cookies();
+  if (stay) jar.set(STAY_COOKIE, "1", { ...cookieBase, maxAge: STAY_SECONDS }); else jar.delete(STAY_COOKIE);
   redirect(safeNext(next));
 }
 export async function requestReset(input: unknown): Promise<ActionResult> {

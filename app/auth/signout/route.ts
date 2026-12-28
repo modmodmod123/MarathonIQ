@@ -1,9 +1,12 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { STAY_COOKIE } from "@/lib/supabase/cookies";
 import { createClient } from "@/lib/supabase/server";
 
 async function signOut() {
   await (await createClient()).auth.signOut({ scope: "local" });
+  (await cookies()).delete(STAY_COOKIE);
   return NextResponse.redirect(new URL("/", env.siteUrl), { status: 303 });
 }
 export const POST = signOut;

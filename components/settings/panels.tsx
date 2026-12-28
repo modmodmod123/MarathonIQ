@@ -22,23 +22,23 @@ export function UnitsForm({ units, timezone, zones }: { units: "metric" | "imper
   const router = useRouter(), [u, setU] = useState<string>(units), [z, setZ] = useState(timezone), save = useAction(saveUnits, { onSuccess: () => router.refresh() });
   return (
     <Card><h2 className="mb-5 title text-xl">Units and time zone</h2><form className="space-y-5" onSubmit={(e) => { e.preventDefault(); save.run({ preferred_units: u, timezone: z }); }}>
-      <Choices legend="Units" name="units" value={u} onChange={setU} options={[{ value: "metric", label: "Kilometres, kilograms" }, { value: "imperial", label: "Miles, pounds" }]} />
+      <Choices legend="Units" name="units" value={u} onChange={setU} options={[{ value: "metric", label: "Kilometres" }, { value: "imperial", label: "Miles" }]} />
       <Field label="Time zone" hint="Decides when your training day starts.">{(a) => <Select {...a} value={z} onChange={(e) => setZ(e.target.value)}>{[...new Set([timezone, ...zones])].map((x) => <option key={x} value={x}>{x.replaceAll("_", " ")}</option>)}</Select>}</Field>
-      <Button type="submit" loading={save.pending}>Save</Button></form></Card>
+      <Button type="submit" loading={save.pending}>Save units and time zone</Button></form></Card>
   );
 }
 const PREFS = [["upcoming_workout", "Today's session"], ["checkin_reminder", "Daily check-in reminder"], ["missed_workout", "Sessions not logged"], ["weekly_summary", "Weekly summary"], ["recommendation", "Suggestions for your plan"], ["race_countdown", "Race countdown"]] as const;
 type Prefs = Record<(typeof PREFS)[number][0], boolean>;
 export function NotificationForm({ prefs }: { prefs: Prefs }) {
   const router = useRouter(), [v, setV] = useState(prefs), save = useAction(saveNotificationPrefs, { onSuccess: () => router.refresh() });
-  return <Card><h2 className="title text-xl">Notifications</h2><p className="mt-1 mb-4 text-[15px] text-soft">These appear inside Marathon IQ. Safety advice and billing problems are always shown.</p><form onSubmit={(e) => { e.preventDefault(); save.run(v); }}>{PREFS.map(([k, label]) => <Checkbox key={k} label={label} checked={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.checked })} />)}<Button type="submit" className="mt-5" loading={save.pending}>Save</Button></form></Card>;
+  return <Card><h2 className="title text-xl">Notifications</h2><p className="mt-1 mb-4 text-[15px] text-soft">These appear inside Marathon IQ. Safety advice and billing problems are always shown.</p><form onSubmit={(e) => { e.preventDefault(); save.run(v); }}>{PREFS.map(([k, label]) => <Checkbox key={k} label={label} checked={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.checked })} />)}<Button type="submit" className="mt-5" loading={save.pending}>Save notification settings</Button></form></Card>;
 }
 export function ConsentRow({ type, title, children, granted, since }: { type: "marketing" | "ai_coach" | "health_data"; title: string; children: React.ReactNode; granted: boolean; since: string | null }) {
   const router = useRouter(), act = useAction(setConsent, { onSuccess: () => router.refresh() });
-  const off = <Button variant="secondary" size="sm" loading={act.pending} aria-label={`Turn off: ${title}`} {...(type === "health_data" ? {} : { onClick: () => act.run(type, false) })}>Turn off</Button>;
+  const off = <Button variant="secondary" size="sm" loading={act.pending} aria-label={`Turn off: ${title}`} {...(type !== "marketing" ? {} : { onClick: () => act.run(type, false) })}>Turn off</Button>;
   return (
     <li className="flex flex-wrap items-start justify-between gap-4 py-5 first:pt-0 last:pb-0"><div className="min-w-0 flex-1 basis-72"><h3 className="font-medium">{title}</h3><p className="mt-1 text-[15px] text-soft">{children}</p><p className="mt-1.5 text-sm text-soft">{granted ? "On" : "Off"}{since && `, since ${formatDate(since, "medium")}`}</p></div>
-      {!granted ? <Button size="sm" loading={act.pending} aria-label={`Turn on: ${title}`} onClick={() => act.run(type, true)}>Turn on</Button> : type === "health_data" ? <Confirm trigger={off} title="Turn off and delete health data?" description="This deletes your weight, height, heart-rate, sleep, check-in and injury information now. It cannot be undone. Your plan and logged distances stay." confirmLabel="Turn off and delete" danger onConfirm={() => act.run(type, false)} /> : off}</li>
+      {!granted ? <Button size="sm" loading={act.pending} aria-label={`Turn on: ${title}`} onClick={() => act.run(type, true)}>Turn on</Button> : type === "marketing" ? off : <Confirm trigger={off} {...(type === "health_data" ? { title: "Turn off and delete health data?", description: "This deletes your heart-rate, fitness test, sleep, check-in, pain and injury information now. It cannot be undone. Your plan and logged distances stay." } : { title: "Turn off the coach and delete conversations?", description: "Nothing more is sent to Anthropic, and your saved conversations are deleted. This cannot be undone." })} confirmLabel="Turn off and delete" danger onConfirm={() => act.run(type, false)} />}</li>
   );
 }
 export function PasswordForm() {

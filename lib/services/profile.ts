@@ -5,7 +5,8 @@ import { show } from "@/lib/validation/fields";
 import { FITNESS_METRICS, RACES, type StepInput, type StepName, type StepOutput } from "@/lib/validation/profile";
 import type { Runner } from "@/lib/auth";
 import type { MeasurementType, RaceDistance } from "@/lib/training/types";
-import type { Database } from "@/types/database";
+import { admin } from "@/lib/supabase/admin";
+import type { Database, Json } from "@/types/database";
 
 type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
 export type MetricRow = Row<"runner_metrics">;
@@ -42,12 +43,10 @@ export function toForm(d: RunnerData, u: Runner["units"]): { [S in StepName]: St
   const m = (t: MetricType) => d.latest[t]?.numeric_value;
   return {
     personal: {
-      first_name: d.profile.first_name === "Runner" ? "" : d.profile.first_name, date_of_birth: d.profile.date_of_birth ?? "",
-      height: show.height(d.profile.height, u), weight: show.weight(d.profile.weight, u), body_fat: show.num(m("body_fat")),
-      sex_information: (d.profile.sex_information ?? "") as "", gender_information: d.profile.gender_information ?? "", health_consent: d.healthConsent,
+      first_name: d.profile.first_name === "Runner" ? "" : d.profile.first_name, date_of_birth: d.profile.date_of_birth ?? "", health_consent: d.healthConsent,
     },
     background: {
-      experience_level: (d.background?.experience_level ?? "") as "beginner", years_running: show.num(d.background?.years_running),
+      experience_level: (d.background?.experience_level ?? "") as "beginner",
       marathons_completed: show.num(d.background?.marathons_completed), runs_per_week: show.num(d.background?.runs_per_week),
       weekly_distance: show.distance(m("weekly_distance"), u), longest_run: show.distance(m("longest_run"), u), typical_pace: show.pace(m("typical_pace"), u),
       races: Object.fromEntries(RACES.map((r) => { const x = d.races.find((p) => p.distance_type === r); return [r, { time: show.clock(x?.finish_seconds), date: x?.race_date ?? "" }]; })) as Record<RaceDistance, { time: string; date: string }>,
@@ -58,8 +57,7 @@ export function toForm(d: RunnerData, u: Runner["units"]): { [S in StepName]: St
     })) as StepInput<"metrics">,
     recovery: {
       sleep_duration: show.num(m("sleep_duration")), sleep_quality: m("sleep_quality") ?? null, training_fatigue: m("training_fatigue") ?? null,
-      current_limitation: (d.healthConsent ? d.background?.current_limitation ?? "" : "none") as "none", limitation_notes: d.background?.limitation_notes ?? "", injury_history: d.background?.injury_history ?? "",
-      recovery_preferences: (d.background?.recovery_preferences ?? []) as StepInput<"recovery">["recovery_preferences"],
+      current_limitation: (d.healthConsent ? d.background?.current_limitation ?? "" : "none") as "none", has_injury_history: d.background?.has_injury_history ?? false,
     },
     availability: {
       available_days: d.availability?.available_days ?? [], long_run_day: d.availability?.long_run_day ?? (null as unknown as number),
@@ -99,15 +97,13 @@ export async function saveStep<S extends StepName>(ctx: Ctx, step: S, value: Ste
       }
       if (!health) await eraseHealthData(ctx);
       await must(db.from("profiles").update({
-        first_name: v.first_name, date_of_birth: v.date_of_birth, height: health ? v.height : null, weight: health ? v.weight : null,
-        sex_information: health ? v.sex_information : null, gender_information: health ? v.gender_information : null,
+        first_name: v.first_name, date_of_birth: v.date_of_birth,
       }).eq("user_id", id));
-      if (health) await saveMetrics(ctx, d, [{ type: "height", value: v.height }, { type: "weight", value: v.weight }, { type: "body_fat", value: v.body_fat }]);
       return;
     }
     case "background": {
       const v = value as StepOutput<"background">;
-      await must(db.from("runner_background").upsert({ user_id: id, experience_level: v.experience_level, years_running: v.years_running, marathons_completed: v.marathons_completed, runs_per_week: v.runs_per_week }, { onConflict: "user_id" }));
+      await must(db.from("runner_background").upsert({ user_id: id, experience_level: v.experience_level, marathons_completed: v.marathons_completed, runs_per_week: v.runs_per_week }, { onConflict: "user_id" }));
       await saveMetrics(ctx, d, [{ type: "weekly_distance", value: v.weekly_distance }, { type: "longest_run", value: v.longest_run }, { type: "typical_pace", value: v.typical_pace }]);
       for (const r of RACES) {
         const { time, date } = v.races[r], shown = d.races.find((p) => p.distance_type === r);
@@ -126,8 +122,7 @@ export async function saveStep<S extends StepName>(ctx: Ctx, step: S, value: Ste
     case "recovery": {
       const v = value as StepOutput<"recovery">, h = d.healthConsent;
       await must(db.from("runner_background").upsert({
-        user_id: id, current_limitation: h ? v.current_limitation : null, limitation_notes: h && v.current_limitation !== "none" ? v.limitation_notes : null,
-        injury_history: h ? v.injury_history : null, recovery_preferences: v.recovery_preferences,
+        user_id: id, current_limitation: h ? v.current_limitation : null, has_injury_history: h ? v.has_injury_history : null,
       }, { onConflict: "user_id" }));
       if (h) await saveMetrics(ctx, d, [{ type: "sleep_duration", value: v.sleep_duration }, { type: "sleep_quality", value: v.sleep_quality }, { type: "training_fatigue", value: v.training_fatigue }]);
       return;
@@ -148,15 +143,22 @@ export async function saveStep<S extends StepName>(ctx: Ctx, step: S, value: Ste
   }
 }
 
-export const HEALTH_METRICS: MetricType[] = ["weight", "height", "body_fat", "resting_hr", "max_hr", "hrv", "vo2max", "lactate_threshold_hr", "lactate_threshold_pace", "sleep_duration", "sleep_quality", "training_fatigue"];
+export const HEALTH_METRICS: MetricType[] = ["resting_hr", "max_hr", "hrv", "vo2max", "lactate_threshold_hr", "lactate_threshold_pace", "sleep_duration", "sleep_quality", "training_fatigue"];
+/** Plan warnings that quote a health answer. The wording comes from generate.ts. */
+const HEALTH_WARNING = /^(You reported|Because you are managing)/;
 /** Withdrawing health consent deletes the data it covered. */
 export async function eraseHealthData({ db, user }: Ctx) {
   await must(db.from("runner_metrics").delete().eq("user_id", user.id).in("metric_type", HEALTH_METRICS));
   await must(db.from("daily_checkins").delete().eq("user_id", user.id));
-  await must(db.from("profiles").update({ height: null, weight: null, sex_information: null, gender_information: null }).eq("user_id", user.id));
   await must(db.from("workout_results").update({ average_heart_rate: null, pain_reported: "none" }).eq("user_id", user.id));
   await must(db.from("running_history").update({ average_heart_rate: null }).eq("user_id", user.id));
-  await must(db.from("runner_background").update({ injury_history: null, current_limitation: null, limitation_notes: null }).eq("user_id", user.id));
+  await must(db.from("runner_background").update({ has_injury_history: null, current_limitation: null }).eq("user_id", user.id));
+  // Suggestions and plan notes repeat health answers in words, such as a pain report, so they go too.
+  await must(admin().from("plan_adjustments").delete().eq("user_id", user.id).eq("source", "engine"));
+  for (const p of await must(admin().from("training_plans").select("id, assessment").eq("user_id", user.id))) {
+    const a = p.assessment as { warnings?: string[] } & Record<string, Json>, warnings = a.warnings?.filter((w) => !HEALTH_WARNING.test(w));
+    if (warnings && warnings.length !== a.warnings!.length) await must(admin().from("training_plans").update({ assessment: { ...a, warnings } }).eq("id", p.id));
+  }
 }
 
 /** Which missing answers would improve the plan, most useful first. */

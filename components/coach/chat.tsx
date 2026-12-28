@@ -20,9 +20,9 @@ export function CoachConsent() {
   const router = useRouter(), on = useAction(setConsent, { quiet: true, onSuccess: () => router.refresh() });
   return (
     <Card className="max-w-2xl"><ShieldCheck className="size-6 text-lime" aria-hidden /><h2 className="mt-3 title text-xl">Before you start</h2>
-      <p className="mt-2 text-soft">To answer you, the coach sends your question and a summary of your training, including runs from connected devices, to our AI provider, Anthropic.</p>
-      <ul className="mt-4 list-disc space-y-1.5 pl-5 text-soft"><li>The summary covers your goal, schedule, logged sessions, race results and, if you share health information, recent check-ins.</li><li>It never includes your name, email, date of birth or injury notes.</li><li>The coach cannot change your plan. It can suggest a change, and you decide.</li><li>It is not a doctor. It can be wrong, so use your judgement.</li></ul>
-      <div className="mt-6 flex flex-wrap items-center gap-4"><Button loading={on.pending} onClick={() => on.run("ai_coach", true)}>Turn on the coach</Button><p className="text-sm text-soft">You can turn it off in Settings.</p></div></Card>
+      <p className="mt-2 text-soft">The coach is an AI, not a person. To answer you, it sends your question and a summary of your training to Anthropic, the company that provides the AI.</p>
+      <ul className="mt-4 list-disc space-y-1.5 pl-5 text-soft"><li>The summary covers your goal, schedule, logged sessions, race results and schedule notes, including data from connected devices. If you share health information, it also covers recent check-ins, pain reports and any limitation.</li><li>The summary never includes your name, email or date of birth. Please leave names and medical details out of your questions.</li><li>The coach cannot change your plan. It can suggest a change, and you decide.</li><li>It is not a doctor. It can be wrong, so use your judgement.</li><li>Anthropic does not train its AI on this. It normally deletes it within 30 days.</li></ul>
+      <div className="mt-6 flex flex-wrap items-center gap-4"><Button loading={on.pending} onClick={() => on.run("ai_coach", true)}>I agree, turn on the coach</Button><p className="text-sm text-soft">Optional. You can turn it off in Settings, which deletes your conversations. <Link className="underline underline-offset-4" href="/privacy">Privacy policy</Link></p></div></Card>
   );
 }
 function Text({ children }: { children: string }) {
@@ -78,9 +78,9 @@ function Thread({ initial, conversationId, conversations, draft, left, onSaved, 
           <div className="flex items-end gap-2 rounded-lg border border-muted bg-surface p-2 focus-within:border-lime">
             <label htmlFor="question" className="sr-only">Your question</label>
             <textarea ref={box} id="question" rows={1} maxLength={2000} value={text} placeholder="Ask your coach" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-base placeholder:text-soft focus:outline-none" />
-            <Button type="submit" size="icon" disabled={!text.trim() || busy} aria-label="Send"><ArrowUp /></Button>
+            <Button type="submit" size="icon" disabled={!text.trim() || busy} aria-label="Send question"><ArrowUp /></Button>
           </div>
-          <p className="mt-2 text-sm text-soft">General guidance, not medical advice. {left} {left === 1 ? "message" : "messages"} left this month.</p>
+          <p className="mt-2 text-sm text-soft">Answers come from an AI and can be wrong. Not medical advice. {left} {left === 1 ? "message" : "messages"} left this month.</p>
         </form>
       </section>
       <aside aria-label="Past conversations" className="space-y-3 max-lg:order-last">

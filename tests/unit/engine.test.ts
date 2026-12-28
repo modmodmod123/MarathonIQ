@@ -7,7 +7,7 @@ import { fitnessFromRace, heartRateRange, isPlausibleRace, paceAtFraction, predi
 import { readiness, type Checkin } from "@/lib/training/readiness";
 import { byWeek, marathonIqScore, recentBase, weekSummary, type Activity } from "@/lib/training/stats";
 import { QUALITY_TYPES, RUN_TYPES } from "@/lib/training/types";
-import { fromDisplayPace, formatClock, formatPace, formatPaceRange, kgToLb, lbToKg, localiseText, parseClock, toDisplayDistance } from "@/lib/units";
+import { fromDisplayPace, formatClock, formatPace, formatPaceRange, localiseText, parseClock, toDisplayDistance } from "@/lib/units";
 import { runner } from "./fixtures";
 
 describe("units", () => {
@@ -15,7 +15,6 @@ describe("units", () => {
     expect(toDisplayDistance(42.195, "imperial")).toBeCloseTo(26.219, 3);
     expect(formatPace(300, "imperial")).toBe("8:03 /mi");
     expect(fromDisplayPace(482.8032, "imperial")).toBeCloseTo(300);
-    expect(lbToKg(kgToLb(70))).toBeCloseTo(70);
     expect(formatPaceRange(300, 330, "metric")).toBe("5:00–5:30 /km");
   });
   it("parses times strictly", () => {

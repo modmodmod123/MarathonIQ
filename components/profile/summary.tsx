@@ -3,18 +3,15 @@ import type { RunnerData } from "@/lib/services/profile";
 import { HOW_LABEL, METRIC_LABEL, type MetricType } from "@/lib/metrics";
 import { DAY_NAMES } from "@/lib/training/dates";
 import { RACE_LABEL } from "@/lib/training/paces";
-import { cmToIn, distanceUnit, formatClock, formatDistance, formatPace, kgToLb, type Units } from "@/lib/units";
+import { distanceUnit, formatClock, formatDistance, formatPace, type Units } from "@/lib/units";
 import type { StepName } from "@/lib/validation/profile";
 import { formatDate } from "@/lib/format";
 
 export function metricText(type: MetricType, v: number | null | undefined, u: Units) {
   if (v == null) return null;
   switch (type) {
-    case "weight": return u === "metric" ? `${v} kg` : `${Math.round(kgToLb(v))} lb`;
-    case "height": return u === "metric" ? `${v} cm` : `${Math.round(cmToIn(v))} in`;
     case "weekly_distance": case "longest_run": return formatDistance(v, u);
     case "typical_pace": case "lactate_threshold_pace": return formatPace(v, u);
-    case "body_fat": return `${v}%`;
     case "resting_hr": case "max_hr": case "lactate_threshold_hr": return `${v} bpm`;
     case "hrv": return `${v} ms`;
     case "cadence": return `${v} steps/min`;
@@ -36,16 +33,15 @@ export function summarise(d: RunnerData, u: Units): Record<StepName, Line[]> {
     personal: [
       { label: "Name", value: d.profile.first_name }, { label: "Date of birth", value: d.profile.date_of_birth && formatDate(d.profile.date_of_birth, "long") },
       { label: "Health information", value: d.healthConsent ? "Used for personalisation" : "Not shared" },
-      ...(d.healthConsent ? [metric("height"), metric("weight"), metric("body_fat"), { label: "Sex, for physiology", value: d.profile.sex_information && d.profile.sex_information[0].toUpperCase() + d.profile.sex_information.slice(1) }, { label: "Gender identity", value: d.profile.gender_information }] : []),
     ],
     background: [
-      { label: "Experience", value: b?.experience_level ? EXPERIENCE[b.experience_level as "novice"] : null }, { label: "Years running", value: b?.years_running?.toString() ?? null },
+      { label: "Experience", value: b?.experience_level ? EXPERIENCE[b.experience_level as "novice"] : null },
       { label: "Marathons finished", value: b?.marathons_completed?.toString() ?? null }, { label: "Runs per week", value: b?.runs_per_week?.toString() ?? null },
       metric("weekly_distance"), metric("longest_run"), metric("typical_pace"),
       ...d.races.slice(0, 6).map((r): Line => ({ label: RACE_LABEL[r.distance_type as "5k"].replace(/^h/, "H").replace(/^m/, "M"), value: `${formatClock(r.finish_seconds)}, ${formatDate(r.race_date, "medium")}` })),
     ],
     metrics: d.healthConsent ? (["resting_hr", "max_hr", "lactate_threshold_hr", "lactate_threshold_pace", "vo2max", "hrv", "cadence"] as const).map(metric) : [],
-    recovery: d.healthConsent ? [metric("sleep_duration"), metric("sleep_quality"), metric("training_fatigue"), { label: "Current limitation", value: b?.current_limitation ? LIMIT[b.current_limitation as "none"] : null }, { label: "Past injuries", value: b?.injury_history ?? null }] : [],
+    recovery: d.healthConsent ? [metric("sleep_duration"), metric("sleep_quality"), metric("training_fatigue"), { label: "Current limitation", value: b?.current_limitation ? LIMIT[b.current_limitation as "none"] : null }, { label: "Past injuries", value: b?.has_injury_history == null ? null : b.has_injury_history ? "Yes" : "None" }] : [],
     availability: [
       { label: "Training days", value: a && a.available_days.map((x) => DAY_NAMES[x].slice(0, 3)).join(", ") }, { label: "Long run", value: a && DAY_NAMES[a.long_run_day] },
       { label: "Normal session", value: a && `Up to ${a.session_minutes} min` }, { label: "Longest session", value: a && `Up to ${a.long_run_minutes} min` },

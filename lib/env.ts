@@ -17,5 +17,8 @@ export const env = {
   get coachEnabled() { return Boolean(process.env.ANTHROPIC_API_KEY); },
   get coachModel() { return process.env.COACH_MODEL || "claude-opus-5-6"; },
   get tokenKey() { return process.env.INTEGRATION_ENCRYPTION_KEY || null; },
+  /** Such as smtps://user:password@smtp.example.com:465. Sends contract emails, which the law requires before anything can be sold. */
+  get smtpUrl() { return process.env.SMTP_URL || null; },
+  get emailFrom() { return process.env.EMAIL_FROM || process.env.NEXT_PUBLIC_CONTACT_EMAIL || null; },
   get cronSecret() { return process.env.CRON_SECRET || null; },
 };

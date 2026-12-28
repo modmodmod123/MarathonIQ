@@ -58,8 +58,8 @@ The tests refuse to run against anything but a local Supabase. Stripe and the AI
 
 ## Before you launch
 
-- [ ] A lawyer reviews the privacy policy and terms. Both show a "Draft" notice, set in `components/site/legal.tsx`.
+- [ ] A solicitor reviews the privacy policy, terms, cookie policy and order flow (`lib/legal-text.ts`, `components/billing/order.tsx`). See [docs/LEGAL.md](docs/LEGAL.md).
 - [ ] A qualified coach reviews the training rules, and suitable professionals review the Academy articles. Each article says it is awaiting review until you record a reviewer in the admin area.
-- [ ] `NEXT_PUBLIC_LEGAL_ENTITY`, `NEXT_PUBLIC_CONTACT_EMAIL` and the governing law in the terms are filled in.
+- [ ] `NEXT_PUBLIC_LEGAL_ENTITY`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_CONTACT_EMAIL`, `SMTP_URL` and `EMAIL_FROM` are set. Paid plans stay closed without them.
 - [ ] Custom email sending (SMTP) is set up in Supabase.
 - [ ] One real test payment, cancellation and refund in Stripe test mode.

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteArticle, saveArticle, saveProduct, setFlag, setSupportStatus } from "@/actions/admin";
+import { deleteArticle, markRefunded, saveArticle, saveProduct, setFlag, setSupportStatus } from "@/actions/admin";
 import { ArticleBody } from "@/components/academy/article-body";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, FormMessage, Input, Select, Textarea } from "@/components/ui/form";
@@ -49,4 +49,5 @@ export function ProductForm({ initial }: { initial: ProductValues }) {
   );
 }
 export function FlagToggle({ name, enabled }: { name: string; enabled: boolean }) { const router = useRouter(), act = useAction(setFlag, { onSuccess: () => router.refresh() }); return <Button variant={enabled ? "secondary" : "primary"} size="sm" loading={act.pending} aria-label={`Turn ${enabled ? "off" : "on"} ${name}`} onClick={() => act.run(name, !enabled)}>Turn {enabled ? "off" : "on"}</Button>; }
+export function MarkRefunded({ id }: { id: string }) { const router = useRouter(), act = useAction(markRefunded, { onSuccess: () => router.refresh() }); return <Button size="sm" variant="secondary" loading={act.pending} onClick={() => act.run(id)}>Mark as refunded</Button>; }
 export function SupportStatus({ id, status }: { id: string; status: string }) { const router = useRouter(), act = useAction(setSupportStatus, { onSuccess: () => router.refresh() }); return <Select aria-label="Status" className="w-40" disabled={act.pending} value={status} onChange={(e) => act.run(id, e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="closed">Closed</option></Select>; }

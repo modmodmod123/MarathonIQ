@@ -1,16 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { cookieBase, sessionCookie, STAY_COOKIE, STAY_SECONDS } from "@/lib/supabase/cookies";
 
 /** Refreshes the session cookie and turns signed-out visitors away early. Pages and actions check access again themselves. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const stay = request.cookies.has(STAY_COOKIE);
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items, headers) => {
         items.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        items.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        items.forEach(({ name, value, options }) => response.cookies.set(name, value, sessionCookie(value, options, stay)));
+        // The choice lasts as long as the login it belongs to.
+        if (stay) response.cookies.set(STAY_COOKIE, "1", { ...cookieBase, maxAge: STAY_SECONDS });
         Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
       },
     },

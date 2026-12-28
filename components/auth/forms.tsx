@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useForm, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { logIn, requestReset, resendConfirmation, setPassword, signUp } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Choices, Field, FormMessage, Input, Select } from "@/components/ui/form";
+import { Checkbox, Choices, Field, FormMessage, Input } from "@/components/ui/form";
 import { useAction } from "@/hooks/use-action";
 import type { ActionResult } from "@/lib/action";
 import { emailSchema, loginSchema, newPasswordSchema, signupSchema } from "@/lib/validation/auth";
@@ -19,9 +19,9 @@ export function useServerErrors<T extends FieldValues>(form: UseFormReturn<T, un
   }, [form, result]);
 }
 
-export function SignupForm({ countries }: { countries: { code: string; name: string }[] }) {
+export function SignupForm() {
   const { run, pending, result } = useAction(signUp, { quiet: true });
-  const form = useForm({ resolver: zodResolver(signupSchema), defaultValues: { first_name: "", email: "", password: "", country: "", preferred_units: "metric" as const, terms: false as true, marketing: false, timezone: "UTC" } });
+  const form = useForm({ resolver: zodResolver(signupSchema), defaultValues: { first_name: "", email: "", password: "", preferred_units: "metric" as const, terms: false as true, marketing: false, timezone: "UTC" } });
   const { register, handleSubmit, watch, setValue, formState: { errors } } = form;
   useServerErrors(form, result);
   useEffect(() => setValue("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"), [setValue]);
@@ -32,7 +32,7 @@ export function SignupForm({ countries }: { countries: { code: string; name: str
         <MailCheck className="size-8 text-lime" aria-hidden />
         <h2 className="mt-4 text-2xl font-bold">Check your email</h2>
         <p className="mt-2 text-soft">We sent a confirmation link to <strong className="text-ink">{result.data.email}</strong>. Open it to start building your plan. If you already have an account, <Link className="text-ink underline underline-offset-4" href="/login">log in</Link> instead.</p>
-        <Button variant="secondary" className="mt-6" loading={resend.pending} onClick={() => resend.run({ email: result.data!.email })}>Send it again</Button>
+        <Button variant="secondary" className="mt-6" loading={resend.pending} onClick={() => resend.run({ email: result.data!.email })}>Send the email again</Button>
       </div>
     );
   }
@@ -41,12 +41,12 @@ export function SignupForm({ countries }: { countries: { code: string; name: str
       <Field label="First name" error={errors.first_name?.message}>{(a) => <Input {...a} autoComplete="given-name" {...register("first_name")} />}</Field>
       <Field label="Email" error={errors.email?.message}>{(a) => <Input {...a} type="email" autoComplete="email" {...register("email")} />}</Field>
       <Field label="Password" hint="At least 10 characters, with letters and numbers." error={errors.password?.message}>{(a) => <Input {...a} type="password" autoComplete="new-password" {...register("password")} />}</Field>
-      <Field label="Country" error={errors.country?.message}>{(a) => <Select {...a} autoComplete="country" {...register("country")}><option value="">Choose your country</option>{countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select>}</Field>
-      <Choices legend="Units" name="preferred_units" value={watch("preferred_units")} onChange={(v) => setValue("preferred_units", v as "metric")} options={[{ value: "metric", label: "Kilometres, kg" }, { value: "imperial", label: "Miles, lb" }]} />
+      <Choices legend="Units" name="preferred_units" value={watch("preferred_units")} onChange={(v) => setValue("preferred_units", v as "metric")} options={[{ value: "metric", label: "Kilometres" }, { value: "imperial", label: "Miles" }]} />
       <div className="space-y-2">
-        <Checkbox {...register("terms")} error={errors.terms?.message} label={<>I am 18 or over and accept the <Link className="underline underline-offset-4" href="/terms" target="_blank">terms</Link> and <Link className="underline underline-offset-4" href="/privacy" target="_blank">privacy policy</Link>.</>} />
+        <Checkbox {...register("terms")} error={errors.terms?.message} label={<>I am 18 or over and accept the <Link className="underline underline-offset-4" href="/terms" target="_blank">terms and conditions<span className="sr-only"> (opens in a new tab)</span></Link>.</>} />
         <Checkbox {...register("marketing")} label="Email me training tips and product news. Optional, and you can change this any time." />
       </div>
+      <p className="text-sm text-soft">We use these details to run your account. The <Link className="underline underline-offset-4" href="/privacy" target="_blank">privacy policy<span className="sr-only"> (opens in a new tab)</span></Link> explains what we store, why, and your rights. We ask separately before using any health information.</p>
       <FormMessage result={result} />
       <Button type="submit" loading={pending} className="w-full">Create account</Button>
       <p className="text-center text-[15px] text-soft">Already have an account? <Link className="text-ink underline underline-offset-4" href="/login">Log in</Link></p>
@@ -56,11 +56,12 @@ export function SignupForm({ countries }: { countries: { code: string; name: str
 export function LoginForm({ next }: { next?: string }) {
   const { run, pending, result } = useAction((v: unknown) => logIn(v, next), { quiet: true });
   const resend = useAction(resendConfirmation);
-  const { register, handleSubmit, getValues, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  const { register, handleSubmit, getValues, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "", stay: false } });
   return (
     <form onSubmit={handleSubmit((v) => run(v))} noValidate className="space-y-5">
       <Field label="Email" error={errors.email?.message}>{(a) => <Input {...a} type="email" autoComplete="email" {...register("email")} />}</Field>
       <Field label="Password" error={errors.password?.message}>{(a) => <Input {...a} type="password" autoComplete="current-password" {...register("password")} />}</Field>
+      <Checkbox {...register("stay")} label="Keep me signed in on this device" hint={<>Uses a cookie that lasts up to 60 days. Leave it off on a shared device. <Link className="underline underline-offset-4" href="/cookies">Cookie policy</Link></>} />
       <FormMessage result={result} />
       {result && !result.ok && result.fields?.unconfirmed && <Button variant="secondary" className="w-full" loading={resend.pending} onClick={() => resend.run({ email: getValues("email") })}>Send a new confirmation email</Button>}
       <Button type="submit" loading={pending} className="w-full">Log in</Button>

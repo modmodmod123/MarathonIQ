@@ -2,16 +2,15 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { startCheckout } from "@/actions/billing";
+import { OrderDialog, type Order } from "@/components/billing/order";
 import { Button } from "@/components/ui/button";
-import { useAction } from "@/hooks/use-action";
 import { cn } from "@/lib/cn";
 import { formatPrice, type Tier } from "@/lib/products";
 
 export interface Product { tier: Tier; name: string; tagline: string; price_month_cents: number | null; price_year_cents: number | null; features: string[] }
 /** Used on the public pricing page and inside the app, so prices can never disagree. */
 export function Plans({ products, current, open, brief }: { products: Product[]; current?: Tier; open: boolean; brief?: boolean }) {
-  const [year, setYear] = useState(false), checkout = useAction(startCheckout), [busy, setBusy] = useState<Tier | null>(null);
+  const [year, setYear] = useState(false), [order, setOrder] = useState<Order | null>(null);
   const saving = Math.max(0, ...products.map((p) => (p.price_year_cents && p.price_month_cents ? Math.round((1 - p.price_year_cents / (p.price_month_cents * 12)) * 100) : 0)));
   return (
     <div>
@@ -29,12 +28,14 @@ export function Plans({ products, current, open, brief }: { products: Product[];
                 {!current ? <Button className="w-full" variant={p.tier === "premium" ? "primary" : "secondary"} asChild><Link href="/signup">{p.tier === "free" ? "Start free" : `Start free, then choose ${p.name}`}</Link></Button>
                   : mine ? <p className="flex h-11 items-center justify-center rounded-md border text-[15px] text-soft">Your current plan</p>
                   : p.tier === "free" || current !== "free" ? null
-                  : <Button className="w-full" variant={p.tier === "premium" ? "primary" : "secondary"} disabled={!open} loading={checkout.pending && busy === p.tier} onClick={() => { setBusy(p.tier); checkout.run(p.tier, yearly ? "year" : "month"); }}>{open ? `Choose ${p.name}` : "Not open yet"}</Button>}
+                  : <Button className="w-full" variant={p.tier === "premium" ? "primary" : "secondary"} disabled={!open} onClick={() => setOrder({ product: p, period: yearly ? "year" : "month", cents })}>{open ? `Choose ${p.name}` : "Not open yet"}</Button>}
               </div>
             </li>
           );
         })}
       </ul>
+      <p className="mt-8 text-sm text-soft">Prices are in euros and include any VAT. Paid plans renew until you stop them.</p>
+      <OrderDialog order={order} onClose={() => setOrder(null)} />
     </div>
   );
 }

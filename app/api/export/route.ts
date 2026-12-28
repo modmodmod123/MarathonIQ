@@ -23,6 +23,8 @@ export async function GET() {
       read("workouts", (from) => admin().from("workouts").select("*").eq("user_id", user.id).order("scheduled_date").order("id").range(from, from + 999)),
       read("analytics_events", (from) => admin().from("analytics_events").select("event, properties, created_at").eq("user_id", user.id).order("id").range(from, from + 999)),
       read("coach_usage_log", (from) => admin().from("ai_action_log").select("*").eq("user_id", user.id).order("id").range(from, from + 999)),
+      read("consent_log", (from) => admin().from("consent_log").select("consent_type, granted, consent_version, created_at").eq("user_id", user.id).order("id").range(from, from + 999)),
+      read("contract_cancellations", (from) => admin().from("contract_cancellations").select("*").eq("user_id", user.id).order("id").range(from, from + 999)),
       read("support_requests", (from) => admin().from("support_requests").select("*").eq("user_id", user.id).order("id").range(from, from + 999)),
     ]);
   } catch (e) { await logError("export", e); return NextResponse.json({ error: "We could not prepare your export. Please try again." }, { status: 500 }); }

@@ -11,7 +11,7 @@ let a: Ctx, b: Ctx, elite: Ctx;
 beforeAll(async () => { [a, b, elite] = await Promise.all([onboarded(), onboarded(), onboarded("premium")]); await Promise.all([createPlan(a), createPlan(b), createPlan(elite)]); });
 afterAll(cleanUp);
 const OWNED: Table[] = ["profiles", "user_consents", "runner_metrics", "runner_background", "training_availability", "race_performances", "running_history", "marathon_goals", "training_plans", "workouts", "workout_results", "daily_checkins", "plan_adjustments", "race_day_plans", "subscriptions", "integrations", "notifications", "notification_preferences", "coach_conversations", "coach_messages", "user_roles"];
-const SERVER_ONLY: Table[] = ["integration_credentials", "stripe_events", "analytics_events", "ai_action_log", "app_errors", "support_requests", "rate_limits", "admin_audit_log"] as Table[];
+const SERVER_ONLY: Table[] = ["integration_credentials", "stripe_events", "analytics_events", "ai_action_log", "app_errors", "support_requests", "rate_limits", "admin_audit_log", "consent_log", "contract_cancellations"] as Table[];
 
 describe("data isolation", () => {
   it.each(OWNED)("%s never shows another runner's rows", async (t) => {
@@ -30,8 +30,8 @@ describe("data isolation", () => {
     expect((await a.db.from("daily_checkins").insert({ user_id: b.user.id, checkin_date: TODAY })).error?.code).toBe("42501");
     const w = (await loadWorkouts(b, TODAY, addDays(TODAY, 14)))[0];
     expect((await a.db.from("workout_results").insert({ user_id: a.user.id, workout_id: w.id, completion_status: "completed" })).error?.code).toBe("42501");
-    await a.db.from("runner_background").update({ years_running: 77 }).eq("user_id", b.user.id);
-    expect((await must(b.db.from("runner_background").select("years_running").single())).years_running).toBe(5);
+    await a.db.from("runner_background").update({ marathons_completed: 77 }).eq("user_id", b.user.id);
+    expect((await must(b.db.from("runner_background").select("marathons_completed").single())).marathons_completed).toBe(1);
   });
 });
 describe("what runners cannot change themselves", () => {

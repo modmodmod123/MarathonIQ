@@ -42,7 +42,6 @@ export async function signUp(page: Page, name = "Aoife") {
   await page.getByLabel("First name").fill(name);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByLabel("Country").selectOption("IE");
   await page.getByRole("checkbox", { name: /18 or over/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText(/check your (email|inbox)/i).first()).toBeVisible();
@@ -56,8 +55,7 @@ const step = (page: Page, n: number) => expect(page.getByText(`Step ${n} of 10`,
 export async function onboard(page: Page) {
   await step(page, 2);
   await page.getByLabel("Date of birth").fill("1988-04-12");
-  await page.getByRole("checkbox", { name: /Use my health information/ }).check();
-  await page.getByRole("textbox", { name: /^Weight/ }).fill("64");
+  await page.getByRole("checkbox", { name: /use my health information/ }).check();
   await next(page); await step(page, 3);
   await page.getByRole("radio", { name: /Regular runner/ }).check();
   await page.getByLabel("Runs per week").fill("4");
@@ -82,7 +80,7 @@ export async function onboard(page: Page) {
   await page.getByRole("radio", { name: "Finish comfortably" }).check();
   await next(page); await step(page, 8);
   await page.getByRole("button", { name: "Continue" }).click(); await step(page, 9);
-  await page.getByRole("button", { name: "This is right" }).click(); await step(page, 10);
+  await page.getByRole("button", { name: "These details are correct" }).click(); await step(page, 10);
   await page.getByRole("button", { name: "Build my plan" }).click();
   await expect(page).toHaveURL(/dashboard/, { timeout: 40_000 });
 }
