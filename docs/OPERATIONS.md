@@ -27,4 +27,4 @@ Runners can export and delete their data themselves in Settings. If someone cann
 
 ## Switches
 
-Admin, System can stop the coach, new payments, WHOOP connections or new sign-ups at once, without a deployment.
+Admin, System can stop the coach, new payments, new device connections or new sign-ups at once, without a deployment.

@@ -9,6 +9,7 @@ import { TargetLine } from "@/components/training/target";
 import { MiniBars } from "@/components/analytics/mini-bars";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, EmptyState, Metric, Notice, Progress } from "@/components/ui/surface";
+import { SourceCredit } from "@/components/app/source-credit";
 import { requireOnboarded } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDate, plural } from "@/lib/format";
@@ -50,7 +51,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
   return (
     <div className="space-y-4 sm:space-y-6">
       <header><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{welcome ? `Your plan is ready, ${profile.first_name}` : `Hello, ${profile.first_name}`}</h1>
-        {welcome ? <p className="mt-2 text-soft">Here is where every week starts. Have a look at your <Link className="text-ink underline underline-offset-4" href="/app/training-plan">whole plan</Link>, or go straight to your first session.</p> : <p className="mt-1 text-soft lg:hidden">{formatDate(today, "weekday")}</p>}</header>
+        {welcome ? <p className="mt-2 text-soft">Here is where every week starts. Have a look at your <Link className="text-ink underline underline-offset-4" href="/app/training-plan">whole plan</Link>, or go straight to your first session.</p> : <p className="mt-1 text-soft lg:hidden">{formatDate(today, "weekday")}</p>}<SourceCredit className="mt-2" /></header>
 
       {plan?.status === "paused" && <PausedBanner />}
       {pending.map((a) => <AdjustmentCard key={a.id} a={describeAdjustment(a, workouts)} />)}

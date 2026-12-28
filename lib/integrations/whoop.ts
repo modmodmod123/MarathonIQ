@@ -21,6 +21,11 @@ async function pages<T>(path: string, token: string, since: Date): Promise<T[]> 
   }
   return out;
 }
+/** Ends our access at WHOOP itself, not only here. */
+export async function revokeWhoop(token: string) {
+  const res = await fetch(`${process.env.WHOOP_API_URL ?? "https://api.prod.whoop.com/developer/v2"}/user/access`, { method: "DELETE", headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw Object.assign(new Error("whoop"), { code: `api_${res.status}` });
+}
 export async function fetchWhoop(token: string, since: Date): Promise<WhoopData> {
   const [workouts, recoveries, sleeps] = await Promise.all([
     pages<WhoopData["workouts"][number]>("/activity/workout", token, since), pages<WhoopData["recoveries"][number]>("/recovery", token, since), pages<WhoopData["sleeps"][number]>("/activity/sleep", token, since),
@@ -36,9 +41,9 @@ function localDate(iso: string, offset = "+00:00") {
 export function mapWhoop(d: WhoopData): Imported {
   const scored = <T extends { score_state?: string }>(xs: T[]) => xs.filter((x) => x.score_state === "SCORED");
   return {
-    activities: scored(d.workouts).filter((w) => /running/i.test(w.sport_name ?? "")).flatMap((w) => {
+    activities: scored(d.workouts).filter((w) => /running|jogging/i.test(w.sport_name ?? "")).flatMap((w) => {
       const seconds = Math.round((Date.parse(w.end) - Date.parse(w.start)) / 1000), m = w.score?.distance_meter;
-      return seconds < 60 ? [] : [{ external_id: String(w.id), date: localDate(w.start, w.timezone_offset), km: m && m > 100 ? Math.round(m / 10) / 100 : null, seconds, hr: w.score?.average_heart_rate ? Math.round(w.score.average_heart_rate) : null }];
+      return seconds < 60 ? [] : [{ external_id: String(w.id), startedAt: new Date(w.start).toISOString(), date: localDate(w.start, w.timezone_offset), km: m && m > 100 ? Math.round(m / 10) / 100 : null, seconds, hr: w.score?.average_heart_rate ? Math.round(w.score.average_heart_rate) : null, device: null }];
     }),
     metrics: [
       ...scored(d.recoveries).flatMap((r) => [

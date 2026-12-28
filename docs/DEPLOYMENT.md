@@ -7,7 +7,7 @@ The app runs on Vercel, with Supabase as its database.
 3. Add the environment variables. Set `NEXT_PUBLIC_SITE_URL` to your real domain, with `https://`. `NEXT_PUBLIC_` values are built into the site, so redeploy after changing one.
 4. Choose a function region close to your Supabase region.
 5. Deploy, then add your domain.
-6. Point the Stripe webhook, and the WHOOP redirect if you use it, at that domain.
+6. Point the Stripe webhook, and the redirect address of each device service you use, at that domain.
 
 `vercel.json` runs `/api/cron/daily` at 04:00 UTC every day. It syncs devices, prepares suggestions and notifications, and deletes data that has passed its retention period. Vercel sends `CRON_SECRET` with the request by itself. If the job does not run, suggestions and notifications still refresh on a runner's first visit of the day, but expired data is not deleted.
 

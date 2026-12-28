@@ -6,7 +6,7 @@ import { assess, checkChanges, type Change, type Proposal, type StoredResult, ty
 import { addDays, ageOn, diffDays, mondayOf } from "@/lib/training/dates";
 import { generatePlan } from "@/lib/training/generate";
 import type { Checkin } from "@/lib/training/readiness";
-import { recentBase, type Activity } from "@/lib/training/stats";
+import { mergeActivities, recentBase, type Activity } from "@/lib/training/stats";
 import { PlanError, RUN_TYPES, type Assessment, type Phase, type RunnerInput, type WorkoutType } from "@/lib/training/types";
 import type { Database, Json } from "@/types/database";
 import { loadRunnerData, must, type RunnerData } from "./profile";
@@ -38,13 +38,13 @@ export async function loadActivities({ db, user }: Pick<Ctx, "db" | "user">, fro
     must(db.from("workout_results").select("*, workouts!inner(id, scheduled_date, workout_type, title)").eq("user_id", user.id).neq("completion_status", "skipped").gte("workouts.scheduled_date", from).limit(1000)),
     must(db.from("running_history").select("*").eq("user_id", user.id).gte("activity_date", from).order("activity_date", { ascending: false }).limit(1000)),
   ]);
-  return [
+  return mergeActivities([
     ...results.map((r): Activity => ({
       id: r.id, date: r.workouts.scheduled_date, km: r.actual_distance || null, seconds: r.actual_duration_seconds || null, hr: r.average_heart_rate, rpe: r.perceived_effort,
       type: r.workouts.workout_type as Activity["type"], title: r.workouts.title, source: "manual", workoutId: r.workout_id, notes: r.notes, pain: r.pain_reported as Activity["pain"],
     })),
-    ...history.map((h): Activity => ({ id: h.id, date: h.activity_date, km: h.distance, seconds: h.duration_seconds, hr: h.average_heart_rate, rpe: null, type: h.activity_type === "cross_training" ? "cross_training" : "run", title: h.activity_type === "race" ? "Race" : h.activity_type === "cross_training" ? "Cross-training" : "Run", source: h.source, notes: h.notes })),
-  ].sort((a, b) => b.date.localeCompare(a.date));
+    ...history.map((h): Activity => ({ id: h.id, date: h.activity_date, km: h.distance, seconds: h.duration_seconds, hr: h.average_heart_rate, rpe: null, type: h.activity_type === "cross_training" ? "cross_training" : "run", title: h.activity_type === "race" ? "Race" : h.activity_type === "cross_training" ? "Cross-training" : "Run", source: h.source, startedAt: h.started_at, device: h.device, notes: h.notes })),
+  ]).sort((a, b) => b.date.localeCompare(a.date));
 }
 export async function loadCheckins({ db, user }: Pick<Ctx, "db" | "user">, from: string) {
   return (await must(db.from("daily_checkins").select("*").eq("user_id", user.id).gte("checkin_date", from).order("checkin_date", { ascending: false }))) as (Tables["daily_checkins"]["Row"] & Checkin)[];

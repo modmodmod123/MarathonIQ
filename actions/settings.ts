@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { requireRunner } from "@/lib/auth";
+import { disconnectAll } from "@/lib/integrations/service";
 import { cancelForDeletion } from "@/lib/integrations/stripe";
 import { eraseHealthData, must } from "@/lib/services/profile";
 import { admin } from "@/lib/supabase/admin";
@@ -51,6 +52,7 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   if (error) return fail("Please check the highlighted fields.", { password: "That password is not correct." });
   try {
     await cancelForDeletion(user.id); // Never leave someone paying for an account that no longer exists.
+    await disconnectAll(user.id);
     await must(admin().from("support_requests").delete().eq("user_id", user.id));
     const { error: failed } = await admin().auth.admin.deleteUser(user.id);
     if (failed) throw failed;

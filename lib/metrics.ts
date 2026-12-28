@@ -15,7 +15,10 @@ export const METRIC_LABEL: Record<MetricType, string> = {
   longest_run: "Longest recent run", sleep_duration: "Sleep duration", sleep_quality: "Sleep quality", training_fatigue: "Training fatigue",
 };
 export const HOW_LABEL = { measured: "Measured", estimated: "Estimated", self_reported: "Self-reported" } as const;
-export const SOURCE_LABEL = { manual: "Entered by you", file_import: "Imported file", garmin: "Garmin", apple_health: "Apple Health", strava: "Strava", whoop: "WHOOP", derived: "Calculated" } as const;
+export const SOURCE_LABEL = { manual: "Entered by you", file_import: "Imported file", garmin: "Garmin", apple_health: "Apple Health", strava: "Strava", whoop: "WHOOP", polar: "Polar", derived: "Calculated" } as const;
+
+/** Garmin asks for its device model next to its data, so it is named whenever we know it. */
+export const sourceName = (source: keyof typeof SOURCE_LABEL, device?: string | null) => (source === "garmin" && device ? (/^garmin/i.test(device) ? device : `Garmin ${device}`) : SOURCE_LABEL[source]);
 
 /** The 20 personalisation metrics, and how much each one shapes the plan. */
 export const TWENTY = [

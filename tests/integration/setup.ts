@@ -6,3 +6,4 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) throw new Error("Integr
 process.env.STRIPE_SECRET_KEY = "sk_test_stub"; process.env.STRIPE_WEBHOOK_SECRET = "whsec_test"; process.env.STRIPE_API_HOST = "localhost:4011";
 process.env.ANTHROPIC_API_KEY = "stub"; process.env.ANTHROPIC_BASE_URL = "http://localhost:4011";
 process.env.CRON_SECRET = "test-cron"; process.env.INTEGRATION_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
+for (const p of ["GARMIN", "WHOOP", "POLAR"]) Object.assign(process.env, { [`${p}_CLIENT_ID`]: `${p.toLowerCase()}-id`, [`${p}_CLIENT_SECRET`]: "stand-in", [`${p}_TOKEN_URL`]: `http://localhost:4012/${p.toLowerCase()}/token`, [`${p}_API_URL`]: `http://localhost:4012/${p.toLowerCase()}` });

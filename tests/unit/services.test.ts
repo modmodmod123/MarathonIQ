@@ -46,7 +46,7 @@ describe("WHOOP and tokens", () => {
   it("uses only scored runs and never fills gaps", () => {
     const run = { start: "2026-12-01T23:30:00Z", end: "2026-12-02T00:20:00Z", timezone_offset: "+01:00", sport_name: "running", score_state: "SCORED" };
     const d = mapWhoop({ workouts: [{ id: "1", ...run, score: { distance_meter: 10012, average_heart_rate: 151.4 } }, { id: "2", ...run, score_state: "PENDING_SCORE" }, { id: "3", ...run, sport_name: "cycling" }, { id: "4", ...run, score: {} }], recoveries: [{ cycle_id: 9, created_at: "2026-12-02T07:00:00Z", score_state: "SCORED", score: { resting_heart_rate: 49 } }], sleeps: [{ id: "s", end: "2026-12-02T07:00:00Z", nap: true, score_state: "SCORED" }] });
-    expect(d.activities).toEqual([{ external_id: "1", date: "2026-12-02", km: 10.01, seconds: 3000, hr: 151 }, { external_id: "4", date: "2026-12-02", km: null, seconds: 3000, hr: null }]);
+    expect(d.activities).toEqual([{ external_id: "1", startedAt: "2026-12-01T23:30:00.000Z", date: "2026-12-02", km: 10.01, seconds: 3000, hr: 151, device: null }, { external_id: "4", startedAt: "2026-12-01T23:30:00.000Z", date: "2026-12-02", km: null, seconds: 3000, hr: null, device: null }]);
     expect(d.metrics.map((m) => m.type)).toEqual(["resting_hr"]);
   });
   it("encrypts tokens and binds them to one account", () => { const e = encrypt("secret", "a"); expect(e).not.toContain("secret"); expect(decrypt(e, "a")).toBe("secret"); expect(() => decrypt(e, "b")).toThrow(); });

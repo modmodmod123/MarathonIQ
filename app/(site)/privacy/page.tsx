@@ -18,7 +18,9 @@ ${LEGAL.entity ?? "[Company name and address to be added]"} runs Marathon IQ and
 - **Billing.** Your subscription status and Stripe customer number. Stripe holds your card details. We never see them.
 - **Use of the app.** Simple events such as "plan generated". They never contain health values. We also count visits to the sign-up page, without anything that identifies the visitor.
 
-When you import a GPX or TCX file, we keep distance, time, date and heart rate. We do not store your route.
+When you import files, they are read on your own device. We receive only the date, distance, time and heart rate of each run, never the file or your route.
+
+When you connect a device, we receive your runs and the device name, and, if you allow health information, heart rate, resting heart rate, heart rate variability and sleep. We do not store your route. Disconnecting ends our access at that service and deletes our access keys. Data already imported stays until you delete it.
 
 ## Why, and on what legal basis
 
@@ -31,7 +33,7 @@ When you import a GPX or TCX file, we keep distance, time, date and heart rate. 
 
 ## The AI coach
 
-If you turn it on, your question and a summary of your training go to Anthropic, which processes them to write an answer. The summary leaves out your name, email address, date of birth and injury notes. We record that a request was made, but not its text, in our audit log. Conversations are stored in your account until you delete them, or for 12 months after the last message.
+If you turn it on, your question and a summary of your training go to Anthropic, an artificial intelligence provider, which processes them to write an answer. The summary can include runs, sleep and heart data from a connected device such as Garmin, Polar or WHOOP. It is used to answer you and never to train AI models. You can turn the coach off at any time in Settings. The summary leaves out your name, email address, date of birth and injury notes. We record that a request was made, but not its text, in our audit log. Conversations are stored in your account until you delete them, or for 12 months after the last message.
 
 ## Who else processes data
 
@@ -39,7 +41,7 @@ If you turn it on, your question and a summary of your training go to Anthropic,
 - **Vercel** hosts the website.
 - **Stripe** handles payments.
 - **Anthropic** powers the AI coach, if you turn it on.
-- **WHOOP,** only if you connect it.
+- **Garmin, Polar or WHOOP,** only if you connect one of them. They send us your data. We send them nothing about your training.
 
 We do not sell your data and we do not use it for advertising. Some providers may process data outside the European Economic Area under approved safeguards.
 

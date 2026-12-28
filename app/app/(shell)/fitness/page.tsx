@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProfileSection } from "@/components/profile/editor";
 import { metricText, summarise } from "@/components/profile/summary";
 import { Card, PageHeader, Tag } from "@/components/ui/surface";
+import { SourceCredit } from "@/components/app/source-credit";
 import { requireOnboarded } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { HOW_LABEL, SOURCE_LABEL, TWENTY, type MetricType } from "@/lib/metrics";
@@ -36,7 +37,7 @@ export default async function Page() {
   const known = Object.values(cells).filter(Boolean).length, forms = toForm(data, units), lines = summarise(data, units);
   return (
     <div className="space-y-6">
-      <PageHeader title="Fitness data" description={`${known} of 20 metrics filled in. Each one shows where it came from. You do not need all of them, and missing values are never made up.`} />
+      <PageHeader title="Fitness data" description={`${known} of 20 metrics filled in. Each one shows where it came from. You do not need all of them, and missing values are never made up.`} /><SourceCredit className="-mt-3 mb-6" />
       {(["major", "support", "context"] as const).map((role) => (
         <Card key={role}><h2 className="text-lg font-semibold">{ROLE[role][0]}</h2><p className="mt-0.5 text-sm text-soft">{ROLE[role][1]}</p>
           <ul className="mt-4 divide-y">{TWENTY.filter((m) => m.role === role).map((m) => { const c = cells[m.name]; return (

@@ -11,8 +11,10 @@ Copy `.env.example` to `.env.local` for local work. In production, set the same 
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Paid plans | Upgrade buttons say payments are not open yet |
 | `ANTHROPIC_API_KEY` | AI coach | The coach page says it is switched off |
 | `COACH_MODEL` | Choosing a model | Uses `claude-opus-5-6` |
+| `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET` | Garmin. See [INTEGRATIONS.md](INTEGRATIONS.md) | Shown as "not switched on yet" |
 | `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET` | WHOOP | Shown as "not switched on yet" |
-| `INTEGRATION_ENCRYPTION_KEY` | WHOOP. `openssl rand -base64 32` | WHOOP stays off |
+| `POLAR_CLIENT_ID`, `POLAR_CLIENT_SECRET` | Polar | Shown as "not switched on yet" |
+| `INTEGRATION_ENCRYPTION_KEY` | Every device connection. `openssl rand -base64 32` | All device connections stay off |
 | `CRON_SECRET` | The daily job. `openssl rand -hex 32` | The job refuses to run |
 | `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_LEGAL_ENTITY` | Contact and legal pages | A visible placeholder |
 

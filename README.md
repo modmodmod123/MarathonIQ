@@ -15,7 +15,7 @@ cp .env.example .env.local    # paste the URL, publishable key and secret key
 npm run dev                   # http://localhost:3000
 ```
 
-Sign-up emails arrive in the local inbox at http://127.0.0.1:54324. Payments, the coach and WHOOP stay off, and say so, until you add their keys.
+Sign-up emails arrive in the local inbox at http://127.0.0.1:54324. Payments, the coach and device connections stay off, and say so, until you add their keys.
 
 A demo account with six weeks of sample training: `DEMO_EMAIL=demo@example.com DEMO_PASSWORD=choose-one npm run seed:demo`. It shows a "Demo data" banner on every page.
 
@@ -53,7 +53,7 @@ The tests refuse to run against anything but a local Supabase. Stripe and the AI
 | `actions` | Server actions: every change a person makes |
 | `lib/training` | The plan engine. Plain functions with no database access |
 | `lib/services` | Loading and saving, with permission checks |
-| `lib/coach`, `lib/integrations` | AI coach, Stripe, WHOOP, file import |
+| `lib/coach`, `lib/integrations` | AI coach, Stripe, Garmin, WHOOP, Polar, file import |
 | `supabase/migrations` | Database schema and access rules |
 
 ## Before you launch

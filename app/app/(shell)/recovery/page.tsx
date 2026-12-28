@@ -7,6 +7,7 @@ import { BAND } from "@/components/dashboard/readiness";
 import { CheckinForm } from "@/components/recovery/checkin";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Metric, Notice, PageHeader, Progress, Tag } from "@/components/ui/surface";
+import { SourceCredit } from "@/components/app/source-credit";
 import { requireOnboarded } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { HOW_LABEL, METRIC_LABEL, SOURCE_LABEL } from "@/lib/metrics";
@@ -27,7 +28,7 @@ export default async function Page() {
   const measured = (["resting_hr", "hrv", "sleep_duration", "sleep_quality"] as const).filter((t) => data.latest[t]);
   return (
     <div className="space-y-6">
-      <PageHeader title="Recovery" description="How you feel is one of the best guides to how hard to train. One check-in a day is plenty." />
+      <PageHeader title="Recovery" description="How you feel is one of the best guides to how hard to train. One check-in a day is plenty." /><SourceCredit className="-mt-3 mb-6" />
       {pending.filter((p) => p.level >= 3).map((p) => <AdjustmentCard key={p.id} a={describeAdjustment(p, workouts)} />)}
       {now && (
         <Card><h2 className="text-lg font-semibold">Today&apos;s readiness</h2>

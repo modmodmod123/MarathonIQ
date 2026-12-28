@@ -9,7 +9,7 @@ import { safeNext } from "@/lib/validation/auth";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const user = await getUserId(), p = providerById((await params).provider), jar = await cookies(), q = request.nextUrl.searchParams;
-  let saved: { state?: string; back?: string; user?: string } = {};
+  let saved: { state?: string; back?: string; user?: string; verifier?: string } = {};
   try { saved = JSON.parse(jar.get(`oauth_${p?.id}`)?.value ?? "{}"); } catch { /* treated as missing */ }
   const go = (outcome: string) => {
     const url = new URL(safeNext(saved.back, "/app/settings"), env.siteUrl);
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const code = q.get("code");
   if (!code) return go("cancelled");
   try {
-    await completeConnection(user.id, p.id, code);
+    await completeConnection(user.id, p.id, code, saved.verifier);
     await track(user.id, "integration_connected", { provider: p.id });
     return go("connected");
   } catch { return go("failed"); }

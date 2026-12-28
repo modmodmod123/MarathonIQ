@@ -15,11 +15,52 @@ export interface Activity {
   type: WorkoutType | "run";
   title: string;
   source: DataSourceName;
+  /** Known for runs from a device or file. */
+  startedAt?: string | null;
+  device?: string | null;
+  /** Other places the same run also came from. */
+  also?: { source: DataSourceName; device?: string | null }[];
   workoutId?: string;
   notes?: string | null;
   pain?: PainReport;
 }
 export const isRunActivity = (a: Activity) => a.type === "run" || RUN_TYPES.has(a.type as WorkoutType);
+/** How far apart two records are, from 0 to 1, or null when they cannot be the same run. */
+function gap(a: Activity, b: Activity): number | null {
+  if (a.date !== b.date || !isRunActivity(a) || !isRunActivity(b)) return null;
+  if (a.startedAt && b.startedAt) return Math.abs(Date.parse(a.startedAt) - Date.parse(b.startedAt)) <= 15 * 60_000 ? 0 : null;
+  const [x, y] = a.km != null && b.km != null ? [a.km, b.km] : [a.seconds, b.seconds];
+  if (!x || !y) return null;
+  const g = Math.abs(x - y) / Math.max(x, y);
+  return g <= 0.2 ? g : null;
+}
+/**
+ * A run can arrive twice: logged by hand and synced, or from two devices. It counts once, and the runner's own entry wins.
+ * Two entries from the same place are never merged, so two runs in a day stay two runs.
+ */
+export function mergeActivities(items: Activity[]): Activity[] {
+  const devices = ["garmin", "polar", "whoop", "file_import", "strava", "apple_health"] as const;
+  const out = items.filter((a) => !(devices as readonly string[]).includes(a.source));
+  for (const source of devices) {
+    const group = items.filter((a) => a.source === source), used = new Set<Activity>(), taken = new Set<number>(), known = out.length;
+    const byDate = new Map<string, number[]>();
+    for (let i = 0; i < known; i++) byDate.set(out[i].date, [...(byDate.get(out[i].date) ?? []), i]);
+    const pairs = group.flatMap((a) => (byDate.get(a.date) ?? []).flatMap((i) => { const g = gap(out[i], a); return g == null ? [] : [{ a, i, g }]; })).sort((x, y) => x.g - y.g);
+    for (const { a, i } of pairs) {
+      if (used.has(a) || taken.has(i)) continue;
+      used.add(a); taken.add(i);
+      const o = out[i];
+      out[i] = { ...o, km: o.km ?? a.km, seconds: o.seconds ?? a.seconds, hr: o.hr ?? a.hr, startedAt: o.startedAt ?? a.startedAt, also: [...(o.also ?? []), { source: a.source, device: a.device }] };
+    }
+    out.push(...group.filter((a) => !used.has(a)));
+  }
+  return out;
+}
+/** The device run on this day that best matches the planned distance, if the runner has not logged it yet. */
+export function syncedRunFor(activities: Activity[], date: string, targetKm: number | null) {
+  const runs = activities.filter((a) => a.date === date && !a.workoutId && a.source !== "manual" && a.type === "run" && (a.km || a.seconds));
+  return runs.sort((a, b) => Math.abs((a.km ?? 0) - (targetKm ?? 0)) - Math.abs((b.km ?? 0) - (targetKm ?? 0)))[0] ?? null;
+}
 const total = (xs: (number | null)[]) => Math.round(xs.reduce<number>((a, b) => a + (b ?? 0), 0) * 10) / 10;
 
 /** Session load = minutes × perceived effort. Null when either is missing, never filled in. */

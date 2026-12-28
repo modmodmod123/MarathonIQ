@@ -26,4 +26,4 @@ export async function proxy(request: NextRequest) {
   if (data?.claims && (pathname === "/login" || pathname === "/signup")) return redirect("/app/dashboard");
   return response;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|api/stripe|api/cron|.*\\.(?:svg|png|jpg|webp|ico)$).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|api/stripe|api/cron|api/webhooks|.*\\.(?:svg|png|jpg|webp|ico)$).*)"] };

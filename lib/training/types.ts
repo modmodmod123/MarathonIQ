@@ -9,7 +9,7 @@ export type Intensity = "rest" | "easy" | "moderate" | "hard";
 export type CompletionStatus = "planned" | "completed" | "partial" | "skipped";
 export type PainReport = "none" | "niggle" | "altered_stride" | "urgent";
 export type MeasurementType = "measured" | "estimated" | "self_reported";
-export type DataSourceName = "manual" | "file_import" | "garmin" | "apple_health" | "strava" | "whoop" | "derived";
+export type DataSourceName = "manual" | "file_import" | "garmin" | "apple_health" | "strava" | "whoop" | "polar" | "derived";
 export type Confidence = "low" | "medium" | "high";
 
 export const WORKOUT_TYPES = [

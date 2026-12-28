@@ -7,7 +7,7 @@ import { Tag } from "@/components/ui/surface";
 import { useAction } from "@/hooks/use-action";
 import { relativeTime } from "@/lib/format";
 
-export interface ProviderView { id: string; name: string; brings: string; state: "connected" | "expired" | "error" | "available" | "not_configured" | "unavailable"; reason: string | null; lastSync: string | null }
+export interface ProviderView { id: string; name: string; brings: string; state: "connected" | "expired" | "error" | "available" | "not_configured" | "unavailable"; push: boolean; reason: string | null; lastSync: string | null }
 const STATE = { connected: ["success", "Connected"], expired: ["warning", "Reconnect needed"], error: ["error", "Sync failed"], available: ["neutral", "Not connected"], not_configured: ["neutral", "Not available yet"], unavailable: ["neutral", "Not available yet"] } as const;
 
 export function IntegrationList({ providers, returnTo }: { providers: ProviderView[]; returnTo: string }) {
@@ -21,11 +21,11 @@ export function IntegrationList({ providers, returnTo }: { providers: ProviderVi
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-4 p-4">
             <div className="min-w-0 flex-1 basis-64">
               <p className="flex flex-wrap items-center gap-2 font-semibold">{p.name}<Tag tone={tone}>{label}</Tag></p>
-              <p className="mt-1 text-[15px] text-soft">{p.reason ?? p.brings}{linked && <> Last successful sync: {p.lastSync ? relativeTime(p.lastSync) : "never"}.</>}</p>
+              <p className="mt-1 text-[15px] text-soft">{p.reason ?? p.brings}{linked && (p.lastSync ? <> {p.push ? "Last data received" : "Last successful sync"}: {relativeTime(p.lastSync).replace("Just", "just")}.</> : p.push && p.state === "connected" ? <> Nothing has arrived yet. Runs from before you connected are not sent, so import those from files.</> : null)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {(p.state === "available" || p.state === "expired") && <Button variant="secondary" size="sm" asChild><a href={`/api/integrations/${p.id}/connect?return=${encodeURIComponent(returnTo)}`}>{p.state === "expired" ? "Reconnect" : "Connect"}</a></Button>}
-              {(p.state === "connected" || p.state === "error") && <Button variant="secondary" size="sm" loading={sync.pending} onClick={() => sync.run(p.id)}>Sync now</Button>}
+              {(p.state === "connected" || p.state === "error") && <Button variant="secondary" size="sm" loading={sync.pending} onClick={() => sync.run(p.id)}>{p.push ? "Check connection" : "Sync now"}</Button>}
               {linked && <Confirm trigger={<Button variant="ghost" size="sm" loading={off.pending}>Disconnect</Button>} title={`Disconnect ${p.name}?`} description="We will stop syncing and delete our access. Data already imported stays in your history until you remove it." confirmLabel="Disconnect" onConfirm={() => off.run(p.id)} />}
             </div>
           </li>

@@ -6,19 +6,22 @@ import { AddRace, AddRun, DeleteItem } from "@/components/analytics/history";
 import { ImportRun } from "@/components/app/import-run";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Metric, PageHeader, Tag } from "@/components/ui/surface";
+import { SourceCredit } from "@/components/app/source-credit";
 import { requireOnboarded } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { SOURCE_LABEL } from "@/lib/metrics";
+import { sourceName } from "@/lib/metrics";
 import { must } from "@/lib/services/profile";
 import { loadActivities, loadWorkouts } from "@/lib/services/training";
 import { addDays, addMonths, firstOfMonth, mondayOf } from "@/lib/training/dates";
 import { predictMarathon, RACE_KM, RACE_LABEL } from "@/lib/training/paces";
 import { summarise } from "@/lib/training/report";
-import { byMonth, byWeek, isRunActivity, recentBase } from "@/lib/training/stats";
+import { byMonth, byWeek, isRunActivity, recentBase, type Activity } from "@/lib/training/stats";
 import { RUN_TYPES, type RaceDistance, type RacePerformance } from "@/lib/training/types";
 import { distanceUnit, formatClock, formatDistance, formatPace, formatPaceRange, localiseText, toDisplayDistance, toDisplayPace } from "@/lib/units";
 
+/** "Entered by you and Garmin Forerunner 265" */
+const sources = (a: Activity) => [a, ...(a.also ?? [])].map((x, i) => { const n = sourceName(x.source, x.device); return i === 0 && (x.source === "manual" || x.source === "file_import") ? n.toLowerCase() : n; }).join(" and ");
 export const metadata: Metadata = { title: "Progress" };
 const RANGES = { "8w": ["8 weeks", 56], "3m": ["3 months", 91], "6m": ["6 months", 182], "1y": ["12 months", 364] } as const;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -54,7 +57,7 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect.">{full && <Button variant="secondary" asChild><Link href="/app/progress/report">Training report</Link></Button>}<AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader>
+      <PageHeader title="Progress" description="Built only from sessions you log, files you import and devices you connect.">{full && <Button variant="secondary" asChild><Link href="/app/progress/report">Training report</Link></Button>}<AddRun units={units} today={today} health={Boolean(consent?.granted)} /></PageHeader><SourceCredit className="-mt-3 mb-6" />
       <nav aria-label="Date range" className="-mt-2 inline-flex flex-wrap rounded-md border p-0.5">{Object.entries(RANGES).map(([k, [label]]) => <Link key={k} href={`/app/progress?range=${k}`} scroll={false} aria-current={k === range ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2 text-[15px] font-medium sm:px-3.5", k === range ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{label}</Link>)}</nav>
       <Card aria-label="Summary"><dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
         <Metric label="Runs a week" value={s.runs ? s.runsPerWeek : "–"} note={s.runs ? `${s.runs} in ${RANGES[range][0]}` : "No runs yet"} />
@@ -94,7 +97,7 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
 
       <Card><h2 className="mb-2 text-lg font-semibold">Recent activity</h2>
         {all.length ? <ul className="divide-y">{all.slice(0, 15).map((a) => (
-          <li key={a.id} className="flex min-h-14 items-center gap-4 py-1.5 text-[15px]"><div className="min-w-0 flex-1">{a.workoutId ? <Link href={`/app/workout/${a.workoutId}`} className="font-medium underline-offset-4 hover:underline">{a.title}</Link> : <span className="font-medium">{a.title}</span>}<p className="text-sm text-soft">{formatDate(a.date, "short")}, {SOURCE_LABEL[a.source].toLowerCase().replace("whoop", "WHOOP")}</p></div>
+          <li key={a.id} className="flex min-h-14 items-center gap-4 py-1.5 text-[15px]"><div className="min-w-0 flex-1">{a.workoutId ? <Link href={`/app/workout/${a.workoutId}`} className="font-medium underline-offset-4 hover:underline">{a.title}</Link> : <span className="font-medium">{a.title}</span>}<p className="text-sm text-soft">{formatDate(a.date, "short")}, {sources(a)}</p></div>
             <p className="num text-right"><span className="font-semibold">{a.km ? formatDistance(a.km, units, 2) : a.seconds ? formatClock(a.seconds) : ""}</span>{a.km && a.seconds ? <span className="block text-sm text-soft">{formatClock(a.seconds)}, {formatPace(a.seconds / a.km, units)}</span> : null}</p>
             {!a.workoutId && (a.source === "manual" || a.source === "file_import") ? <DeleteItem kind="run" id={a.id} name="run" /> : <span className="w-11 max-sm:hidden" />}</li>))}</ul>
           : <p className="text-[15px] text-soft">Nothing logged yet. Open today&apos;s session and log it when you are done, or add a run you did outside the plan.</p>}</Card>

@@ -9,7 +9,9 @@ import { Card, Metric, Notice, Tag } from "@/components/ui/surface";
 import { requireOnboarded } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { must } from "@/lib/services/profile";
-import { asWorkout } from "@/lib/services/training";
+import { asWorkout, loadActivities } from "@/lib/services/training";
+import { sourceName } from "@/lib/metrics";
+import { syncedRunFor } from "@/lib/training/stats";
 import { track } from "@/lib/telemetry";
 import { RUN_TYPES } from "@/lib/training/types";
 import { formatDistance, formatDuration, formatPace, formatPaceRange, localiseText } from "@/lib/units";
@@ -28,6 +30,8 @@ export default async function Page({ params }: PageProps<"/app/workout/[id]">) {
   ]);
   if (!row) notFound();
   const w = asWorkout(row), t = (s: string) => localiseText(s, units), isRun = RUN_TYPES.has(w.workout_type), rest = w.workout_type === "rest", status = statusOf(w, today);
+  // A run from a watch or a file on this day fills in the form. The runner still checks it and saves it.
+  const synced = !result && isRun && w.scheduled_date <= today ? syncedRunFor(await loadActivities({ db, user }, w.scheduled_date), w.scheduled_date, w.target_distance) : null;
   await track(user.id, "workout_viewed", { type: w.workout_type });
   const pace = formatPaceRange(w.target_pace_min, w.target_pace_max, units);
   const parts = [{ label: "Warm-up", text: t(w.warmup) }, { label: "Main workout", text: t(w.main_set) }, ...(w.recovery_intervals ? [{ label: "Recovery between efforts", text: t(w.recovery_intervals) }] : []), { label: "Cool-down", text: t(w.cooldown) }].filter((p) => p.text);
@@ -41,8 +45,8 @@ export default async function Page({ params }: PageProps<"/app/workout/[id]">) {
         <p className="mt-2 text-sm text-soft">{KIND[w.workout_type].label}, building {PURPOSE[w.intensity]}. Week {w.week_number}, {PHASE[w.phase].label.toLowerCase()}.</p>
       </header>
       {!rest && (
-        <WorkoutActions id={w.id} units={units} health={Boolean(consent?.granted)} isRun={isRun} isEasy={w.intensity === "easy"} isRace={w.workout_type === "race"} when={w.scheduled_date < today ? "past" : w.scheduled_date === today ? "today" : "future"} logged={Boolean(result)} editable={!result && plan?.id === row.plan_id} parts={parts}
-          defaults={{ completion_status: (result?.completion_status as "completed") ?? "completed", distance: show.distance(result ? result.actual_distance : w.target_distance, units), duration: show.clock(result?.actual_duration_seconds), heart_rate: show.num(result?.average_heart_rate), perceived_effort: result?.perceived_effort ?? null, pain_reported: (result?.pain_reported as "none") ?? "none", notes: result?.notes ?? "" }} />
+        <WorkoutActions id={w.id} units={units} health={Boolean(consent?.granted)} isRun={isRun} isEasy={w.intensity === "easy"} isRace={w.workout_type === "race"} when={w.scheduled_date < today ? "past" : w.scheduled_date === today ? "today" : "future"} logged={Boolean(result)} editable={!result && plan?.id === row.plan_id} parts={parts} synced={synced ? sourceName(synced.source, synced.device) : null}
+          defaults={{ completion_status: (result?.completion_status as "completed") ?? "completed", distance: show.distance(result ? result.actual_distance : (synced?.km ?? w.target_distance), units), duration: show.clock(result ? result.actual_duration_seconds : synced?.seconds), heart_rate: show.num(result ? result.average_heart_rate : synced?.hr), perceived_effort: result?.perceived_effort ?? null, pain_reported: (result?.pain_reported as "none") ?? "none", notes: result?.notes ?? "" }} />
       )}
       {w.scheduled_date > today && !rest && <p className="text-sm text-soft">You can log this session on the day.</p>}
 

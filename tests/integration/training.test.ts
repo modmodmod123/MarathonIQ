@@ -67,7 +67,7 @@ describe("adjustments", () => {
 });
 describe("imports and consent", () => {
   it("imports the same run once", async () => {
-    const run = { activities: [{ external_id: "x1", date: addDays(TODAY, -2), km: 10, seconds: 3300, hr: 150 }], metrics: [] };
+    const run = { activities: [{ external_id: "x1", date: addDays(TODAY, -2), startedAt: null, km: 10, seconds: 3300, hr: 150, device: null }], metrics: [] };
     await storeImported(c.user.id, "file_import", run); await storeImported(c.user.id, "file_import", run);
     expect((await must(c.db.from("running_history").select("id").eq("external_id", "x1"))).length).toBe(1);
   });

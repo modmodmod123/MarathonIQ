@@ -20,7 +20,7 @@ export function CoachConsent() {
   const router = useRouter(), on = useAction(setConsent, { quiet: true, onSuccess: () => router.refresh() });
   return (
     <Card className="max-w-2xl"><ShieldCheck className="size-6 text-lime" aria-hidden /><h2 className="mt-3 text-xl font-semibold">Before you start</h2>
-      <p className="mt-2 text-soft">To answer you, the coach sends your question and a summary of your training to our AI provider, Anthropic.</p>
+      <p className="mt-2 text-soft">To answer you, the coach sends your question and a summary of your training, including runs from connected devices, to our AI provider, Anthropic.</p>
       <ul className="mt-4 list-disc space-y-1.5 pl-5 text-soft"><li>The summary covers your goal, schedule, logged sessions, race results and, if you share health information, recent check-ins.</li><li>It never includes your name, email, date of birth or injury notes.</li><li>The coach cannot change your plan. It can suggest a change, and you decide.</li><li>It is not a doctor. It can be wrong, so use your judgement.</li></ul>
       <div className="mt-6 flex flex-wrap items-center gap-4"><Button loading={on.pending} onClick={() => on.run("ai_coach", true)}>Turn on the coach</Button><p className="text-sm text-soft">You can turn it off in Settings.</p></div></Card>
   );

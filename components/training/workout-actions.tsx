@@ -11,7 +11,7 @@ import { formatClock, type Units } from "@/lib/units";
 import { AdjustDialog, MoveDialog } from "./change-dialogs";
 import { LogForm, type LogDefaults } from "./log-form";
 
-export interface WorkoutActionProps { id: string; units: Units; health: boolean; isRun: boolean; isEasy: boolean; isRace: boolean; when: "past" | "today" | "future"; logged: boolean; editable: boolean; defaults: LogDefaults; parts: { label: string; text: string }[] }
+export interface WorkoutActionProps { id: string; units: Units; health: boolean; isRun: boolean; isEasy: boolean; isRace: boolean; when: "past" | "today" | "future"; logged: boolean; editable: boolean; defaults: LogDefaults; synced: string | null; parts: { label: string; text: string }[] }
 type Session = { startedAt: number | null; banked: number };
 const seconds = (s: Session) => Math.floor(s.banked + (s.startedAt ? (Date.now() - s.startedAt) / 1000 : 0));
 
@@ -48,8 +48,9 @@ export function WorkoutActions(p: WorkoutActionProps) {
           {p.logged && <Confirm trigger={<Button variant="ghost" loading={clear.pending}><Trash2 aria-hidden />Remove result</Button>} title="Remove this result?" description="The session goes back to not logged. This cannot be undone." confirmLabel="Remove" danger onConfirm={() => clear.run(p.id)} />}
         </div>
       )}
-      <Dialog open={open === "log"} onOpenChange={(o) => setOpen(o ? "log" : null)} title={p.logged ? "Edit result" : "Log this session"} description={p.logged ? undefined : "We filled in the target distance. Change it to what you actually did."}>
-        <LogForm key={prefill ?? "log"} workoutId={p.id} isRun={p.isRun} units={p.units} health={p.health} defaults={prefill ? { ...p.defaults, duration: prefill } : p.defaults} onDone={() => { setOpen(null); save(null); }} />
+      {p.synced && <p className="text-[15px] text-soft">We have your run for this day ({p.synced}). Log it here and add how it felt, so your plan can learn from it.</p>}
+      <Dialog open={open === "log"} onOpenChange={(o) => setOpen(o ? "log" : null)} title={p.logged ? "Edit result" : "Log this session"} description={p.logged ? undefined : p.synced ? `Filled in from your run (${p.synced}). Check it, then add how it felt.` : "We filled in the target distance. Change it to what you actually did."}>
+        <LogForm key={prefill ?? "log"} workoutId={p.id} isRun={p.isRun} units={p.units} health={p.health} defaults={prefill && !p.synced ? { ...p.defaults, duration: prefill } : p.defaults} onDone={() => { setOpen(null); save(null); }} />
       </Dialog>
       <MoveDialog workoutId={p.id} open={open === "move"} onOpenChange={(o) => setOpen(o ? "move" : null)} />
       <AdjustDialog workoutId={p.id} open={open === "adjust"} onOpenChange={(o) => setOpen(o ? "adjust" : null)} isRun={p.isRun} isEasy={p.isEasy} />

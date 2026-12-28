@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PrintButton } from "@/components/analytics/print-button";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, PageHeader } from "@/components/ui/surface";
+import { SourceCredit } from "@/components/app/source-credit";
 import { requireOnboarded } from "@/lib/auth";
 import { formatDate, plural } from "@/lib/format";
 import { loadActivities, loadCheckins, loadWorkouts } from "@/lib/services/training";
@@ -27,7 +28,7 @@ export default async function Page() {
   const cell = "py-2.5 pl-4 text-right";
   return (
     <>{back}
-      <PageHeader title="Training report" description={`${profile.first_name}, ${formatDate(now.from, "medium")} to ${formatDate(now.to, "medium")}`}><div className="flex flex-wrap gap-2 print:hidden"><PrintButton /><Button variant="secondary" asChild><a href="/api/report" download><Download aria-hidden />Download CSV</a></Button></div></PageHeader>
+      <PageHeader title="Training report" description={`${profile.first_name}, ${formatDate(now.from, "medium")} to ${formatDate(now.to, "medium")}`}><div className="flex flex-wrap gap-2 print:hidden"><PrintButton /><Button variant="secondary" asChild><a href="/api/report" download><Download aria-hidden />Download CSV</a></Button></div></PageHeader><SourceCredit className="-mt-3 mb-6" />
       {!now.runs && !before.runs ? <EmptyState icon={Footprints} title="Nothing to report yet" action={<Button asChild><Link href="/app/calendar">Open my calendar</Link></Button>}>Log a run, and your report starts to fill in.</EmptyState> : (
         <div className="space-y-6">
           <Card><h2 className="mb-3 text-lg font-semibold">Four weeks compared</h2><div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Four weeks compared"><table className="num w-full text-[15px]"><thead className="text-sm text-soft"><tr><th className="py-2 text-left font-medium">Measure</th><th className="py-2 pl-4 text-right font-medium">Last 4 weeks</th><th className="py-2 pl-4 text-right font-medium">4 weeks before</th></tr></thead><tbody className="divide-y">{rows.map(([label, a, b]) => <tr key={label}><th scope="row" className="py-2.5 text-left font-normal text-soft">{label}</th><td className={`${cell} font-semibold whitespace-nowrap`}>{a}</td><td className={`${cell} whitespace-nowrap text-soft`}>{b}</td></tr>)}</tbody></table></div>

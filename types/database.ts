@@ -345,14 +345,14 @@ isOneToOne: true
                   ]
                 },"running_history": {
                   Row: {
-                    "activity_date": string,"activity_type": string,"average_heart_rate": number | null,"average_pace": number | null,"created_at": string,"distance": number | null,"duration_seconds": number | null,"external_id": string | null,"id": string,"notes": string | null,"source": Database["public"]['Enums']["data_source"],"user_id": string
+                    "activity_date": string,"activity_type": string,"average_heart_rate": number | null,"average_pace": number | null,"created_at": string,"device": string | null,"distance": number | null,"duration_seconds": number | null,"external_id": string | null,"id": string,"notes": string | null,"source": Database["public"]['Enums']["data_source"],"started_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_date": string,"activity_type"?: string,"average_heart_rate"?: number | null,"average_pace"?: never,"created_at"?: string,"distance"?: number | null,"duration_seconds"?: number | null,"external_id"?: string | null,"id"?: string,"notes"?: string | null,"source"?: Database["public"]['Enums']["data_source"],"user_id": string
+                    "activity_date": string,"activity_type"?: string,"average_heart_rate"?: number | null,"average_pace"?: never,"created_at"?: string,"device"?: string | null,"distance"?: number | null,"duration_seconds"?: number | null,"external_id"?: string | null,"id"?: string,"notes"?: string | null,"source"?: Database["public"]['Enums']["data_source"],"started_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "activity_date"?: string,"activity_type"?: string,"average_heart_rate"?: number | null,"average_pace"?: never,"created_at"?: string,"distance"?: number | null,"duration_seconds"?: number | null,"external_id"?: string | null,"id"?: string,"notes"?: string | null,"source"?: Database["public"]['Enums']["data_source"],"user_id"?: string
+                    "activity_date"?: string,"activity_type"?: string,"average_heart_rate"?: number | null,"average_pace"?: never,"created_at"?: string,"device"?: string | null,"distance"?: number | null,"duration_seconds"?: number | null,"external_id"?: string | null,"id"?: string,"notes"?: string | null,"source"?: Database["public"]['Enums']["data_source"],"started_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -540,7 +540,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "data_source": "manual"|"file_import"|"garmin"|"apple_health"|"strava"|"whoop"|"derived","measurement_type": "measured"|"estimated"|"self_reported","plan_tier": "free"|"premium"|"elite","workout_status": "planned"|"completed"|"partial"|"skipped"
+            "data_source": "manual"|"file_import"|"garmin"|"apple_health"|"strava"|"whoop"|"derived"|"polar","measurement_type": "measured"|"estimated"|"self_reported","plan_tier": "free"|"premium"|"elite","workout_status": "planned"|"completed"|"partial"|"skipped"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -656,7 +656,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "data_source": ["manual", "file_import", "garmin", "apple_health", "strava", "whoop", "derived"],"measurement_type": ["measured", "estimated", "self_reported"],"plan_tier": ["free", "premium", "elite"],"workout_status": ["planned", "completed", "partial", "skipped"]
+            "data_source": ["manual", "file_import", "garmin", "apple_health", "strava", "whoop", "derived", "polar"],"measurement_type": ["measured", "estimated", "self_reported"],"plan_tier": ["free", "premium", "elite"],"workout_status": ["planned", "completed", "partial", "skipped"]
           }
         }
 } as const
