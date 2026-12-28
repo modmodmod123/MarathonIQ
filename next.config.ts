@@ -17,6 +17,7 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "1mb" } },
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   headers: async () => [{
