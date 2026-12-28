@@ -26,7 +26,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
         <PlanHero weeks={examples[0].weeks} />
       </section>
 
-      <div className="field-white"><Section><Heading title={<>Same race.<br />Three runners.<br />Three plans.</>} className="mb-14 sm:mb-20" />
+      <div className="field-light"><Section><Heading title={<>Same race.<br />Three runners.<br />Three plans.</>} className="mb-14 sm:mb-20" />
         <PlanCompare items={examples.map((e) => ({ id: e.id, name: e.name, about: e.about, weeks: e.weeks, facts: [["Runs a week", String(e.assessment.runsPerWeek)], ["First week", formatDistance(e.assessment.startingWeeklyKm, "metric", 0)], ["Biggest week", formatDistance(e.assessment.peakWeeklyKm, "metric", 0)], ["Longest run", formatDistance(e.assessment.longestRunKm, "metric", 0)]] }))} /></Section></div>
 
       <Section><Heading title="Open it. Know what to run." className="mb-12 sm:mb-16" />
@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           <div><h3 className="display text-3xl sm:text-5xl">A coach that has read your plan.</h3><p className="mt-5 max-w-md text-lg text-soft">Ask why today is easy, or what to do when Thursday falls apart. The AI coach answers from your own training. Part of Premium.</p></div>
         </div></Section>
 
-      <div className="field-white"><Section id="pricing"><Heading title="Start free." className="mb-10 sm:mb-14" /><Plans products={products} open={false} brief /><p className="mt-14"><Link href="/pricing" className="font-semibold underline underline-offset-4">Compare everything in each plan</Link></p></Section></div>
+      <div className="field-light"><Section id="pricing"><Heading title="Start free." className="mb-10 sm:mb-14" /><Plans products={products} open={false} brief /><p className="mt-14"><Link href="/pricing" className="font-semibold underline underline-offset-4">Compare everything in each plan</Link></p></Section></div>
       <Section className="grid gap-12 lg:grid-cols-[1fr_1.6fr]"><SideHeading title="Questions runners ask"><Link href="/faq" className="font-semibold text-ink underline underline-offset-4">See all questions</Link></SideHeading><FaqList items={FAQS.slice(0, 4)} /></Section>
       <FinalCta />
     </>

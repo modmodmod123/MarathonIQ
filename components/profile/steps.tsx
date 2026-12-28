@@ -53,7 +53,7 @@ function Known({ form, name, label, hint, suffix, optional, ...rest }: { form: U
     <div>
       <Field label={label} hint={hint} error={err(form, name)} optional={optional}>{(a) => <Input {...a} {...rest} suffix={suffix} disabled={unknown} inputMode={rest.inputMode ?? "decimal"} autoComplete="off" {...form.register(name as Path<FieldValues>)} />}</Field>
       <label className="mt-1.5 inline-flex min-h-8 items-center gap-2 text-sm text-soft">
-        <input type="checkbox" className="size-4 accent-lime" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked) { form.setValue(name, ""); form.clearErrors(name); } }} />I don&apos;t know<span className="sr-only"> my {label.toLowerCase()}</span>
+        <input type="checkbox" className="size-4 accent-brand" checked={unknown} onChange={(e) => { setUnknown(e.target.checked); if (e.target.checked) { form.setValue(name, ""); form.clearErrors(name); } }} />I don&apos;t know<span className="sr-only"> my {label.toLowerCase()}</span>
       </label>
     </div>
   );
@@ -159,7 +159,7 @@ function Availability({ form }: BodyProps<"availability">) {
         <legend className="mb-1.5 text-sm font-medium">Which days can you train?</legend>
         <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
           {DAY_NAMES.map((d, n) => (
-            <label key={d} className="flex h-11 items-center justify-center rounded-md border border-muted font-semibold transition-colors hover:border-ink has-checked:border-lime has-checked:bg-lime has-checked:text-on-lime has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
+            <label key={d} className="flex h-11 items-center justify-center rounded-md border border-muted font-semibold transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
               <input type="checkbox" className="sr-only" aria-label={d} checked={days.includes(n)} onChange={(e) => {
                 const next = e.target.checked ? [...days, n].sort() : days.filter((x) => x !== n);
                 setValue("available_days", next, { shouldValidate: form.formState.isSubmitted });

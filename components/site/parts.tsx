@@ -9,7 +9,7 @@ export const Heading = ({ title, children, className }: { title: ReactNode; chil
 export const SideHeading = ({ title, children }: { title: string; children?: ReactNode }) => <div><h2 className="display text-[clamp(30px,3.6vw,52px)]">{title}</h2>{children && <div className="mt-5 max-w-md text-lg text-soft">{children}</div>}</div>;
 export const PageIntro = ({ title, children }: { title: string; children: ReactNode }) => <div className="wrap-page pt-16 pb-6 sm:pt-28"><h1 className="display max-w-6xl text-[clamp(42px,8vw,120px)]">{title}</h1><div className="mt-8 max-w-xl text-lg text-soft sm:text-xl">{children}</div></div>;
 export const FinalCta = () => (
-  <section className="field-lime"><div className="wrap-page py-20 sm:py-32"><h2 className="display text-[clamp(38px,7.3vw,112px)]">One runner.<br />One goal.<br />One personalised plan.</h2>
+  <section className="field-brand"><div className="wrap-page py-20 sm:py-32"><h2 className="display text-[clamp(38px,7.3vw,112px)]">One runner.<br />One goal.<br />One personalised plan.</h2>
     <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4"><Button size="lg" asChild><Link href="/signup">Build my marathon plan</Link></Button><p className="text-lg">Free to start. No card needed.</p></div></div></section>
 );
 export interface Faq { q: string; a: string }

@@ -22,7 +22,7 @@ function Checklist({ title, items, onChange }: { title: string; items: CheckItem
   return (
     <Card aria-label={title}><div className="mb-3 flex items-baseline justify-between"><h2 className="title text-xl">{title}</h2><p className="num text-sm text-soft">{items.filter((i) => i.done).length} of {items.length}</p></div>
       <ul>{items.map((i) => (
-        <li key={i.id} className="group flex items-center gap-2"><label className="flex min-h-11 flex-1 items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 shrink-0 accent-lime" checked={i.done} onChange={(e) => onChange(items.map((x) => (x.id === i.id ? { ...x, done: e.target.checked } : x)))} /><span className={i.done ? "text-soft line-through" : ""}>{i.label}</span></label>
+        <li key={i.id} className="group flex items-center gap-2"><label className="flex min-h-11 flex-1 items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 shrink-0 accent-brand" checked={i.done} onChange={(e) => onChange(items.map((x) => (x.id === i.id ? { ...x, done: e.target.checked } : x)))} /><span className={i.done ? "text-soft line-through" : ""}>{i.label}</span></label>
           <Button variant="ghost" size="icon" aria-label={`Remove ${i.label}`} onClick={() => onChange(items.filter((x) => x.id !== i.id))}><X /></Button></li>))}</ul>
       <div className="mt-3 flex gap-2"><Input aria-label={`Add to ${title.toLowerCase()}`} placeholder="Add an item" maxLength={120} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /><Button variant="secondary" size="icon" aria-label="Add item" onClick={add}><Plus /></Button></div></Card>
   );

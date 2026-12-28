@@ -28,7 +28,7 @@ export function WorkoutActions(p: WorkoutActionProps) {
   return (
     <>
       {session && !p.logged ? (
-        <section aria-label="Session in progress" className="field-lime p-5 sm:p-8">
+        <section aria-label="Session in progress" className="field-brand p-5 sm:p-8">
           <p className="font-semibold">{session.startedAt ? "In progress" : "Paused"}</p>
           <p className="figure num mt-3 text-[clamp(104px,20vw,208px)]" role="timer">{formatClock(seconds(session))}</p>
           <ol className="mt-5 space-y-2 text-[15px]">{p.parts.map((x) => <li key={x.label}><span className="font-semibold">{x.label}.</span> <span className="text-soft">{x.text}</span></li>)}</ol>

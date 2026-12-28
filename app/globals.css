@@ -2,26 +2,29 @@
 
 @theme {
   --color-*: initial;
-  --color-bg: #080B0A;
-  --color-surface: #111614;
-  --color-card: #171E1B;
-  --color-elevated: #202925;
+  --color-bg: #09060F;
+  --color-surface: #120D1B;
+  --color-card: #1A1326;
+  --color-elevated: #251B36;
   --color-ink: #FFFFFF;
-  --color-soft: #A7B2AC;
-  --color-muted: #748078;
-  --color-lime: #C6FF3D;
-  --color-lime-hover: #B2ED29;
-  --color-on-lime: #080B0A;
+  --color-soft: #B8AEC8;
+  --color-muted: #8B7F9E;
+  --color-brand: #A970FF;
+  --color-brand-hover: #C29BFF;
+  --color-on-brand: #09060F;
+  /* For bars and shapes, not text. Deep is the series, glow is the one bar that matters. */
+  --color-deep: #7C38EE;
+  --color-glow: #C29BFF;
   --color-success: #36C98F;
   --color-warning: #F2B84B;
   --color-error: #F16C6C;
-  --color-line: #29332E;
+  --color-line: #33284A;
   /* Workout categories. Always shown with an icon and a name, never by colour alone. */
   --color-cat-easy: #5AA9F5;
-  --color-cat-long: #C6FF3D;
+  --color-cat-long: #A970FF;
   --color-cat-hard: #F58A4B;
   --color-cat-steady: #F2B84B;
-  --color-cat-support: #A99BF2;
+  --color-cat-support: #4FC9C0;
   --color-transparent: transparent;
   --color-current: currentColor;
   --font-sans: var(--font-mona), var(--font-mona-ext), ui-sans-serif, system-ui, sans-serif;
@@ -33,10 +36,10 @@
   html { color-scheme: dark; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
   body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   *, ::before, ::after { border-color: var(--color-line); }
-  ::selection { background: #C6FF3D; color: #080B0A; }
+  ::selection { background: #A970FF; color: #09060F; }
   h1, h2, h3 { text-wrap: balance; }
   button:not(:disabled), [role="button"], label:has(input), summary { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-lime); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 }
 /* Mona Sans draws tabular digits like a code font, so they are kept to tables and running clocks, where digits must line up. */
 @utility num { &:is(td, th, [role="timer"]), td & { font-variant-numeric: tabular-nums; } }
@@ -45,14 +48,15 @@
 @utility title { font-stretch: 112%; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 @utility figure { font-stretch: 75%; font-weight: 800; letter-spacing: -0.015em; line-height: 0.9; }
 /* Full fields of colour. They swap the palette, so every component inside follows without its own variant. */
-@utility field-white {
-  --color-bg: #FFFFFF; --color-surface: #F1F3F2; --color-card: #F1F3F2; --color-elevated: #E3E7E5; --color-ink: #080B0A; --color-soft: #4A534E; --color-muted: #7C8781; --color-line: #CBD2CE;
+@utility field-light {
+  --color-bg: #EEE6FF; --color-surface: #E5DAFC; --color-card: #E5DAFC; --color-elevated: #DCCEF8; --color-ink: #09060F; --color-soft: #50465F; --color-muted: #7E728F; --color-line: #C9B8EC; --color-brand: #5418C9; --color-brand-hover: #3F0FA0; --color-on-brand: #FFFFFF; --color-deep: #5418C9; --color-glow: #3F0FA0;
   background: var(--color-bg); color: var(--color-ink); color-scheme: light;
   :focus-visible { outline-color: var(--color-ink); }
 }
-@utility field-lime {
-  --color-bg: #C6FF3D; --color-surface: #B8EF33; --color-card: #B8EF33; --color-elevated: #A6DB26; --color-ink: #080B0A; --color-soft: #2B3510; --color-muted: #5B7414; --color-line: #8DBB1F; --color-lime: #080B0A; --color-lime-hover: #202925; --color-on-lime: #C6FF3D;
-  background: var(--color-bg); color: var(--color-ink); color-scheme: light;
+/* Deep purple lit from one corner. White text keeps at least 6:1 at the brightest point. */
+@utility field-brand {
+  --color-bg: #4A14B5; --color-surface: #3A0F92; --color-card: #3A0F92; --color-elevated: #5B22CC; --color-ink: #FFFFFF; --color-soft: #DCCBFF; --color-muted: #B79CF0; --color-line: #7A4BD9; --color-brand: #EEE6FF; --color-brand-hover: #FFFFFF; --color-on-brand: #09060F;
+  background: #4A14B5 radial-gradient(130% 150% at 100% 0%, #6B26E0 0%, #4A14B5 42%, #2C0B6B 100%); color: var(--color-ink); color-scheme: dark;
 }
 @utility wrap-page { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
 @layer base {
@@ -62,7 +66,7 @@
 }
 /* Printed reports are dark on white, without navigation. */
 @media print {
-  :root { --color-bg: #FFFFFF; --color-surface: #FFFFFF; --color-card: #FFFFFF; --color-elevated: #FFFFFF; --color-ink: #111614; --color-soft: #4A534E; --color-line: #C9D0CC; }
+  :root { --color-bg: #FFFFFF; --color-surface: #FFFFFF; --color-card: #FFFFFF; --color-elevated: #FFFFFF; --color-ink: #120D1B; --color-soft: #4A534E; --color-line: #C9D0CC; }
   html { color-scheme: light; }
 }
 @keyframes fade-in { from { opacity: 0; } }

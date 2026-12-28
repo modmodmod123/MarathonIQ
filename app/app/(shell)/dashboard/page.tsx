@@ -64,7 +64,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
             <SessionPanel when={next.scheduled_date === today ? "Today" : next.scheduled_date === addDays(today, 1) ? "Tomorrow" : formatDate(next.scheduled_date, "weekday")} title={next.title} distance={next.target_distance ? formatDistance(next.target_distance, units) : null} time={formatDuration(next.target_duration_seconds)} target={<TargetLine w={next} units={units} className="mt-5 font-semibold" />}
               action={<Button size="lg" className="max-sm:w-full" asChild><Link href={`/app/workout/${next.id}`}>{next.scheduled_date === today ? "Start workout" : "View workout"}<ArrowRight aria-hidden /></Link></Button>} />
           ) : locked ? (
-            <div className="field-lime flex flex-col items-start justify-between gap-8 p-5 sm:p-8"><div><h2 className="display text-3xl sm:text-5xl">Your next weeks are ready</h2><p className="mt-4 max-w-prose">The Free plan includes the first {limits.visible_plan_weeks} weeks. Upgrade to see and follow the rest of your plan.</p></div><Button size="lg" asChild><Link href="/app/subscription">See plans</Link></Button></div>
+            <div className="field-brand flex flex-col items-start justify-between gap-8 p-5 sm:p-8"><div><h2 className="display text-3xl sm:text-5xl">Your next weeks are ready</h2><p className="mt-4 max-w-prose">The Free plan includes the first {limits.visible_plan_weeks} weeks. Upgrade to see and follow the rest of your plan.</p></div><Button size="lg" asChild><Link href="/app/subscription">See plans</Link></Button></div>
           ) : plan ? <p className="bg-surface p-5 text-soft sm:p-8">{plan.status === "paused" ? "Your plan is paused." : "Nothing is scheduled."}</p> : null}
           {goal && toRace != null && toRace >= 0 && (
             <section aria-label="Race countdown" className="flex flex-col justify-end border-t border-muted/60 pt-5 xl:border-0 xl:pt-0">
@@ -80,7 +80,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
         <ol className="mt-6 grid max-sm:divide-y sm:grid-cols-7 sm:gap-4">
           {days.map((d) => {
             const w = workouts.find((x) => x.scheduled_date === d), rest = !w || w.workout_type === "rest", now = d === today;
-            const inner = <><span className={cn("w-12 shrink-0 text-[15px] sm:w-auto", now ? "font-bold text-lime" : "text-soft")}>{formatDate(d, "short").slice(0, 3)}{now && <span className="sr-only"> (today)</span>}</span>{rest ? <span className="text-[15px] text-soft">{w ? "Rest" : "–"}</span> : <><span className="min-w-0 flex-1 sm:flex-none"><span className="block text-[15px] font-semibold">{KIND[w.workout_type].short}</span>{w.target_distance ? <Figure text={formatDistance(w.target_distance, units)} className="mt-1.5 block text-3xl" /> : null}</span><Status status={statusOf(w, today)} iconOnly /></>}</>;
+            const inner = <><span className={cn("w-12 shrink-0 text-[15px] sm:w-auto", now ? "font-bold text-brand" : "text-soft")}>{formatDate(d, "short").slice(0, 3)}{now && <span className="sr-only"> (today)</span>}</span>{rest ? <span className="text-[15px] text-soft">{w ? "Rest" : "–"}</span> : <><span className="min-w-0 flex-1 sm:flex-none"><span className="block text-[15px] font-semibold">{KIND[w.workout_type].short}</span>{w.target_distance ? <Figure text={formatDistance(w.target_distance, units)} className="mt-1.5 block text-3xl" /> : null}</span><Status status={statusOf(w, today)} iconOnly /></>}</>;
             const box = "flex min-h-14 items-center gap-3 py-2.5 sm:h-full sm:flex-col sm:items-start sm:gap-2";
             return <li key={d} className={cn(!w && !now && "max-sm:hidden")}>{rest ? <div className={box}>{inner}</div> : <Link href={`/app/workout/${w.id}`} className={cn(box, "underline-offset-4 hover:underline")}>{inner}</Link>}</li>;
           })}
@@ -92,7 +92,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
         <Card>
           <h2 className="title text-xl">Marathon IQ Score</h2>
           {score.overall != null ? <p className="figure mt-6 text-8xl">{score.overall}</p> : <p className="mt-6 text-soft">Builds up as you train. Log your first sessions to see it.</p>}
-          <details className="group mt-5"><summary className="inline-flex min-h-11 items-center text-[15px] font-semibold underline decoration-muted underline-offset-4 hover:decoration-lime">What goes into it</summary>
+          <details className="group mt-5"><summary className="inline-flex min-h-11 items-center text-[15px] font-semibold underline decoration-muted underline-offset-4 hover:decoration-brand">What goes into it</summary>
             <ul className="mt-3 space-y-4">{score.categories.map((c) => <li key={c.key}><div className="flex justify-between gap-4 text-[15px]"><span className="font-semibold">{c.label}</span><span className="num font-semibold">{c.score ?? "–"}</span></div><p className="mt-0.5 text-sm text-soft">{c.explanation}</p></li>)}</ul></details>
           <p className="mt-2 text-sm text-soft">A progress indicator, not a medical measurement.</p>
         </Card>
@@ -100,7 +100,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
       </div>
 
       <Card>
-        <CardHeader title="Last 8 weeks" action={<Link href="/app/progress" className="text-[15px] font-semibold whitespace-nowrap underline decoration-muted underline-offset-4 hover:decoration-lime">All progress</Link>} />
+        <CardHeader title="Last 8 weeks" action={<Link href="/app/progress" className="text-[15px] font-semibold whitespace-nowrap underline decoration-muted underline-offset-4 hover:decoration-brand">All progress</Link>} />
         <MiniBars data={weeks.map((w) => ({ label: `Week of ${formatDate(w.start, "day")}`, tick: formatDate(w.start, "day"), value: w.km, text: formatDistance(w.km, units) }))} empty="Your weekly distance appears here after your first logged run." />
       </Card>
       {showNotes && <Card id="notifications" className="scroll-mt-20"><h2 className="title mb-3 text-xl">Notifications</h2><Notifications items={notes} /></Card>}

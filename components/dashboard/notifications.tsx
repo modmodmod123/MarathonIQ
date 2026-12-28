@@ -14,7 +14,7 @@ export function Notifications({ items }: { items: { id: string; title: string; m
     <>
       <ul className="-mx-2 max-h-96 overflow-y-auto">
         {items.map((n) => {
-          const body = <><span className="flex items-baseline justify-between gap-3"><span className={cn("text-[15px] font-medium", !n.read_at && "before:mr-2 before:inline-block before:size-2 before:rounded-full before:bg-lime before:align-middle")}>{n.title}{!n.read_at && <span className="sr-only"> (unread)</span>}</span><time dateTime={n.created_at} className="shrink-0 text-[13px] text-soft" suppressHydrationWarning>{relativeTime(n.created_at)}</time></span><span className="mt-0.5 block text-sm text-soft">{n.message}</span></>;
+          const body = <><span className="flex items-baseline justify-between gap-3"><span className={cn("text-[15px] font-medium", !n.read_at && "before:mr-2 before:inline-block before:size-2 before:rounded-full before:bg-brand before:align-middle")}>{n.title}{!n.read_at && <span className="sr-only"> (unread)</span>}</span><time dateTime={n.created_at} className="shrink-0 text-[13px] text-soft" suppressHydrationWarning>{relativeTime(n.created_at)}</time></span><span className="mt-0.5 block text-sm text-soft">{n.message}</span></>;
           return <li key={n.id}>{n.href ? <Link href={n.href} className="block rounded-md px-2 py-2.5 hover:bg-elevated">{body}</Link> : <div className="px-2 py-2.5">{body}</div>}</li>;
         })}
       </ul>

@@ -12,8 +12,8 @@ export function PlanShape({ weeks, units, className, caption, max: scale }: { we
       <ol className="flex h-36 items-end gap-[2px] sm:h-44 sm:gap-1" aria-label="Planned distance by week">
         {weeks.map((w) => (
           <li key={w.week} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" tabIndex={0} aria-label={`Week ${w.week}, ${PHASE[w.phase].label}: ${formatDistance(w.km, units, 0)}, long run ${formatDistance(w.long, units, 0)}${w.state === "current" ? ", current week" : ""}`}>
-            <span className={cn("block w-full", w.state === "current" ? "bg-lime/45" : "bg-ink/25 group-hover:bg-ink/40")} style={{ height: `${((w.km - w.long) / max) * 100}%` }} />
-            <span className={cn("mt-px block w-full", w.state === "current" ? "bg-lime" : w.state === "past" ? "bg-muted" : "bg-ink")} style={{ height: `${(w.long / max) * 100}%` }} />
+            <span className={cn("block w-full", w.state === "current" ? "bg-glow/50" : "bg-deep/40 group-hover:bg-deep/55")} style={{ height: `${((w.km - w.long) / max) * 100}%` }} />
+            <span className={cn("mt-px block w-full", w.state === "current" ? "bg-glow" : w.state === "past" ? "bg-deep/70" : "bg-deep")} style={{ height: `${(w.long / max) * 100}%` }} />
             <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md border bg-elevated px-2.5 py-1.5 text-sm whitespace-nowrap group-hover:block group-focus:block"><b>Week {w.week}</b><br />{formatDistance(w.km, units, 0)}, long {formatDistance(w.long, units, 0)}</span>
           </li>
         ))}

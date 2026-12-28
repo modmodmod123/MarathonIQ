@@ -15,15 +15,15 @@ export const metadata: Metadata = {
   description: "Marathon training built around your fitness, running history, recovery and week. Your plan adapts as you do.",
   openGraph: { siteName: "Marathon IQ", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#080B0A" };
+export const viewport: Viewport = { themeColor: "#09060F" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${sansExt.variable}`}>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-lime focus:px-4 focus:py-2 focus:font-semibold focus:text-on-lime">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:font-semibold focus:text-on-brand">Skip to content</a>
         {children}
-        <Toaster theme="dark" position="top-center" toastOptions={{ style: { background: "#202925", border: "1px solid #29332E", color: "#fff" } }} />
+        <Toaster theme="dark" position="top-center" toastOptions={{ style: { background: "#251B36", border: "1px solid #33284A", color: "#fff" } }} />
       </body>
     </html>
   );

@@ -21,7 +21,7 @@ export function AdjustmentCard({ a, className }: { a: AdjustmentView; className?
   if (answer.result?.ok || pause.result?.ok) return <p className={cn("bg-surface p-4 text-[15px] text-soft", className)} role="status">{(answer.result ?? pause.result)?.message}</p>;
   return (
     <section aria-label={a.title} role={urgent ? "alert" : undefined} className={cn("p-5 sm:p-8", urgent ? "bg-error/15" : "bg-elevated", className)}>
-      <p className={cn("flex items-center gap-2 font-semibold", urgent ? "text-error" : "text-lime")}><Icon className="size-4" aria-hidden />{LEVEL[a.level] ?? "Suggestion"}{a.source === "coach" && " from your coach"}</p>
+      <p className={cn("flex items-center gap-2 font-semibold", urgent ? "text-error" : "text-brand")}><Icon className="size-4" aria-hidden />{LEVEL[a.level] ?? "Suggestion"}{a.source === "coach" && " from your coach"}</p>
       <h2 className="title mt-3 text-2xl sm:text-3xl">{a.title}</h2>
       <p className="mt-1 max-w-prose text-[15px] text-soft">{a.reason}</p>
       {a.lines.length > 0 && (

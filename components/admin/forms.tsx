@@ -13,7 +13,7 @@ import { CATEGORIES } from "@/lib/academy";
 import { cn } from "@/lib/cn";
 
 const NAV = [["/admin", "Overview"], ["/admin/articles", "Articles"], ["/admin/products", "Products"], ["/admin/support", "Support"], ["/admin/system", "System"]] as const;
-export function AdminNav() { const path = usePathname(); return <nav aria-label="Admin" className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">{NAV.map(([href, label]) => { const on = href === "/admin" ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn("-mb-px flex h-11 items-center border-b-2 px-3 text-[15px] font-medium", on ? "border-lime" : "border-transparent text-soft hover:text-ink")}>{label}</Link>; })}</nav>; }
+export function AdminNav() { const path = usePathname(); return <nav aria-label="Admin" className="-mx-4 flex gap-1 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">{NAV.map(([href, label]) => { const on = href === "/admin" ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? "page" : undefined} className={cn("-mb-px flex h-11 items-center border-b-2 px-3 text-[15px] font-medium", on ? "border-brand" : "border-transparent text-soft hover:text-ink")}>{label}</Link>; })}</nav>; }
 
 export interface ArticleValues { id: string | null; slug: string; title: string; description: string; category: string; content: string; author: string; free_access: boolean; published: boolean; reviewed_at: string; reviewed_by: string; related_slugs: string }
 export function ArticleForm({ initial }: { initial: ArticleValues }) {
