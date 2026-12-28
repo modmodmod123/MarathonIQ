@@ -1,0 +1,82 @@
+"use client";
+import { ArrowUp, MessageSquarePlus, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { deleteConversation, setConsent } from "@/actions/settings";
+import { AdjustmentCard, type AdjustmentView } from "@/components/dashboard/adjustment";
+import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/ui/overlay";
+import { Card } from "@/components/ui/surface";
+import { useAction } from "@/hooks/use-action";
+import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/format";
+
+export interface Message { id: string; role: "user" | "assistant"; content: string; adjustment?: AdjustmentView | null; outcome?: string | null }
+const IDEAS = ["Why do I have an easy run today?", "How should I pace my next long run?", "I'm tired this week. What should I do?", "How should I prepare for race week?"];
+
+export function CoachConsent() {
+  const router = useRouter(), on = useAction(setConsent, { quiet: true, onSuccess: () => router.refresh() });
+  return (
+    <Card className="max-w-2xl"><ShieldCheck className="size-6 text-lime" aria-hidden /><h2 className="mt-3 text-xl font-semibold">Before you start</h2>
+      <p className="mt-2 text-soft">To answer you, the coach sends your question and a summary of your training to our AI provider, Anthropic.</p>
+      <ul className="mt-4 list-disc space-y-1.5 pl-5 text-soft"><li>The summary covers your goal, schedule, logged sessions, race results and, if you share health information, recent check-ins.</li><li>It never includes your name, email, date of birth or injury notes.</li><li>The coach cannot change your plan. It can suggest a change, and you decide.</li><li>It is not a doctor. It can be wrong, so use your judgement.</li></ul>
+      <div className="mt-6 flex flex-wrap items-center gap-4"><Button loading={on.pending} onClick={() => on.run("ai_coach", true)}>Turn on the coach</Button><p className="text-sm text-soft">You can turn it off in Settings.</p></div></Card>
+  );
+}
+function Text({ children }: { children: string }) {
+  const blocks = children.split(/\n{2,}/).map((b) => b.split("\n"));
+  return <div className="space-y-3">{blocks.map((lines, n) => lines.every((l) => /^[-•] /.test(l)) ? <ul key={n} className="list-disc space-y-1 pl-5">{lines.map((l, i) => <li key={i}>{l.slice(2)}</li>)}</ul> : <p key={n} className="whitespace-pre-line">{lines.join("\n")}</p>)}</div>;
+}
+export function Chat({ initial, conversationId, conversations, draft, left }: { initial: Message[]; conversationId: string | null; conversations: { id: string; title: string; updated_at: string }[]; draft: string; left: number }) {
+  const router = useRouter(), [messages, setMessages] = useState(initial), [id, setId] = useState(conversationId), [text, setText] = useState(draft), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
+  const end = useRef<HTMLDivElement>(null), box = useRef<HTMLTextAreaElement>(null), del = useAction(deleteConversation, { onSuccess: () => router.push("/app/coach") });
+  useEffect(() => { if (messages.length > initial.length || busy) end.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [messages, busy, initial.length]);
+  async function send(question: string) {
+    const q = question.trim();
+    if (!q || busy) return;
+    setBusy(true); setError(null); setText("");
+    setMessages((m) => [...m, { id: `u${m.length}`, role: "user", content: q }]);
+    try {
+      const res = await fetch("/api/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: q, conversationId: id }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Something went wrong. Please try again.");
+      setMessages((m) => [...m, { id: `a${m.length}`, role: "assistant", content: data.reply, adjustment: data.adjustment }]);
+      setId(data.conversationId);
+      router.refresh();
+    } catch (e) {
+      // Give the question back, so nothing typed is lost.
+      setMessages((m) => m.slice(0, -1)); setText(q);
+      setError(e instanceof TypeError ? "We could not reach the coach. Check your connection and try again." : (e as Error).message);
+    } finally { setBusy(false); box.current?.focus(); }
+  }
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_240px]">
+      <section aria-label="Conversation" className="flex min-w-0 flex-col">
+        <div className="flex-1 space-y-5" aria-live="polite" aria-busy={busy}>
+          {!messages.length && <div><p className="text-soft">Ask about a session, your recovery, pacing, fuelling or fitting training around your week.</p><ul className="mt-4 grid gap-2 sm:grid-cols-2">{IDEAS.map((i) => <li key={i}><button type="button" onClick={() => send(i)} className="h-full w-full rounded-md border bg-surface px-4 py-3 text-left text-[15px] transition-colors hover:border-muted">{i}</button></li>)}</ul></div>}
+          {messages.map((m) => (
+            <div key={m.id} className={cn("max-w-prose", m.role === "user" ? "ml-auto w-fit rounded-lg bg-elevated px-4 py-3" : "")}><p className="sr-only">{m.role === "user" ? "You" : "Coach"}</p>{m.role === "user" ? <p className="whitespace-pre-line">{m.content}</p> : <Text>{m.content}</Text>}
+              {m.adjustment && <AdjustmentCard a={m.adjustment} className="mt-4" />}{m.outcome && <p className="mt-3 text-sm text-soft">{m.outcome}</p>}</div>
+          ))}
+          {busy && <p className="animate-pulse text-soft" role="status">Looking at your training…</p>}
+          <div ref={end} className="h-px scroll-mb-48" />
+        </div>
+        <form className="sticky bottom-16 mt-6 bg-bg pt-2 pb-3 lg:bottom-0" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+          {error && <p role="alert" className="mb-2 rounded-md border border-error/40 bg-error/10 px-3.5 py-2.5 text-[15px]">{error}</p>}
+          <div className="flex items-end gap-2 rounded-lg border bg-surface p-2 focus-within:border-lime">
+            <label htmlFor="question" className="sr-only">Your question</label>
+            <textarea ref={box} id="question" rows={1} maxLength={2000} value={text} placeholder="Ask your coach" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} className="field-sizing-content max-h-40 min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-base placeholder:text-soft focus:outline-none" />
+            <Button type="submit" size="icon" disabled={!text.trim() || busy} aria-label="Send"><ArrowUp /></Button>
+          </div>
+          <p className="mt-2 text-sm text-soft">General guidance, not medical advice. {left} {left === 1 ? "message" : "messages"} left this month.</p>
+        </form>
+      </section>
+      <aside aria-label="Past conversations" className="space-y-3 max-lg:order-last">
+        <Button variant="secondary" size="sm" asChild className="w-full"><Link href="/app/coach"><MessageSquarePlus aria-hidden />New conversation</Link></Button>
+        {conversations.length > 0 && <ul className="space-y-0.5">{conversations.map((c) => <li key={c.id} className={cn("flex items-center rounded-md", c.id === id ? "bg-elevated" : "hover:bg-card")}><Link href={`/app/coach?c=${c.id}`} aria-current={c.id === id ? "page" : undefined} className="min-w-0 flex-1 px-3 py-2"><span className="block truncate text-[15px]">{c.title}</span><span className="text-sm text-soft">{formatDate(c.updated_at, "day")}</span></Link>
+          <Confirm trigger={<Button variant="ghost" size="icon" aria-label={`Delete conversation: ${c.title}`}><Trash2 /></Button>} title="Delete this conversation?" description="The messages are removed for good." confirmLabel="Delete" danger onConfirm={() => del.run(c.id)} /></li>)}</ul>}
+      </aside>
+    </div>
+  );
+}

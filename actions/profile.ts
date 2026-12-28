@@ -17,7 +17,8 @@ export async function saveProfileStep(step: StepName, input: unknown): Promise<A
   const runner = await requireRunner();
   const def = STEPS.find((s) => s.name === step);
   if (!def) return fail(GENERIC);
-  const p = stepSchemas[step]({ units: runner.units, today: runner.today }).safeParse(input);
+  const goal = step === "goal" ? await must(runner.db.from("marathon_goals").select("race_date").eq("user_id", runner.user.id).eq("is_active", true).maybeSingle()) : null;
+  const p = stepSchemas[step]({ units: runner.units, today: runner.today, raceDate: goal?.race_date }).safeParse(input);
   if (!p.success) return invalid(p.error);
   try {
     await saveStep(runner, step, p.data);

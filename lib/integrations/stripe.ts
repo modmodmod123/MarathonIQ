@@ -13,7 +13,7 @@ export function stripe() {
   const mock = process.env.STRIPE_API_HOST; // Points at a local stand-in during tests.
   return (client ??= new Stripe(env.stripeKey, { maxNetworkRetries: 2, timeout: 20_000, ...(mock ? { host: mock.split(":")[0], port: Number(mock.split(":")[1]), protocol: "http" as const } : {}) }));
 }
-const PAID = ["active", "trialing", "past_due"];
+export const PAID = ["active", "trialing", "past_due"];
 
 async function tierForPrice(price: string | undefined): Promise<{ tier: Tier; period: "month" | "year" } | null> {
   if (!price) return null;

@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarPlus, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdjustmentCard, PausedBanner, ReviewBanner } from "@/components/dashboard/adjustment";
+import { AdjustmentCard, BuildPlanButton, PausedBanner, ReviewBanner } from "@/components/dashboard/adjustment";
 import { Notifications } from "@/components/dashboard/notifications";
 import { ReadinessSummary } from "@/components/dashboard/readiness";
 import { KIND, KindIcon, PHASE, Status, statusOf } from "@/components/training/kind";
@@ -55,8 +55,9 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
       {plan?.status === "paused" && <PausedBanner />}
       {pending.map((a) => <AdjustmentCard key={a.id} a={describeAdjustment(a, workouts)} />)}
       {plan?.needs_review && active && <ReviewBanner reason={plan.review_reason ?? "Your profile has changed."} />}
-      {!plan && <EmptyState icon={CalendarPlus} title="You have no active plan" action={<Button asChild><Link href="/app/profile?tab=goal">Set your next marathon</Link></Button>}>{goal && toRace! < 0 ? "Your last race has passed. Well done for getting there. Choose your next marathon when you are ready." : "Choose a marathon and we will build your plan."}</EmptyState>}
+      {!plan && <EmptyState icon={CalendarPlus} title="You have no active plan" action={goal && toRace! > 0 ? <BuildPlanButton /> : <Button asChild><Link href="/app/profile?tab=goal">Set your next marathon</Link></Button>}>{goal && toRace! > 0 ? `${goal.race_name} is ${plural(toRace!, "day")} away. We can build your plan now.` : goal && toRace! < 0 ? "Your last race has passed. Well done for getting there. Choose your next marathon when you are ready." : "Choose a marathon and we will build your plan."}</EmptyState>}
 
+      {active && plan.start_date > today && <Notice title={`Your plan starts on ${formatDate(plan.start_date, "weekday")}`}>Until then, keep running as you normally do. There is no need to train extra to get ready.</Notice>}
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <Card className="flex flex-col lg:col-span-2">
           <h2 className="text-sm font-medium text-soft">{next?.scheduled_date === today ? "Today's session" : "Next workout"}</h2>

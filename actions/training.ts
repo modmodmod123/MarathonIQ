@@ -5,7 +5,7 @@ import { z } from "zod";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { requireOnboarded } from "@/lib/auth";
 import { loadRunnerData, must } from "@/lib/services/profile";
-import { applyProposal, createPlan, dryRun, flagPlanReview, loadPlan, reassess, storeProposal } from "@/lib/services/training";
+import { applyProposal, createPlan, dryRun, flagPlanReview, loadPlan, moveOptions, reassess, storeProposal } from "@/lib/services/training";
 import { admin } from "@/lib/supabase/admin";
 import { logError, track } from "@/lib/telemetry";
 import type { Change } from "@/lib/training/adapt";
@@ -156,5 +156,14 @@ export async function saveRaceDay(input: unknown): Promise<ActionResult> {
     await must(runner.db.from("race_day_plans").upsert({ user_id: runner.user.id, goal_id: goal.id, planned_finish_seconds: planned_finish, ...v }, { onConflict: "goal_id" }));
     refresh();
     return ok("Race-day plan saved.");
+  });
+}
+/** Days this session can safely move to, worked out when the runner asks. */
+export async function getMoveOptions(workoutId: string): Promise<ActionResult<{ date: string; swapsWith: string }[]>> {
+  const runner = await requireOnboarded();
+  if (!id.safeParse(workoutId).success) return fail(GENERIC);
+  return guard("move_options", async () => {
+    if (!(await must(runner.db.from("workouts").select("id").eq("id", workoutId).maybeSingle()))) return fail("We could not find that session.");
+    return ok(undefined, await moveOptions(runner, workoutId));
   });
 }

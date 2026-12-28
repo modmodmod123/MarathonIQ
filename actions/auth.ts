@@ -52,7 +52,7 @@ export async function requestReset(input: unknown): Promise<ActionResult> {
   const p = emailSchema.safeParse(input);
   if (!p.success) return invalid(p.error);
   if (!(await allowed(`reset:${p.data.email}`, 3, 900))) return fail(SLOW);
-  const { error } = await (await createClient()).auth.resetPasswordForEmail(p.data.email);
+  const { error } = await (await createClient()).auth.resetPasswordForEmail(p.data.email, { redirectTo: `${env.siteUrl}/auth/confirm?type=recovery` });
   if (error && error.status !== 429) await logError("reset", error);
   return ok("If there is an account for that address, we have sent a reset link. It expires in one hour.");
 }

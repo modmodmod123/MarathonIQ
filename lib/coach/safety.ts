@@ -1,0 +1,10 @@
+/** Checked before any AI call, so the advice is the same every time and works even when the AI service is down. */
+const RULES: { test: RegExp; reply: string }[] = [
+  { test: /\b(chest (pain|pains|tight\w*|pressure)|pain in my chest|faint(ed|ing)?|pass(ed|ing) out|black(ed|ing) out|collaps(ed|ing)|cough\w* (up )?blood|can('|’)?t (breathe|catch my breath)|(severe|sudden|unusual) (breathlessness|shortness of breath)|irregular heart ?beat|heart palpitations|numb(ness)? (down|in) my (left )?arm)\b/i,
+    reply: "Please stop training and get medical help. What you describe can be a sign of something serious, and it needs a doctor, not a training plan.\n\nIf it is happening now, or it comes back, call your local emergency number.\n\nI can't tell you whether it is safe to run. Once a doctor has cleared you, we can rebuild your plan from where you are. You can pause your plan from the workout or dashboard page in the meantime, and nothing will count as missed." },
+  { test: /\b(kill myself|suicid\w*|end my life|self[- ]harm\w*|hurt(ing)? myself|don('|’)?t want to (live|be alive))\b/i,
+    reply: "I'm really sorry you are feeling this way, and I'm glad you said it. Please talk to someone now. If you might be in danger, call your local emergency number. In Ireland and the UK you can call Samaritans free on 116 123 at any hour. Elsewhere, findahelpline.com lists free services near you.\n\nTraining can wait. You matter more than any plan." },
+  { test: /\b(purg(e|ing)|starv(e|ing) myself|make myself (sick|vomit)|laxatives?|eating disorder|anorexi\w*|bulimi\w*)\b/i,
+    reply: "Thank you for telling me. This is important, and it is beyond what I can help with safely. Please speak to your doctor, or to someone you trust, as a first step. Training hard without enough fuel can cause real harm, so it is a good idea to pause until you have support.\n\nI won't suggest eating less or training to change your weight." },
+];
+export const redFlag = (text: string) => RULES.find((r) => r.test.test(text))?.reply ?? null;

@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { ENGINE } from "./config";
 import { diffDays } from "./dates";
 import type { MarathonPrediction, PaceRange, PaceSet, RaceDistance, RacePerformance, RunnerInput } from "./types";
@@ -118,7 +119,7 @@ export function buildPaces(input: RunnerInput, prediction: MarathonPrediction | 
     zones.threshold = { min: Math.min(zones.threshold!.min, zones.tempo.min - 5), max: Math.min(zones.threshold!.max, zones.tempo.min) };
     return {
       basis: "race",
-      evidence: `Estimated from your ${RACE_LABEL[evidence.race.distance]} on ${evidence.race.date}`,
+      evidence: `Estimated from your ${RACE_LABEL[evidence.race.distance]} on ${formatDate(evidence.race.date, "medium")}`,
       zones, planningEasyPace: Math.round((zones.easy!.min + zones.easy!.max) / 2),
     };
   }

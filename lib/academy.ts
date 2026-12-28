@@ -1,0 +1,2 @@
+export const CATEGORIES = ["Marathon training fundamentals", "Building endurance", "Running technique", "Marathon pacing", "Nutrition", "Hydration", "Race-day fuelling", "Recovery", "Sleep", "Strength training", "Injury prevention", "Tapering", "Race-week preparation", "Mental preparation"] as const;
+export const readingTime = (text: string) => Math.max(1, Math.min(60, Math.round(text.split(/\s+/).length / 200) || 1));

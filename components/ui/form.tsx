@@ -11,7 +11,7 @@ export function Input({ className, suffix, ...props }: ComponentProps<"input"> &
 }
 export const Textarea = ({ className, ...props }: ComponentProps<"textarea">) => <textarea className={cn(control, "min-h-24 px-3.5 py-2.5", className)} {...props} />;
 export const Select = ({ className, children, ...props }: ComponentProps<"select">) => (
-  <select className={cn(control, "h-11 appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2216%22%20fill=%22none%22%20stroke=%22%23A7B2AC%22%20stroke-width=%222%22%3E%3Cpath%20d=%22m4%206%204%204%204-4%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10 pl-3.5", className)} {...props}>{children}</select>
+  <select className={cn(control, "h-11 appearance-none [background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2216%22%20fill=%22none%22%20stroke=%22%23A7B2AC%22%20stroke-width=%222%22%3E%3Cpath%20d=%22m4%206%204%204%204-4%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-10 pl-3.5", className)} {...props}>{children}</select>
 );
 
 export interface FieldProps { label: string; hint?: ReactNode; error?: string; optional?: boolean; className?: string; children: (a: { id: string; "aria-invalid": true | undefined; "aria-describedby": string | undefined }) => ReactNode }

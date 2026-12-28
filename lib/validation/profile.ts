@@ -11,7 +11,8 @@ export type FitnessMetric = (typeof FITNESS_METRICS)[number];
 export const SOURCES = ["measured", "estimated", "self_reported"] as const;
 export const RECOVERY_OPTIONS = ["Full rest days", "Easy walking", "Gentle cycling or swimming", "Stretching or yoga", "Massage or foam rolling"] as const;
 
-export interface Ctx { units: Units; today: string }
+/** `raceDate` is the date already saved, which stays valid as race day gets closer. */
+export interface Ctx { units: Units; today: string; raceDate?: string | null }
 
 /** One schema per onboarding step, shared by the browser form, the profile editor and the server. */
 export const stepSchemas = {
@@ -69,10 +70,10 @@ export const stepSchemas = {
     schedule_constraints: f.optionalText(500),
     strength_access: f.oneOf(["none", "home", "gym"]), environment: f.oneOf(["outdoor", "treadmill", "both"]),
   }).refine((v) => v.available_days.includes(v.long_run_day), { path: ["long_run_day"], message: "Your long-run day must be one of your available days." }),
-  goal: ({ today }: Ctx) => z.object({
+  goal: ({ today, raceDate }: Ctx) => z.object({
     race_name: z.string().trim().min(1, "Enter the name of your marathon.").max(120, "Keep this under 120 characters."),
     race_location: f.optionalText(120),
-    race_date: f.date("Choose your race date.").refine((d) => diffDays(today, d) >= 56, `Choose a race at least 8 weeks away, on or after ${addDays(today, 56)}.`).refine((d) => diffDays(today, d) <= 730, "Choose a race within the next two years."),
+    race_date: f.date("Choose your race date.").refine((d) => diffDays(today, d) >= 56 || d === raceDate, `Choose a race at least 8 weeks away, on or after ${addDays(today, 56)}.`).refine((d) => diffDays(today, d) <= 730, "Choose a race within the next two years."),
     first_marathon: z.boolean(),
     goal_type: f.oneOf(["finish", "improve", "target_time", "personal_best"], "Choose your main objective."),
     target_time: f.clock("your target time", 7200, 32400, "3:45:00"),

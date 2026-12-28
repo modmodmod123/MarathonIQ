@@ -60,3 +60,10 @@ export async function deleteAccount(input: unknown): Promise<ActionResult> {
   await db.auth.signOut({ scope: "local" });
   redirect("/?deleted=1");
 }
+export async function deleteConversation(id: string): Promise<ActionResult> {
+  const { db, user } = await requireRunner();
+  if (!z.uuid().safeParse(id).success) return fail(GENERIC);
+  await must(db.from("coach_conversations").delete().eq("id", id).eq("user_id", user.id));
+  revalidatePath("/app/coach");
+  return ok("Conversation deleted.");
+}

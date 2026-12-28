@@ -138,7 +138,11 @@ export async function saveStep<S extends StepName>(ctx: Ctx, step: S, value: Ste
     case "goal": {
       const { target_time, ...v } = value as StepOutput<"goal">;
       const row = { ...v, target_finish_seconds: target_time };
-      if (d.goal) await must(db.from("marathon_goals").update(row).eq("id", d.goal.id).eq("user_id", id));
+      // Once a race has been run it stays as history, and the next marathon gets a goal and race-day plan of its own.
+      if (d.goal && d.goal.race_date < ctx.today && v.race_date > ctx.today) {
+        await must(db.from("marathon_goals").update({ is_active: false }).eq("id", d.goal.id).eq("user_id", id));
+        await must(db.from("marathon_goals").insert({ user_id: id, ...row }));
+      } else if (d.goal) await must(db.from("marathon_goals").update(row).eq("id", d.goal.id).eq("user_id", id));
       else await must(db.from("marathon_goals").insert({ user_id: id, ...row }));
     }
   }
@@ -150,6 +154,8 @@ export async function eraseHealthData({ db, user }: Ctx) {
   await must(db.from("runner_metrics").delete().eq("user_id", user.id).in("metric_type", HEALTH_METRICS));
   await must(db.from("daily_checkins").delete().eq("user_id", user.id));
   await must(db.from("profiles").update({ height: null, weight: null, sex_information: null, gender_information: null }).eq("user_id", user.id));
+  await must(db.from("workout_results").update({ average_heart_rate: null, pain_reported: "none" }).eq("user_id", user.id));
+  await must(db.from("running_history").update({ average_heart_rate: null }).eq("user_id", user.id));
   await must(db.from("runner_background").update({ injury_history: null, current_limitation: null, limitation_notes: null }).eq("user_id", user.id));
 }
 

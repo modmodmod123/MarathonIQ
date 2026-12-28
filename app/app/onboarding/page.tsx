@@ -10,7 +10,7 @@ import { listProviders } from "@/lib/integrations/service";
 import { loadRunnerData, missingData, toForm } from "@/lib/services/profile";
 import { previewPlan } from "@/lib/services/training";
 import { PlanError } from "@/lib/training/types";
-import { formatClock, formatDistance, formatPaceRange } from "@/lib/units";
+import { formatClock, formatDistance, formatPaceRange, localiseText } from "@/lib/units";
 import { formatDate } from "@/lib/format";
 import { PHASE } from "@/components/training/kind";
 
@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: PageProps<"/app/onboarding"
     try {
       const { plan } = await previewPlan(runner), a = plan.assessment;
       preview = {
-        error: null, warnings: a.warnings, assumptions: a.assumptions,
+        error: null, warnings: a.warnings.map((t) => localiseText(t, units)), assumptions: a.assumptions.map((t) => localiseText(t, units)),
         facts: [
           { label: "Target marathon", value: `${data.goal!.race_name}, ${formatDate(data.goal!.race_date, "medium")}` },
           { label: "Programme", value: `${a.weeks} weeks, starting ${formatDate(plan.start_date, "short")}` },

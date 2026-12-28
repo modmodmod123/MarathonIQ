@@ -17,6 +17,8 @@ export function AdjustmentCard({ a, className }: { a: AdjustmentView; className?
   const router = useRouter(), refresh = { onSuccess: () => router.refresh() };
   const answer = useAction(respondToAdjustment, refresh), pause = useAction(pausePlan, refresh);
   const urgent = a.level === 5, Icon = urgent ? TriangleAlert : a.source === "coach" ? MessageSquareText : Sparkles;
+  // Inside a conversation the card stays mounted after it has been answered.
+  if (answer.result?.ok || pause.result?.ok) return <p className={cn("rounded-lg border p-4 text-[15px] text-soft", className)} role="status">{(answer.result ?? pause.result)?.message}</p>;
   return (
     <section aria-label={a.title} role={urgent ? "alert" : undefined} className={cn("rounded-lg border p-5 sm:p-6", urgent ? "border-error/60 bg-error/10" : "border-lime/40 bg-lime/6", className)}>
       <p className={cn("flex items-center gap-2 text-sm font-medium", urgent ? "text-error" : "text-lime")}><Icon className="size-4" aria-hidden />{LEVEL[a.level] ?? "Suggestion"}{a.source === "coach" && " from your coach"}</p>
@@ -50,4 +52,9 @@ export function PausedBanner() {
       Sessions are on hold and nothing counts as missed. Check that your recovery details are up to date before you start again.
     </Notice>
   );
+}
+/** For a runner who has a goal but no plan, for example after setting their next marathon. */
+export function BuildPlanButton() {
+  const router = useRouter(), build = useAction(generateMyPlan, { onSuccess: () => router.push("/app/dashboard?welcome=1") });
+  return <Button loading={build.pending} onClick={() => build.run()}>Build my plan</Button>;
 }

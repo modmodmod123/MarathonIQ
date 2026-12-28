@@ -7,7 +7,7 @@ import { addDays, ageOn, diffDays, mondayOf } from "@/lib/training/dates";
 import { generatePlan } from "@/lib/training/generate";
 import type { Checkin } from "@/lib/training/readiness";
 import { recentBase, type Activity } from "@/lib/training/stats";
-import { PlanError, type Assessment, type RunnerInput } from "@/lib/training/types";
+import { PlanError, RUN_TYPES, type Assessment, type Phase, type RunnerInput, type WorkoutType } from "@/lib/training/types";
 import type { Database, Json } from "@/types/database";
 import { loadRunnerData, must, type RunnerData } from "./profile";
 
@@ -165,4 +165,15 @@ export async function moveOptions(ctx: Ctx, workoutId: string) {
 }
 export async function flagPlanReview(userId: string, reason: string) {
   await must(admin().from("training_plans").update({ needs_review: true, review_reason: reason }).eq("user_id", userId).in("status", ["active", "paused"]));
+}
+/** One row per week of the programme. Free runners see the distance of locked weeks, never the sessions in them. */
+export async function planShape(ctx: Ctx, plan: PlanRow) {
+  const rows = await must(admin().from("workouts").select("scheduled_date, week_number, phase, workout_type, target_distance, training_plans!inner(goal_id)").eq("user_id", ctx.user.id).eq("training_plans.goal_id", plan.goal_id).order("scheduled_date").limit(1000));
+  const weeks = new Map<number, { week: number; start: string; km: number; long: number; phase: Phase; state: "past" | "current" | "future"; locked: boolean }>(), monday = mondayOf(ctx.today);
+  for (const r of rows) {
+    const start = mondayOf(r.scheduled_date), w = weeks.get(r.week_number) ?? { week: r.week_number, start, km: 0, long: 0, phase: r.phase as Phase, state: start < monday ? "past" : start === monday ? "current" : "future", locked: ctx.limits.visible_plan_weeks != null && r.week_number > ctx.limits.visible_plan_weeks };
+    if (RUN_TYPES.has(r.workout_type as WorkoutType)) { w.km += r.target_distance ?? 0; if (r.workout_type === "long" || r.workout_type === "race") w.long = Math.max(w.long, r.target_distance ?? 0); }
+    weeks.set(r.week_number, w);
+  }
+  return [...weeks.values()].sort((a, b) => a.week - b.week);
 }

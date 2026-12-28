@@ -19,7 +19,7 @@ export interface StepProps { step: StepName; defaults: StepInput<StepName>; unit
 
 /** One form per step. Onboarding and the profile editor render the same component, so they can never drift apart. */
 export function StepForm({ step, defaults, units, today, healthConsent, submitLabel, onSaved, back }: StepProps) {
-  const form = useForm<FieldValues, unknown, any>({ resolver: zodResolver(stepSchemas[step]({ units, today }) as any) as any, defaultValues: defaults as DefaultValues<FieldValues>, shouldFocusError: true });
+  const form = useForm<FieldValues, unknown, any>({ resolver: zodResolver(stepSchemas[step]({ units, today, raceDate: step === "goal" ? (defaults as StepInput<"goal">).race_date : null }) as any) as any, defaultValues: defaults as DefaultValues<FieldValues>, shouldFocusError: true });
   const { run, pending, result } = useAction((v: unknown) => saveProfileStep(step, v), { onSuccess: onSaved });
   useServerErrors(form, result);
   const raw = useState(() => form.getValues)[0];
