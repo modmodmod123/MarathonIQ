@@ -32,3 +32,11 @@ test("imports watch files without sending them anywhere", async ({ page }) => {
   await input.setInputFiles({ name: "run.fit", mimeType: "application/octet-stream", buffer: FIT }); await expect(page.getByText("Nothing new to import. 1 run already in your history.")).toBeVisible();
   await page.getByText("How to get files from your watch").click(); await expect(page.getByText("Garmin, everything")).toBeVisible();
 });
+test("keeps files that were chosen before the page finished loading", async ({ page }) => {
+  await signUp(page); await onboard(page);
+  let release = () => {}; const held = new Promise<void>((r) => (release = r));
+  await page.route("**/_next/static/**/*.js", async (r) => { await held; await r.continue(); });
+  await page.goto("/app/progress", { waitUntil: "commit" });
+  await page.getByLabel("Activity files").setInputFiles({ name: "run.fit", mimeType: "application/octet-stream", buffer: FIT });
+  release(); await expect(page.getByText("Imported 1 run.")).toBeVisible();
+});
