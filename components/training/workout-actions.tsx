@@ -28,9 +28,9 @@ export function WorkoutActions(p: WorkoutActionProps) {
   return (
     <>
       {session && !p.logged ? (
-        <section aria-label="Session in progress" className="rounded-lg border border-lime/50 bg-card p-5 sm:p-6">
-          <p className="text-sm font-medium text-lime">{session.startedAt ? "In progress" : "Paused"}</p>
-          <p className="num mt-1 text-6xl font-bold tracking-tighter" role="timer">{formatClock(seconds(session))}</p>
+        <section aria-label="Session in progress" className="field-lime p-5 sm:p-8">
+          <p className="font-semibold">{session.startedAt ? "In progress" : "Paused"}</p>
+          <p className="figure num mt-3 text-[clamp(104px,20vw,208px)]" role="timer">{formatClock(seconds(session))}</p>
           <ol className="mt-5 space-y-2 text-[15px]">{p.parts.map((x) => <li key={x.label}><span className="font-semibold">{x.label}.</span> <span className="text-soft">{x.text}</span></li>)}</ol>
           <div className="mt-6 flex flex-wrap gap-2">
             {session.startedAt ? <Button variant="secondary" onClick={() => save({ banked: seconds(session), startedAt: null })}><Pause aria-hidden />Pause</Button> : <Button variant="secondary" onClick={() => save({ ...session, startedAt: Date.now() })}><Play aria-hidden />Resume</Button>}
@@ -40,8 +40,8 @@ export function WorkoutActions(p: WorkoutActionProps) {
           <p className="mt-4 text-sm text-soft">This is a stopwatch on this device. It does not track distance.</p>
         </section>
       ) : (
-        <div className={cn("flex flex-wrap gap-2 print:hidden")}>
-          {p.when === "today" && !p.logged && <Button onClick={() => save({ startedAt: Date.now(), banked: 0 })}><Play aria-hidden />Start workout</Button>}
+        <div className={cn("flex flex-wrap items-center gap-2 print:hidden")}>
+          {p.when === "today" && !p.logged && <Button size="lg" className="max-sm:w-full" onClick={() => save({ startedAt: Date.now(), banked: 0 })}><Play aria-hidden />Start workout</Button>}
           {p.when !== "future" && <Button variant={p.when === "past" && !p.logged ? "primary" : "secondary"} onClick={() => setOpen("log")}><CircleCheck aria-hidden />{p.logged ? "Edit result" : p.when === "today" ? "Mark complete" : "Log result"}</Button>}
           {p.editable && !p.isRace && <Button variant="secondary" onClick={() => setOpen("move")}><CalendarSync aria-hidden />Reschedule</Button>}
           {p.editable && !p.isRace && p.when !== "past" && <Button variant="secondary" onClick={() => setOpen("adjust")}><SlidersHorizontal aria-hidden />Adjust</Button>}

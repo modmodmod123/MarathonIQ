@@ -10,21 +10,21 @@ import { formatPrice, type Tier } from "@/lib/products";
 
 export interface Product { tier: Tier; name: string; tagline: string; price_month_cents: number | null; price_year_cents: number | null; features: string[] }
 /** Used on the public pricing page and inside the app, so prices can never disagree. */
-export function Plans({ products, current, open }: { products: Product[]; current?: Tier; open: boolean }) {
+export function Plans({ products, current, open, brief }: { products: Product[]; current?: Tier; open: boolean; brief?: boolean }) {
   const [year, setYear] = useState(false), checkout = useAction(startCheckout), [busy, setBusy] = useState<Tier | null>(null);
   const saving = Math.max(0, ...products.map((p) => (p.price_year_cents && p.price_month_cents ? Math.round((1 - p.price_year_cents / (p.price_month_cents * 12)) * 100) : 0)));
   return (
     <div>
-      {saving > 0 && <div role="group" aria-label="Billing period" className="mb-6 inline-flex rounded-md border p-0.5">{[false, true].map((y) => <button key={String(y)} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={cn("h-10 rounded-sm px-4 text-[15px] font-medium", year === y ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{y ? `Yearly, save ${saving}%` : "Monthly"}</button>)}</div>}
-      <ul className="grid gap-4 lg:grid-cols-3">
+      {saving > 0 && <div role="group" aria-label="Billing period" className="mb-10 inline-flex rounded-md border border-muted p-0.5">{[false, true].map((y) => <button key={String(y)} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={cn("h-10 rounded-sm px-4 text-[15px] font-semibold", year === y ? "bg-ink text-bg" : "text-soft hover:text-ink")}>{y ? `Yearly, save ${saving}%` : "Monthly"}</button>)}</div>}
+      <ul className="grid gap-x-10 gap-y-16 lg:grid-cols-3">
         {products.map((p) => {
           const yearly = year && p.price_year_cents != null, cents = yearly ? p.price_year_cents! : p.price_month_cents ?? 0, mine = current === p.tier;
           return (
-            <li key={p.tier} className={cn("flex flex-col rounded-lg border bg-card p-6", p.tier === "premium" && "border-lime/60")}>
-              <h3 className="text-xl font-semibold">{p.name}</h3><p className="mt-1 text-[15px] text-soft">{p.tagline}</p>
-              <p className="mt-5"><span className="num text-4xl font-bold tracking-tight">{formatPrice(cents)}</span>{cents > 0 && <span className="text-soft"> a {yearly ? "year" : "month"}</span>}</p>
+            <li key={p.tier} className={cn("flex flex-col border-t-4 pt-6", p.tier === "premium" ? "border-lime" : "border-ink")}>
+              <h3 className="title text-2xl">{p.name}</h3><p className="mt-1 text-[15px] text-soft">{p.tagline}</p>
+              <p className="mt-8"><span className="figure text-[88px] sm:text-[104px]">{formatPrice(cents)}</span>{cents > 0 && <span className="ml-1 text-soft"> a {yearly ? "year" : "month"}</span>}</p>
               <p className="mt-1 min-h-5 text-sm text-soft">{yearly ? `${formatPrice(Math.round(cents / 12))} a month, billed once a year` : year && cents > 0 ? "Billed monthly" : ""}</p>
-              <ul className="mt-5 mb-8 space-y-2.5 text-[15px]">{p.features.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden />{f}</li>)}</ul>
+              <ul className="mt-6 mb-10 space-y-3">{(brief ? p.features.slice(0, 3) : p.features).map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0" aria-hidden />{f}</li>)}</ul>
               <div className="mt-auto">
                 {!current ? <Button className="w-full" variant={p.tier === "premium" ? "primary" : "secondary"} asChild><Link href="/signup">{p.tier === "free" ? "Start free" : `Start free, then choose ${p.name}`}</Link></Button>
                   : mine ? <p className="flex h-11 items-center justify-center rounded-md border text-[15px] text-soft">Your current plan</p>

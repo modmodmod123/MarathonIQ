@@ -17,7 +17,7 @@ function Checklist({ title, items, onChange }: { title: string; items: CheckItem
   const [text, setText] = useState("");
   const add = () => { const label = text.trim(); if (!label || items.length >= 60) return; onChange([...items, { id: crypto.randomUUID(), label: label.slice(0, 120), done: false }]); setText(""); };
   return (
-    <Card aria-label={title}><div className="mb-3 flex items-baseline justify-between"><h2 className="text-lg font-semibold">{title}</h2><p className="num text-sm text-soft">{items.filter((i) => i.done).length} of {items.length}</p></div>
+    <Card aria-label={title}><div className="mb-3 flex items-baseline justify-between"><h2 className="title text-xl">{title}</h2><p className="num text-sm text-soft">{items.filter((i) => i.done).length} of {items.length}</p></div>
       <ul>{items.map((i) => (
         <li key={i.id} className="group flex items-center gap-2"><label className="flex min-h-11 flex-1 items-center gap-3 text-[15px]"><input type="checkbox" className="size-5 shrink-0 accent-lime" checked={i.done} onChange={(e) => onChange(items.map((x) => (x.id === i.id ? { ...x, done: e.target.checked } : x)))} /><span className={i.done ? "text-soft line-through" : ""}>{i.label}</span></label>
           <Button variant="ghost" size="icon" aria-label={`Remove ${i.label}`} onClick={() => onChange(items.filter((x) => x.id !== i.id))}><X /></Button></li>))}</ul>
@@ -34,7 +34,7 @@ export function RaceDayForm({ initial, units, estimate, target, compare }: { ini
   const point = (km: number) => (Math.abs(km - 21.0975) < 0.01 ? "Halfway" : km > 42 ? "Finish" : formatDistance(km, units));
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); save.run(v); }} className="space-y-6">
-      <Card><h2 className="text-lg font-semibold">Pacing</h2>
+      <Card><h2 className="title text-xl">Pacing</h2>
         <p className="mt-1 mb-5 text-sm text-soft">{estimate ? `Your current estimate is ${estimate}.` : "Add a recent race result and we can estimate a realistic range."}{target ? ` Your goal time is ${target}.` : ""}</p>
         <div className="space-y-6">
           <Field label="Finish time to plan around" hint="Hours, minutes, seconds. For example 3:45:00" error={err.planned_finish} className="max-w-60">{(a) => <Input {...a} value={v.planned_finish} onChange={(e) => set("planned_finish", e.target.value)} />}</Field>
@@ -48,7 +48,7 @@ export function RaceDayForm({ initial, units, estimate, target, compare }: { ini
           </div>
         ) : <p className="mt-6 text-[15px] text-soft">Enter a time between 2:00:00 and 9:00:00 to see your splits.</p>}
       </Card>
-      <Card><h2 className="text-lg font-semibold">Fuel and fluids</h2><p className="mt-1 mb-5 text-sm text-soft">Only use what you have practised on long runs. Nothing new on race day.</p>
+      <Card><h2 className="title text-xl">Fuel and fluids</h2><p className="mt-1 mb-5 text-sm text-soft">Only use what you have practised on long runs. Nothing new on race day.</p>
         <div className="grid items-start gap-5 sm:grid-cols-2">
           <Field label="Products you have practised with" optional error={err.fuel_products} className="sm:col-span-2">{(a) => <Textarea {...a} className="min-h-16" value={v.fuel_products} onChange={(e) => set("fuel_products", e.target.value)} />}</Field>
           <Field label="Take fuel every" optional error={err.fuel_interval_minutes}>{(a) => <Input {...a} inputMode="numeric" suffix="min" value={v.fuel_interval_minutes} onChange={(e) => set("fuel_interval_minutes", e.target.value)} />}</Field>
@@ -61,7 +61,7 @@ export function RaceDayForm({ initial, units, estimate, target, compare }: { ini
         <Notice className="mt-5">Drink to thirst and take small amounts regularly. Drinking far more than you need can be dangerous, just as drinking too little can.</Notice>
       </Card>
       <div className="grid items-start gap-6 lg:grid-cols-2"><Checklist title="Kit" items={v.kit_checklist} onChange={(x) => set("kit_checklist", x)} /><Checklist title="Preparation" items={v.prep_checklist} onChange={(x) => set("prep_checklist", x)} /></div>
-      <Card><h2 className="mb-5 text-lg font-semibold">Travel and notes</h2><div className="grid gap-5"><Field label="Travel, start area and bag drop" optional error={err.travel_notes}>{(a) => <Textarea {...a} value={v.travel_notes} onChange={(e) => set("travel_notes", e.target.value)} />}</Field><Field label="Race notes" optional hint="Your cues, who is supporting you, where to meet." error={err.race_notes}>{(a) => <Textarea {...a} value={v.race_notes} onChange={(e) => set("race_notes", e.target.value)} />}</Field></div></Card>
+      <Card><h2 className="mb-5 title text-xl">Travel and notes</h2><div className="grid gap-5"><Field label="Travel, start area and bag drop" optional error={err.travel_notes}>{(a) => <Textarea {...a} value={v.travel_notes} onChange={(e) => set("travel_notes", e.target.value)} />}</Field><Field label="Race notes" optional hint="Your cues, who is supporting you, where to meet." error={err.race_notes}>{(a) => <Textarea {...a} value={v.race_notes} onChange={(e) => set("race_notes", e.target.value)} />}</Field></div></Card>
       {save.result && !save.result.ok && <FormMessage result={save.result} />}
       <div className="sticky bottom-16 z-20 -mx-4 flex items-center justify-between gap-4 border-t bg-bg px-4 py-3 sm:mx-0 sm:px-0 lg:bottom-0"><p className="text-sm text-soft" role="status">{dirty ? "You have unsaved changes." : "All changes saved."}</p><Button type="submit" loading={save.pending} disabled={!dirty}>Save race plan</Button></div>
     </form>

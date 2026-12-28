@@ -29,9 +29,9 @@ export default async function Page() {
   const saved = limits.race_day_centre ? await must(db.from("race_day_plans").select("*").eq("goal_id", goal.id).maybeSingle()) : null, days = diffDays(today, goal.race_date);
   const list = (x: unknown, d: CheckItem[]) => (saved ? (x as CheckItem[]) : d);
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <PageHeader title="Race day" description={`${goal.race_name}${goal.race_location ? `, ${goal.race_location}` : ""}`} />
-      <Card><dl className="grid grid-cols-2 gap-6 sm:grid-cols-4"><Metric label="Date" value={formatDate(goal.race_date, "medium")} /><Metric label="Days to go" value={<span className="text-lime">{days}</span>} /><Metric label="Target finish" value={goal.target_finish_seconds ? formatClock(goal.target_finish_seconds) : "To finish"} />{limits.race_day_centre && <Metric label="Estimated pace range" value={p ? formatPaceRange(p.paceMin, p.paceMax, units) : "–"} note={p ? `${formatClock(p.low)} to ${formatClock(p.high)}` : "Needs a race result"} />}</dl></Card>
+      <Card><dl className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 [&_.figure]:text-5xl"><Metric label="Date" value={formatDate(goal.race_date, "medium")} /><Metric label="Days to go" value={<span className="text-lime">{days}</span>} /><Metric label="Target finish" value={goal.target_finish_seconds ? formatClock(goal.target_finish_seconds) : "To finish"} />{limits.race_day_centre && <Metric label="Estimated pace range" value={p ? formatPaceRange(p.paceMin, p.paceMax, units) : "–"} note={p ? `${formatClock(p.low)} to ${formatClock(p.high)}` : "Needs a race result"} />}</dl></Card>
       <Notice title="Your plan, not official race information">Times, splits and fuelling here are estimates or your own notes. Start times, course, aid stations, cut-offs and medical advice must come from the race organiser.</Notice>
       {limits.race_day_centre ? (
         <RaceDayForm key={saved?.updated_at ?? "new"} units={units} compare={limits.analytics_level === "advanced"} estimate={p ? `${formatClock(p.low)} to ${formatClock(p.high)}` : null} target={goal.target_finish_seconds ? formatClock(goal.target_finish_seconds) : null}

@@ -36,10 +36,10 @@ export default async function Page() {
   };
   const known = Object.values(cells).filter(Boolean).length, forms = toForm(data, units), lines = summarise(data, units);
   return (
-    <div className="space-y-6">
-      <PageHeader title="Fitness data" description={`${known} of 20 metrics filled in. Each one shows where it came from. You do not need all of them, and missing values are never made up.`} /><SourceCredit className="-mt-3 mb-6" />
+    <div className="space-y-12">
+      <PageHeader title="Fitness data" description={`${known} of 20 metrics filled in. Each one shows where it came from. You do not need all of them, and missing values are never made up.`} /><SourceCredit className="-mt-6 mb-8" />
       {(["major", "support", "context"] as const).map((role) => (
-        <Card key={role}><h2 className="text-lg font-semibold">{ROLE[role][0]}</h2><p className="mt-0.5 text-sm text-soft">{ROLE[role][1]}</p>
+        <Card key={role}><h2 className="title text-xl">{ROLE[role][0]}</h2><p className="mt-0.5 text-sm text-soft">{ROLE[role][1]}</p>
           <ul className="mt-4 divide-y">{TWENTY.filter((m) => m.role === role).map((m) => { const c = cells[m.name]; return (
             <li key={m.name} className="grid gap-x-6 gap-y-1 py-3 sm:grid-cols-[1.1fr_1fr_1fr]"><div><p className="font-medium">{m.name}</p><p className="text-sm text-soft">{m.use}</p></div>
               <p className="num font-semibold">{c ? c.value : <span className="font-normal text-soft">Not provided</span>}</p>

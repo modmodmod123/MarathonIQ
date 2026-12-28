@@ -45,8 +45,8 @@ export function OnboardingStep({ step, reached, forms, units, today, healthConse
       <div className="mb-8 pt-2">
         <p className="num mb-2 text-sm text-soft">Step {step} of 10</p>
         <Progress value={step * 10} label={`Onboarding, step ${step} of 10`} />
-        <h1 ref={heading} tabIndex={-1} className="mt-8 text-3xl font-bold tracking-tight outline-none sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-soft">{intro}</p>
+        <h1 ref={heading} tabIndex={-1} className="display mt-10 text-[clamp(36px,6vw,64px)] outline-none">{title}</h1>
+        <p className="mt-4 max-w-xl text-lg text-soft">{intro}</p>
       </div>
       {def && <StepForm step={def.name} defaults={forms[def.name]} units={units} today={today} healthConsent={healthConsent} submitLabel={reached >= 9 ? "Save and review" : "Save and continue"} back={back} onSaved={(r) => go(reached >= 9 ? 9 : r!.next)} />}
 
@@ -81,7 +81,7 @@ export function OnboardingStep({ step, reached, forms, units, today, healthConse
             <Notice role="alert" tone="warning" title="We can't build this plan yet" action={<Button size="sm" onClick={() => go(preview.section ?? 9)}>Change my answers</Button>}>{preview.error}</Notice>
           ) : (
             <>
-              <dl className="grid gap-px overflow-hidden rounded-lg border bg-line sm:grid-cols-2">{preview.facts.map((f) => <div key={f.label} className="bg-card p-4"><dt className="text-sm text-soft">{f.label}</dt><dd className="num mt-0.5 text-lg font-semibold">{f.value}</dd></div>)}</dl>
+              <dl className="grid gap-x-10 sm:grid-cols-2">{preview.facts.map((f) => <div key={f.label} className="border-t py-4"><dt className="text-sm text-soft">{f.label}</dt><dd className="title mt-1 text-xl">{f.value}</dd></div>)}</dl>
               <div>
                 <h2 className="mb-2 font-semibold">How the weeks divide</h2>
                 <ol className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">{preview.phases.map((p) => <li key={p.label}>{p.label} <span className="num text-soft">{p.weeks} {p.weeks === 1 ? "week" : "weeks"}</span></li>)}</ol>

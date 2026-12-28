@@ -5,7 +5,7 @@ import { CalendarMenu } from "@/components/training/calendar-item";
 import { KIND, KindIcon, Status, statusOf } from "@/components/training/kind";
 import { TargetLine } from "@/components/training/target";
 import { Button } from "@/components/ui/button";
-import { EmptyState, Metric } from "@/components/ui/surface";
+import { EmptyState, Figure, Metric } from "@/components/ui/surface";
 import { requireOnboarded } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -43,7 +43,7 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
   const row = (d: string) => {
     const w = byDate.get(d), other = extras(d);
     return (
-      <li key={d} id={d === today ? "today" : undefined} className={cn("grid scroll-mt-24 gap-x-6 py-4 sm:grid-cols-[128px_1fr]", d === today && "-mx-4 rounded-lg bg-surface px-4")}>
+      <li key={d} id={d === today ? "today" : undefined} className={cn("grid scroll-mt-24 gap-x-6 py-4 sm:grid-cols-[128px_1fr]", d === today && "-mx-4 bg-surface px-4")}>
         <p className={cn("text-[15px]", d === today ? "font-semibold text-lime" : "text-soft")}>{d === today ? "Today" : formatDate(d, "short")}</p>
         <div className="space-y-3">
           {w && <Row w={w} />}
@@ -72,29 +72,29 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
+        <h1 className="display text-[clamp(34px,5vw,60px)]">{heading}</h1>
         <div className="flex items-center gap-1 sm:gap-2">
-          <nav aria-label="Calendar view" className="flex rounded-md border p-0.5">{VIEWS.map((v) => <Link key={v} href={href(v, date)} aria-current={v === view ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2.5 text-[15px] font-medium capitalize sm:px-3.5", v === view ? "bg-elevated text-ink" : "text-soft hover:text-ink")}>{v}</Link>)}</nav>
+          <nav aria-label="Calendar view" className="flex rounded-md border border-muted p-0.5">{VIEWS.map((v) => <Link key={v} href={href(v, date)} aria-current={v === view ? "page" : undefined} className={cn("grid h-10 place-items-center rounded-sm px-2.5 text-[15px] font-semibold capitalize sm:px-3.5", v === view ? "bg-ink text-bg" : "text-soft hover:text-ink")}>{v}</Link>)}</nav>
           <Button variant="ghost" size="icon" asChild><Link href={href(view, step(-1))} aria-label={`Previous ${view}`}><ChevronLeft /></Link></Button>
           <Button variant="secondary" size="sm" asChild><Link href={href(view, today)}>Today</Link></Button>
           <Button variant="ghost" size="icon" asChild><Link href={href(view, step(1))} aria-label={`Next ${view}`}><ChevronRight /></Link></Button>
         </div>
       </div>
-      <dl className="mb-6 flex gap-10"><Metric label="Planned" value={formatDistance(planned, units)} /><Metric label="Completed" value={formatDistance(done, units)} /></dl>
+      <dl className="mb-10 flex gap-12 [&_.figure]:text-6xl"><Metric label="Planned" value={formatDistance(planned, units)} /><Metric label="Completed" value={formatDistance(done, units)} /></dl>
       {locked && <EmptyState icon={Lock} className="mb-6" title="These weeks are part of Premium" action={<Button size="sm" asChild><Link href="/app/subscription">See plans</Link></Button>}>Your full plan has been built. The Free plan shows weeks 1 to {limits.visible_plan_weeks}.</EmptyState>}
       {!locked && !workouts.length && !runs.length && <EmptyState icon={CalendarOff} className="mb-6" title="Nothing scheduled here" action={plan ? <Button size="sm" variant="secondary" asChild><Link href={href(view, plan.start_date > last ? plan.start_date : today)}>{plan.start_date > last ? "Go to the first week" : "Go to today"}</Link></Button> : <Button size="sm" asChild><Link href="/app/profile?tab=goal">Set a marathon</Link></Button>}>{plan ? `Your plan runs from ${formatDate(plan.start_date, "medium")} to ${formatDate(plan.end_date, "medium")}.` : "You have no active plan."}</EmptyState>}
 
       {view === "month" ? (
         <>
-          <div className="hidden overflow-hidden rounded-lg border md:block">
-            <div className="grid grid-cols-7 border-b bg-surface">{DAY_NAMES.map((d) => <p key={d} className="px-3 py-2 text-sm text-soft">{d.slice(0, 3)}</p>)}</div>
-            <ol className="grid grid-cols-7 [&>li]:border-b [&>li:not(:nth-child(7n))]:border-r">
+          <div className="hidden md:block">
+            <div className="grid grid-cols-7 border-b border-muted/60">{DAY_NAMES.map((d) => <p key={d} className="px-2 py-2 text-sm font-semibold text-soft">{d.slice(0, 3)}</p>)}</div>
+            <ol className="grid grid-cols-7 [&>li]:border-b">
               {days.map((d) => {
                 const w = byDate.get(d), other = extras(d), off = !inRange(d), status = w && statusOf(w, today);
                 return (
-                  <li key={d} className={cn("relative min-h-28 p-2 transition-colors", off ? "bg-surface" : "bg-bg", w && w.workout_type !== "rest" && "hover:bg-card", w?.workout_type === "long" && !off && "bg-lime/6", w?.workout_type === "race" && "bg-lime/15")}>
-                    <div className="flex items-center justify-between"><time dateTime={d} className={cn("num grid h-6 min-w-6 place-items-center text-sm", d === today ? "rounded-full bg-lime px-1 font-bold text-bg" : "text-soft")}><span className="sr-only">{formatDate(d, "weekday")}</span><span aria-hidden>{Number(d.slice(8))}</span></time>{w && w.workout_type !== "rest" && !off && <Status status={status!} iconOnly />}</div>
-                    {w && w.workout_type !== "rest" && <Link href={`/app/workout/${w.id}`} className={cn("mt-1.5 block after:absolute after:inset-0", off && "text-soft")}><KindIcon type={w.workout_type} className="size-4" /><span className="mt-1 block text-sm leading-tight font-medium">{KIND[w.workout_type].short}</span>{w.target_distance ? <span className="num text-sm text-soft">{formatDistance(w.target_distance, units)}</span> : null}</Link>}
+                  <li key={d} className={cn("relative min-h-32 p-2 transition-colors", w && w.workout_type !== "rest" && "hover:bg-surface", w?.workout_type === "race" && "field-lime")}>
+                    <div className="flex items-center justify-between"><time dateTime={d} className={cn("num grid h-6 min-w-6 place-items-center text-sm", d === today ? "bg-lime px-1 font-bold text-on-lime" : off ? "text-muted" : "text-soft")}><span className="sr-only">{formatDate(d, "weekday")}</span><span aria-hidden>{Number(d.slice(8))}</span></time>{w && w.workout_type !== "rest" && !off && <Status status={status!} iconOnly />}</div>
+                    {w && w.workout_type !== "rest" && <Link href={`/app/workout/${w.id}`} className={cn("mt-1.5 block after:absolute after:inset-0", off && "text-soft")}><span className="flex items-center gap-1.5 text-sm leading-tight font-semibold"><KindIcon type={w.workout_type} className="size-3.5 max-xl:hidden" />{KIND[w.workout_type].short}</span>{w.target_distance ? <Figure text={formatDistance(w.target_distance, units)} className="mt-2 block text-4xl" /> : null}</Link>}
                     {w?.workout_type === "rest" && <p className="mt-1.5 text-sm text-soft">Rest</p>}
                     {other.map((a) => <p key={a.id} className="num mt-1 text-sm text-soft">+ {a.km ? formatDistance(a.km, units) : a.title}</p>)}
                   </li>
@@ -102,7 +102,7 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
               })}
             </ol>
           </div>
-          <ol className="divide-y md:hidden">{days.filter(inRange).map(row)}</ol>
+          <ol className="divide-y md:hidden">{days.filter((d) => inRange(d) && (d === today || byDate.has(d) || extras(d).length > 0)).map(row)}</ol>
         </>
       ) : <ol className="divide-y">{days.map(row)}</ol>}
     </>

@@ -15,7 +15,7 @@ export function ProfileSection({ step, title, intro, defaults, lines, units, tod
   const router = useRouter(), [open, setOpen] = useState(Boolean(startOpen));
   return (
     <Card aria-label={title}>
-      <div className="mb-5 flex items-start justify-between gap-4"><h2 className="text-lg font-semibold">{title}</h2>
+      <div className="mb-5 flex items-start justify-between gap-4"><h2 className="title text-xl">{title}</h2>
         <Dialog open={open} onOpenChange={setOpen} trigger={<Button variant="secondary" size="sm" aria-label={`Edit ${title.toLowerCase()}`}>Edit</Button>} title={title} description={intro}>
           <StepForm step={step} defaults={defaults} units={units} today={today} healthConsent={healthConsent} submitLabel="Save changes" onSaved={(r) => { setOpen(false); if (r?.needsReview) toast.success("Saved. We suggest updating your plan."); router.refresh(); }} />
         </Dialog></div>

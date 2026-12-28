@@ -27,41 +27,41 @@ export default async function Page() {
     a.qualityPerWeek ? `No more than ${plural(a.qualityPerWeek, "key session")} a week, never on back-to-back days. Everything else is easy.` : "All running stays easy for now, so your body can adapt.", "The last weeks get shorter so you reach the start line fresh.",
   ];
   return (
-    <div className="space-y-6">
+    <div className="space-y-12">
       <PageHeader title={plan.plan_name} description={`${formatDate(plan.start_date, "medium")} to ${formatDate(plan.end_date, "medium")}. ${localiseText(a.summary, units)}`}><Button variant="secondary" asChild><Link href="/app/profile?tab=availability">Change availability</Link></Button></PageHeader>
       {plan.status === "paused" && <PausedBanner />}
       {pending.map((p) => <AdjustmentCard key={p.id} a={describeAdjustment(p, workouts)} />)}
       {plan.needs_review && plan.status === "active" && <ReviewBanner reason={plan.review_reason ?? "Your profile has changed."} />}
       <Card>
-        <dl className="mb-8 grid grid-cols-2 gap-5 sm:grid-cols-4"><Metric label="Runs per week" value={a.runsPerWeek} /><Metric label="Starting week" value={formatDistance(a.startingWeeklyKm, units, 0)} /><Metric label="Biggest week" value={formatDistance(a.peakWeeklyKm, units, 0)} /><Metric label="Longest run" value={formatDistance(a.longestRunKm, units)} /></dl>
-        <PlanShape weeks={shape} units={units} caption="Each bar is a week. The solid part is the long run. Shorter weeks are there on purpose, so you absorb the work." />
+        <dl className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 [&_.figure]:text-6xl sm:[&_.figure]:text-7xl"><Metric label="Runs per week" value={a.runsPerWeek} /><Metric label="Starting week" value={formatDistance(a.startingWeeklyKm, units, 0)} /><Metric label="Biggest week" value={formatDistance(a.peakWeeklyKm, units, 0)} /><Metric label="Longest run" value={formatDistance(a.longestRunKm, units)} /></dl>
+        <PlanShape weeks={shape} units={units} className="sm:[&_ol]:h-64" caption="Each bar is a week. The solid part is the long run. Shorter weeks are there on purpose, so you absorb the work." />
       </Card>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card><h2 className="text-lg font-semibold">Your training paces</h2><p className="mt-1 text-sm text-soft">{localiseText(a.paces.evidence, units)}. Treat them as a guide.</p>
+      <div className="grid gap-x-10 gap-y-12 lg:grid-cols-2">
+        <Card><h2 className="title text-xl">Your training paces</h2><p className="mt-1 text-sm text-soft">{localiseText(a.paces.evidence, units)}. Treat them as a guide.</p>
           {Object.keys(a.paces.zones).length ? <dl className="mt-4 divide-y">{(Object.keys(ZONES) as (keyof typeof ZONES)[]).filter((z) => a.paces.zones[z]).map((z) => <div key={z} className="flex justify-between gap-4 py-2.5"><dt className="text-soft">{ZONES[z]}</dt><dd className="num font-semibold">{formatPaceRange(a.paces.zones[z]!.min, a.paces.zones[z]!.max, units)}</dd></div>)}</dl>
             : <p className="mt-4 text-[15px]">Your sessions use effort instead of pace. <Link className="underline underline-offset-4" href="/app/progress#races">Add a race result</Link> and we can estimate paces.</p>}</Card>
-        <Card><h2 className="text-lg font-semibold">Why your plan looks like this</h2><ul className="mt-3 space-y-2.5 text-[15px] text-soft">{[...a.warnings, ...a.assumptions, ...why].map((x) => <li key={x}>{localiseText(x, units)}</li>)}</ul>
+        <Card><h2 className="title text-xl">Why your plan looks like this</h2><ul className="mt-3 space-y-2.5 text-[15px] text-soft">{[...a.warnings, ...a.assumptions, ...why].map((x) => <li key={x}>{localiseText(x, units)}</li>)}</ul>
           {history.length > 0 && <><h3 className="mt-6 font-semibold">Recent changes</h3><ul className="mt-2 space-y-2 text-[15px]">{history.map((h) => <li key={h.id}>{h.title} <span className="text-soft">on {formatDate(h.resolved_at!, "short")}, {h.source === "runner" ? "by you" : h.source === "coach" ? "suggested by the coach" : "suggested by your plan"}</span></li>)}</ul></>}</Card>
       </div>
-      <section aria-label="Week by week"><h2 className="mb-3 text-xl font-semibold">Week by week</h2>
-        <ol className="space-y-2">
+      <section aria-label="Week by week"><h2 className="display mb-6 text-3xl sm:text-4xl">Week by week</h2>
+        <ol className="divide-y border-y">
           {shape.map((s) => {
             const items = mine.filter((w) => w.week_number === s.week), sessions = items.filter((w) => w.workout_type !== "rest"), did = sessions.filter((w) => w.completion_status === "completed" || w.completion_status === "partial").length;
-            const head = <><span className="w-20 shrink-0 font-semibold">Week {s.week}</span><span className="min-w-0 flex-1 text-[15px] text-soft">{PHASE[s.phase].label}<span className="hidden sm:inline">, {formatDate(s.start, "day")}</span></span>{s.state === "current" && <Tag tone="lime">This week</Tag>}<span className="num shrink-0 text-right font-semibold">{formatDistance(s.km, units)}</span></>;
-            if (s.locked) return <li key={s.week} className="flex min-h-14 items-center gap-3 rounded-lg border bg-surface px-4 text-soft">{head}<Lock className="size-4 shrink-0" aria-label="Part of Premium" /></li>;
+            const head = <><span className="title w-24 shrink-0 text-lg">Week {s.week}</span><span className="min-w-0 flex-1 text-[15px] text-soft">{PHASE[s.phase].label}<span className="hidden sm:inline">, {formatDate(s.start, "day")}</span></span>{s.state === "current" && <Tag tone="lime">This week</Tag>}<span className="figure shrink-0 text-right text-2xl">{formatDistance(s.km, units)}</span></>;
+            if (s.locked) return <li key={s.week} className="flex min-h-14 items-center gap-3 text-soft">{head}<Lock className="size-4 shrink-0" aria-label="Part of Premium" /></li>;
             return (
-              <li key={s.week}><details open={s.week === current} className="group rounded-lg border bg-card">
-                <summary className="flex min-h-14 list-none items-center gap-3 px-4 [&::-webkit-details-marker]:hidden">{head}</summary>
-                <p className="px-4 pb-2 text-sm text-soft">{PHASE[s.phase].note} {s.state !== "future" && `${did} of ${plural(sessions.length, "session")} done.`}</p>
-                <ul className="divide-y border-t">{items.map((w) => (
-                  <li key={w.id} className="flex min-h-12 items-center gap-3 px-4 py-2 text-[15px]"><span className="w-20 shrink-0 text-soft">{formatDate(w.scheduled_date, "short")}</span><KindIcon type={w.workout_type} className="size-4" />
+              <li key={s.week}><details open={s.week === current} className="group">
+                <summary className="flex min-h-16 list-none items-center gap-3 hover:bg-surface [&::-webkit-details-marker]:hidden">{head}</summary>
+                <p className="pb-4 text-sm text-soft">{PHASE[s.phase].note} {s.state !== "future" && `${did} of ${plural(sessions.length, "session")} done.`}</p>
+                <ul className="divide-y border-t pb-6">{items.map((w) => (
+                  <li key={w.id} className="flex min-h-12 items-center gap-3 py-2 text-[15px]"><span className="w-24 shrink-0 text-soft">{formatDate(w.scheduled_date, "short")}</span><KindIcon type={w.workout_type} className="size-4" />
                     {w.workout_type === "rest" ? <span className="flex-1 text-soft">Rest</span> : <Link href={`/app/workout/${w.id}`} className="min-w-0 flex-1 font-medium underline-offset-4 hover:underline">{w.title}</Link>}
                     {RUN_TYPES.has(w.workout_type) && <span className="num text-soft">{formatDistance(w.target_distance, units)}</span>}{w.workout_type !== "rest" && <Status status={statusOf(w, today)} iconOnly />}<span className="sr-only">{KIND[w.workout_type].label}</span></li>))}</ul>
               </details></li>
             );
           })}
         </ol>
-        {shape.some((s) => s.locked) && <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-5"><p className="max-w-prose text-soft">The Free plan opens weeks 1 to {limits.visible_plan_weeks}. The rest of your plan is built and ready.</p><Button asChild><Link href="/app/subscription">See plans</Link></Button></div>}
+        {shape.some((s) => s.locked) && <div className="mt-4 flex flex-wrap items-center justify-between gap-4 bg-surface p-5 sm:p-8"><p className="max-w-prose text-soft">The Free plan opens weeks 1 to {limits.visible_plan_weeks}. The rest of your plan is built and ready.</p><Button asChild><Link href="/app/subscription">See plans</Link></Button></div>}
       </section>
     </div>
   );

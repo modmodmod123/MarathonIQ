@@ -18,11 +18,11 @@ export function AdjustmentCard({ a, className }: { a: AdjustmentView; className?
   const answer = useAction(respondToAdjustment, refresh), pause = useAction(pausePlan, refresh);
   const urgent = a.level === 5, Icon = urgent ? TriangleAlert : a.source === "coach" ? MessageSquareText : Sparkles;
   // Inside a conversation the card stays mounted after it has been answered.
-  if (answer.result?.ok || pause.result?.ok) return <p className={cn("rounded-lg border p-4 text-[15px] text-soft", className)} role="status">{(answer.result ?? pause.result)?.message}</p>;
+  if (answer.result?.ok || pause.result?.ok) return <p className={cn("bg-surface p-4 text-[15px] text-soft", className)} role="status">{(answer.result ?? pause.result)?.message}</p>;
   return (
-    <section aria-label={a.title} role={urgent ? "alert" : undefined} className={cn("rounded-lg border p-5 sm:p-6", urgent ? "border-error/60 bg-error/10" : "border-lime/40 bg-lime/6", className)}>
-      <p className={cn("flex items-center gap-2 text-sm font-medium", urgent ? "text-error" : "text-lime")}><Icon className="size-4" aria-hidden />{LEVEL[a.level] ?? "Suggestion"}{a.source === "coach" && " from your coach"}</p>
-      <h2 className="mt-2 text-xl font-semibold">{a.title}</h2>
+    <section aria-label={a.title} role={urgent ? "alert" : undefined} className={cn("p-5 sm:p-8", urgent ? "bg-error/15" : "bg-elevated", className)}>
+      <p className={cn("flex items-center gap-2 font-semibold", urgent ? "text-error" : "text-lime")}><Icon className="size-4" aria-hidden />{LEVEL[a.level] ?? "Suggestion"}{a.source === "coach" && " from your coach"}</p>
+      <h2 className="title mt-3 text-2xl sm:text-3xl">{a.title}</h2>
       <p className="mt-1 max-w-prose text-[15px] text-soft">{a.reason}</p>
       {a.lines.length > 0 && (
         <div className="mt-4"><p className="text-sm font-medium">What would change</p>

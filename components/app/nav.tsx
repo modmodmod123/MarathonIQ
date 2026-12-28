@@ -20,37 +20,33 @@ const ACCOUNT: Item[] = [
 const BOTTOM = [MAIN[0], MAIN[1], MAIN[3], MAIN[5]];
 const useActive = () => { const path = usePathname(); return (href: string) => path === href || path.startsWith(`${href}/`) || (href === "/app/calendar" && path.startsWith("/app/workout")); };
 
-export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
+/** Training pages only. Account pages live in the account menu, so they are not listed twice. */
+export function Sidebar() {
   const active = useActive();
   return (
-    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-surface px-3 py-5 lg:flex print:hidden">
-      <Link href="/app/dashboard" className="px-3" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
-      <nav aria-label="Main" className="mt-8 flex-1 overflow-y-auto">
-        {[MAIN, ACCOUNT].map((group, g) => (
-          <ul key={g} className={cn("space-y-0.5", g && "mt-6 border-t pt-6")}>
-            {group.map(({ href, label, icon: Icon }) => (
-              <li key={href}><Link href={href} aria-current={active(href) ? "page" : undefined} className={cn("flex h-10 items-center gap-3 rounded-md px-3 text-[15px] font-medium transition-colors", active(href) ? "bg-elevated text-ink [&_svg]:text-lime" : "text-soft hover:bg-card hover:text-ink")}><Icon className="size-[18px]" aria-hidden />{label}</Link></li>
-            ))}
-            {g === 1 && isAdmin && <li><Link href="/admin" className="flex h-10 items-center gap-3 rounded-md px-3 text-[15px] font-medium text-soft hover:bg-card hover:text-ink"><ShieldCheck className="size-[18px]" aria-hidden />Admin</Link></li>}
-          </ul>
-        ))}
+    <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r px-8 py-7 lg:flex print:hidden">
+      <Link href="/app/dashboard" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
+      <nav aria-label="Main" className="mt-14">
+        <ul className="space-y-1">{MAIN.map(({ href, label }) => (
+          <li key={href}><Link href={href} aria-current={active(href) ? "page" : undefined} className={cn("title relative flex h-11 items-center text-[19px] transition-colors", active(href) ? "text-ink before:absolute before:inset-y-1.5 before:-left-8 before:w-1.5 before:bg-lime" : "text-soft hover:text-ink")}>{label}</Link></li>
+        ))}</ul>
       </nav>
-      <form action="/auth/signout" method="post"><Button type="submit" variant="ghost" size="sm" className="w-full justify-start gap-3 px-3"><LogOut />Log out</Button></form>
     </aside>
   );
 }
-export function TopBar({ name, email, unread, children }: { name: string; email: string; unread: number; children?: React.ReactNode }) {
+export function TopBar({ name, email, unread, isAdmin, children }: { name: string; email: string; unread: number; isAdmin: boolean; children?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-bg px-4 sm:px-8 print:hidden">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-bg px-4 sm:px-8 print:hidden">
       <Link href="/app/dashboard" className="lg:hidden" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
-      <div className="hidden min-w-0 lg:block">{children}</div>
+      <p className="hidden min-w-0 text-[15px] text-soft lg:block">{children}</p>
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" asChild><Link href="/app/dashboard?notifications=1#notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="relative"><Bell />{unread > 0 && <span className="num absolute top-1.5 right-1.5 grid min-w-4.5 place-items-center rounded-full bg-lime px-1 text-[11px] leading-[18px] font-bold text-bg" aria-hidden>{unread > 9 ? "9+" : unread}</span>}</Link></Button>
+        <Button variant="ghost" size="icon" asChild><Link href="/app/dashboard?notifications=1#notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="relative"><Bell />{unread > 0 && <span className="num absolute top-1.5 right-1.5 grid min-w-4.5 place-items-center rounded-full bg-lime px-1 text-[11px] leading-[18px] font-bold text-on-lime" aria-hidden>{unread > 9 ? "9+" : unread}</span>}</Link></Button>
         <Menu>
-          <MenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Account menu"><span className="grid size-8 place-items-center rounded-full bg-elevated text-sm font-semibold text-ink">{name[0]?.toUpperCase()}</span></Button></MenuTrigger>
+          <MenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Account menu"><span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-bold text-on-lime">{name[0]?.toUpperCase()}</span></Button></MenuTrigger>
           <MenuContent>
             <MenuLabel><span className="block font-medium text-ink">{name}</span><span className="block max-w-60 truncate">{email}</span></MenuLabel><MenuSeparator />
             {ACCOUNT.map(({ href, label, icon: Icon }) => <MenuItem key={href} asChild><Link href={href}><Icon aria-hidden />{label}</Link></MenuItem>)}
+            {isAdmin && <MenuItem asChild><Link href="/admin"><ShieldCheck aria-hidden />Admin</Link></MenuItem>}
             <MenuSeparator /><SignOutItem />
           </MenuContent>
         </Menu>
