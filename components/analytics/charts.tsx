@@ -17,10 +17,10 @@ function Tip({ active, payload }: { active?: boolean; payload?: readonly { paylo
 export function Chart({ title, description, data, kind, empty, unit, format, invert, minPoints = 1, max }: Props) {
   const [table, setTable] = useState(false), known = data.filter((d) => d.value != null && (kind === "line" || d.value > 0)), ready = known.length >= minPoints;
   const fmt = (n: number) => (format === "clock" ? clock(n) : String(Math.round(n * 10) / 10));
-  const axis = { stroke: "#29332E", tick: { fill: "#A7B2AC", fontSize: 13 }, tickLine: false };
+  const axis = { stroke: "#33284A", tick: { fill: "#B8AEC8", fontSize: 13 }, tickLine: false };
   const common = { data, margin: { top: 8, right: 8, bottom: 0, left: 0 } };
   const axes = [
-    <CartesianGrid key="g" vertical={false} stroke="#29332E" />, <XAxis key="x" dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={28} />,
+    <CartesianGrid key="g" vertical={false} stroke="#33284A" />, <XAxis key="x" dataKey="label" {...axis} interval="preserveStartEnd" minTickGap={28} />,
     <YAxis key="y" {...axis} axisLine={false} width={format === "clock" ? 52 : 40} tickFormatter={fmt} reversed={invert} domain={kind === "line" ? [(m: number) => Math.floor(m * 0.97), (m: number) => Math.ceil(m * 1.03)] : [0, max ?? "auto"]} allowDecimals={false} />,
   ];
   return (
@@ -36,9 +36,9 @@ export function Chart({ title, description, data, kind, empty, unit, format, inv
         <div className="h-64" role="img" aria-label={`${title}. ${known.length} data points. Latest: ${known.at(-1)!.text}, ${known.at(-1)!.full}. Use the table button for all values.`}>
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 480, height: 256 }}>
             {kind === "bar" ? (
-              <BarChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ fill: "#202925" }} /><Bar dataKey="value" maxBarSize={56} isAnimationActive={false}>{data.map((d, n) => <Cell key={n} fill={d.mark ? "#C6FF3D" : "#FFFFFF"} />)}</Bar></BarChart>
+              <BarChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ fill: "#251B36" }} /><Bar dataKey="value" maxBarSize={56} isAnimationActive={false}>{data.map((d, n) => <Cell key={n} fill={d.mark ? "#C29BFF" : "#7C38EE"} />)}</Bar></BarChart>
             ) : (
-              <LineChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ stroke: "#748078" }} /><Line dataKey="value" stroke="#C6FF3D" strokeWidth={3} dot={{ r: 4, fill: "#C6FF3D", stroke: "#080B0A", strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} /></LineChart>
+              <LineChart {...common} accessibilityLayer={false}>{axes}<Tooltip content={<Tip />} cursor={{ stroke: "#8B7F9E" }} /><Line dataKey="value" stroke="#A970FF" strokeWidth={3} dot={{ r: 4, fill: "#A970FF", stroke: "#09060F", strokeWidth: 2 }} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} /></LineChart>
             )}
           </ResponsiveContainer>
         </div>

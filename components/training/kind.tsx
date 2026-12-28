@@ -17,7 +17,7 @@ export const KIND: Record<WorkoutType, { label: string; short: string; icon: Luc
   mobility: { label: "Mobility session", short: "Mobility", icon: StretchHorizontal, color: "text-cat-support", bar: "bg-cat-support" },
   cross_training: { label: "Cross-training", short: "Cross-train", icon: Bike, color: "text-cat-support", bar: "bg-cat-support" },
   rest: { label: "Rest day", short: "Rest", icon: MoonStar, color: "text-soft", bar: "bg-line" },
-  race: { label: "Race day", short: "Race", icon: Flag, color: "text-lime", bar: "bg-lime" },
+  race: { label: "Race day", short: "Race", icon: Flag, color: "text-brand", bar: "bg-brand" },
 };
 export function KindIcon({ type, className }: { type: WorkoutType; className?: string }) {
   const { icon: Icon, color } = KIND[type];

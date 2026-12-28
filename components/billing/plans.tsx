@@ -19,7 +19,7 @@ export function Plans({ products, current, open, brief }: { products: Product[];
         {products.map((p) => {
           const yearly = year && p.price_year_cents != null, cents = yearly ? p.price_year_cents! : p.price_month_cents ?? 0, mine = current === p.tier;
           return (
-            <li key={p.tier} className={cn("flex flex-col border-t-4 pt-6", p.tier === "premium" ? "border-lime" : "border-ink")}>
+            <li key={p.tier} className={cn("flex flex-col border-t-4 pt-6", p.tier === "premium" ? "border-brand" : "border-ink")}>
               <h3 className="title text-2xl">{p.name}</h3><p className="mt-1 text-[15px] text-soft">{p.tagline}</p>
               <p className="mt-8"><span className="figure text-[88px] sm:text-[104px]">{formatPrice(cents)}</span>{cents > 0 && <span className="ml-1 text-soft"> a {yearly ? "year" : "month"}</span>}</p>
               <p className="mt-1 min-h-5 text-sm text-soft">{yearly ? `${formatPrice(Math.round(cents / 12))} a month, billed once a year` : year && cents > 0 ? "Billed monthly" : ""}</p>

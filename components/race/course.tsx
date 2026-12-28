@@ -19,7 +19,7 @@ function Profile({ course, units }: { course: CourseProfile; units: Units }) {
     <figure className="mt-6">
       <div className="flex justify-between text-sm text-soft"><span>Highest {formatHeight(high, units)}</span><span aria-hidden>{at ? `${at.km ? formatDistance(at.km, units, 0) : "Start"}: ${formatHeight(at.m, units)}` : ""}</span></div>
       <div role="img" aria-label={`Course profile. Starts at ${formatHeight(bars[0].m, units)}, ranges from ${formatHeight(low, units)} to ${formatHeight(high, units)}, and climbs ${formatHeight(course.up, units)} in total.`} className="mt-2 flex h-32 items-end gap-px sm:gap-0.5" onPointerLeave={() => setOn(null)}>
-        {bars.map((b, n) => <span key={n} className="flex h-full min-w-0 flex-1 items-end" onPointerEnter={() => setOn(n)} onPointerDown={() => setOn(n)}><span className={`block w-full ${n === on ? "bg-lime" : "bg-ink/70"}`} style={{ height: `${8 + ((b.m - low) / span) * 92}%` }} /></span>)}
+        {bars.map((b, n) => <span key={n} className="flex h-full min-w-0 flex-1 items-end" onPointerEnter={() => setOn(n)} onPointerDown={() => setOn(n)}><span className={`block w-full ${n === on ? "bg-glow" : "bg-deep"}`} style={{ height: `${8 + ((b.m - low) / span) * 92}%` }} /></span>)}
       </div>
       <div className="mt-1.5 flex justify-between text-sm text-soft" aria-hidden><span>Start</span><span>Halfway</span><span>Finish</span></div>
     </figure>

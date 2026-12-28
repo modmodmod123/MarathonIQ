@@ -81,7 +81,7 @@ export default async function Page({ searchParams }: PageProps<"/app/progress">)
       </div>
 
       {full ? (
-        <details><summary className="title flex min-h-14 items-center border-t border-muted/60 pt-3 text-xl underline decoration-muted underline-offset-4 hover:decoration-lime">More charts</summary>
+        <details><summary className="title flex min-h-14 items-center border-t border-muted/60 pt-3 text-xl underline decoration-muted underline-offset-4 hover:decoration-brand">More charts</summary>
           <div className="mt-6 grid gap-x-10 gap-y-12 lg:grid-cols-2">
             <Chart title="Long-run progression" description="Longest single run each week" kind="bar" unit={unit} data={long} empty="Log a run to see how your long run grows." />
             <Chart title="Pace progression" description="Average pace of easy and long runs. Faster is higher." kind="line" format="clock" invert unit={`min /${unit}`} data={pace} minPoints={2} empty="Needs runs in at least two weeks, with distance and time." />

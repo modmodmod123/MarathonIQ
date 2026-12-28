@@ -29,11 +29,11 @@ export function Metric({ label, value, note, className, large }: { label: string
     </div>
   );
 }
-export function Progress({ value, label, className, tone = "lime" }: { value: number; label: string; className?: string; tone?: "lime" | "soft" }) {
+export function Progress({ value, label, className, tone = "brand" }: { value: number; label: string; className?: string; tone?: "brand" | "soft" }) {
   const v = Math.max(0, Math.min(100, value));
   return (
     <div role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} className={cn("h-2 overflow-hidden bg-elevated", className)}>
-      <div className={cn("h-full", tone === "lime" ? "bg-lime" : "bg-soft")} style={{ width: `${v}%` }} />
+      <div className={cn("h-full", tone === "brand" ? "bg-brand" : "bg-soft")} style={{ width: `${v}%` }} />
     </div>
   );
 }
@@ -59,13 +59,13 @@ export function Notice({ tone = "info", title, children, action, className, ...p
     </div>
   );
 }
-const TAG = { neutral: "bg-elevated text-soft", lime: "bg-lime/12 text-lime", success: "bg-success/12 text-success", warning: "bg-warning/12 text-warning", error: "bg-error/12 text-error" };
+const TAG = { neutral: "bg-elevated text-soft", brand: "bg-brand/12 text-brand", success: "bg-success/12 text-success", warning: "bg-warning/12 text-warning", error: "bg-error/12 text-error" };
 export const Tag = ({ tone = "neutral", className, ...props }: ComponentProps<"span"> & { tone?: keyof typeof TAG }) => <span className={cn("inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap", TAG[tone], className)} {...props} />;
 export const Skeleton = ({ className }: { className?: string }) => <div className={cn("animate-pulse bg-card", className)} aria-hidden />;
 /** The mark is a training plan: build, peak, taper, race. */
 export const Wordmark = ({ className }: { className?: string }) => (
   <span className={cn("inline-flex items-center display gap-2.5 text-xl", className)}>
-    <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden><path className="fill-lime" d="M0 24h4.5V14H0zm6.5 0H11V7H6.5zM13 24h4.5v-6H13zm6.5 0H24V0h-4.5z" /></svg>
+    <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden><path className="fill-brand" d="M0 24h4.5V14H0zm6.5 0H11V7H6.5zM13 24h4.5v-6H13zm6.5 0H24V0h-4.5z" /></svg>
     Marathon IQ
   </span>
 );

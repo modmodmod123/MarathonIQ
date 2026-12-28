@@ -2,7 +2,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-const control = "w-full rounded-md border border-muted bg-transparent text-ink text-base placeholder:text-muted transition-colors hover:border-soft focus:border-lime focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-lime/30 disabled:opacity-45 disabled:hover:border-muted aria-invalid:border-error";
+const control = "w-full rounded-md border border-muted bg-transparent text-ink text-base placeholder:text-muted transition-colors hover:border-soft focus:border-brand focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-45 disabled:hover:border-muted aria-invalid:border-error";
 
 export function Input({ className, suffix, ...props }: ComponentProps<"input"> & { suffix?: string }) {
   const input = <input className={cn(control, "h-12 px-3.5", suffix && "pr-14", className)} {...props} />;
@@ -38,8 +38,8 @@ export function Choices({ legend, name, options, value, onChange, error, columns
       <legend className="mb-2 text-sm font-semibold">{legend}{optional && <span className="font-normal text-soft"> (optional)</span>}</legend>
       <div className={cn("grid gap-2", { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "grid-cols-2 sm:grid-cols-4" }[columns])}>
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-12 items-start gap-3 rounded-md border border-muted px-3.5 py-2.5 transition-colors hover:border-ink has-checked:border-lime has-checked:bg-lime/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="mt-1 size-4 shrink-0 accent-lime focus:outline-none" />
+          <label key={o.value} className="flex min-h-12 items-start gap-3 rounded-md border border-muted px-3.5 py-2.5 transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="mt-1 size-4 shrink-0 accent-brand focus:outline-none" />
             <span><span className="block font-semibold">{o.label}</span>{o.hint && <span className="mt-0.5 block text-sm text-soft">{o.hint}</span>}</span>
           </label>
         ))}
@@ -55,7 +55,7 @@ export function Scale({ legend, name, low, high, value, onChange }: { legend: st
       <legend className="mb-2.5 text-[15px] font-semibold">{legend}</legend>
       <div className="grid grid-cols-5 gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="figure flex h-12 items-center justify-center rounded-md border border-muted text-xl transition-colors hover:border-ink has-checked:border-lime has-checked:bg-lime has-checked:text-on-lime has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-lime">
+          <label key={n} className="figure flex h-12 items-center justify-center rounded-md border border-muted text-xl transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
             <input type="radio" name={name} value={n} checked={value === n} onChange={() => onChange(n)} onClick={() => value === n && onChange(null)} className="sr-only" aria-label={`${n}${n === 1 ? `, ${low}` : n === 5 ? `, ${high}` : ""}`} />
             {n}
           </label>
@@ -70,7 +70,7 @@ export function Checkbox({ label, hint, error, className, ...props }: ComponentP
   return (
     <div className={className}>
       <label className="flex items-start gap-3 py-1">
-        <input type="checkbox" className="mt-0.5 size-5 shrink-0 rounded-sm accent-lime" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-e` : undefined} {...props} />
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0 rounded-sm accent-brand" aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-e` : undefined} {...props} />
         <span className="text-[15px]">{label}{hint && <span className="mt-0.5 block text-sm text-soft">{hint}</span>}</span>
       </label>
       {error && <p id={`${id}-e`} role="alert" className="mt-1 text-sm text-error">{error}</p>}

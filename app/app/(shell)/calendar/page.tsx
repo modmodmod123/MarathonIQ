@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
     const w = byDate.get(d), other = extras(d);
     return (
       <li key={d} id={d === today ? "today" : undefined} className={cn("grid scroll-mt-24 gap-x-6 py-4 sm:grid-cols-[128px_1fr]", d === today && "-mx-4 bg-surface px-4")}>
-        <p className={cn("text-[15px]", d === today ? "font-semibold text-lime" : "text-soft")}>{d === today ? "Today" : formatDate(d, "short")}</p>
+        <p className={cn("text-[15px]", d === today ? "font-semibold text-brand" : "text-soft")}>{d === today ? "Today" : formatDate(d, "short")}</p>
         <div className="space-y-3">
           {w && <Row w={w} />}
           {other.map((a) => <p key={a.id} className="flex items-center gap-2 text-[15px]"><Status status="completed" iconOnly />{a.title}<span className="num text-soft">{a.km ? formatDistance(a.km, units) : ""}</span></p>)}
@@ -92,8 +92,8 @@ export default async function Page({ searchParams }: PageProps<"/app/calendar">)
               {days.map((d) => {
                 const w = byDate.get(d), other = extras(d), off = !inRange(d), status = w && statusOf(w, today);
                 return (
-                  <li key={d} className={cn("relative min-h-32 p-2 transition-colors", w && w.workout_type !== "rest" && "hover:bg-surface", w?.workout_type === "race" && "field-lime")}>
-                    <div className="flex items-center justify-between"><time dateTime={d} className={cn("num grid h-6 min-w-6 place-items-center text-sm", d === today ? "bg-lime px-1 font-bold text-on-lime" : off ? "text-muted" : "text-soft")}><span className="sr-only">{formatDate(d, "weekday")}</span><span aria-hidden>{Number(d.slice(8))}</span></time>{w && w.workout_type !== "rest" && !off && <Status status={status!} iconOnly />}</div>
+                  <li key={d} className={cn("relative min-h-32 p-2 transition-colors", w && w.workout_type !== "rest" && "hover:bg-surface", w?.workout_type === "race" && "field-brand")}>
+                    <div className="flex items-center justify-between"><time dateTime={d} className={cn("num grid h-6 min-w-6 place-items-center text-sm", d === today ? "bg-brand px-1 font-bold text-on-brand" : off ? "text-muted" : "text-soft")}><span className="sr-only">{formatDate(d, "weekday")}</span><span aria-hidden>{Number(d.slice(8))}</span></time>{w && w.workout_type !== "rest" && !off && <Status status={status!} iconOnly />}</div>
                     {w && w.workout_type !== "rest" && <Link href={`/app/workout/${w.id}`} className={cn("mt-1.5 block after:absolute after:inset-0", off && "text-soft")}><span className="flex items-center gap-1.5 text-sm leading-tight font-semibold"><KindIcon type={w.workout_type} className="size-3.5 max-xl:hidden" />{KIND[w.workout_type].short}</span>{w.target_distance ? <Figure text={formatDistance(w.target_distance, units)} className="mt-2 block text-4xl" /> : null}</Link>}
                     {w?.workout_type === "rest" && <p className="mt-1.5 text-sm text-soft">Rest</p>}
                     {other.map((a) => <p key={a.id} className="num mt-1 text-sm text-soft">+ {a.km ? formatDistance(a.km, units) : a.title}</p>)}

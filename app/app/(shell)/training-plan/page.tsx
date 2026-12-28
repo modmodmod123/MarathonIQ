@@ -48,7 +48,7 @@ export default async function Page() {
         <ol className="divide-y border-y">
           {shape.map((s) => {
             const items = mine.filter((w) => w.week_number === s.week), sessions = items.filter((w) => w.workout_type !== "rest"), did = sessions.filter((w) => w.completion_status === "completed" || w.completion_status === "partial").length;
-            const head = <><span className="title w-24 shrink-0 text-lg">Week {s.week}</span><span className="min-w-0 flex-1 text-[15px] text-soft">{PHASE[s.phase].label}<span className="hidden sm:inline">, {formatDate(s.start, "day")}</span></span>{s.state === "current" && <Tag tone="lime">This week</Tag>}<span className="figure shrink-0 text-right text-2xl">{formatDistance(s.km, units)}</span></>;
+            const head = <><span className="title w-24 shrink-0 text-lg">Week {s.week}</span><span className="min-w-0 flex-1 text-[15px] text-soft">{PHASE[s.phase].label}<span className="hidden sm:inline">, {formatDate(s.start, "day")}</span></span>{s.state === "current" && <Tag tone="brand">This week</Tag>}<span className="figure shrink-0 text-right text-2xl">{formatDistance(s.km, units)}</span></>;
             if (s.locked) return <li key={s.week} className="flex min-h-14 items-center gap-3 text-soft">{head}<Lock className="size-4 shrink-0" aria-label="Part of Premium" /></li>;
             return (
               <li key={s.week}><details open={s.week === current} className="group">

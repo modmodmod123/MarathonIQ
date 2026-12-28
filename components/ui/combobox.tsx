@@ -21,7 +21,7 @@ export function Combobox({ value, onText, onPick, options, label, ...props }: Om
         {shown && options.map((o, n) => (
           // Pressing the mouse must not take focus from the field, or the list would close before the click lands.
           <span key={o.id} role="option" id={`${list}-${n}`} aria-selected={n === current} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} onMouseMove={() => setActive(n)}
-            className={cn("flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 px-3.5 py-2 text-[15px]", n === current && "bg-lime text-on-lime")}><span>{o.label}</span>{o.hint && <span className={cn("text-sm", n === current ? "text-on-lime" : "text-soft")}>{o.hint}</span>}</span>
+            className={cn("flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 px-3.5 py-2 text-[15px]", n === current && "bg-brand text-on-brand")}><span>{o.label}</span>{o.hint && <span className={cn("text-sm", n === current ? "text-on-brand" : "text-soft")}>{o.hint}</span>}</span>
         ))}
       </span>
       <span role="status" className="sr-only">{shown ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : ""}</span>

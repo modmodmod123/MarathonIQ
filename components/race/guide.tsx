@@ -25,7 +25,7 @@ export function Countdown({ race, date, today, units }: { race: RaceConditions; 
   return (
     <Card aria-label="Countdown"><h2 className="title text-xl">Your countdown</h2><p className="mt-1 text-sm text-soft">What to do and when, for this race.</p>
       <ol className="mt-5 divide-y border-y">{steps.map((s, n) => (
-        <li key={s.title} className="grid gap-1 py-4 sm:grid-cols-[150px_1fr] sm:gap-6"><p className="text-[15px] text-soft">{s.date < today ? `By ${formatDate(s.date, "day")}` : formatDate(s.date, "short")}{n === next && <span className="ml-2 font-semibold text-lime sm:ml-0 sm:block">Next</span>}</p>
+        <li key={s.title} className="grid gap-1 py-4 sm:grid-cols-[150px_1fr] sm:gap-6"><p className="text-[15px] text-soft">{s.date < today ? `By ${formatDate(s.date, "day")}` : formatDate(s.date, "short")}{n === next && <span className="ml-2 font-semibold text-brand sm:ml-0 sm:block">Next</span>}</p>
           <div><h3 className="font-semibold">{s.title}</h3><p className="mt-1 max-w-3xl text-[15px] text-soft">{s.text}</p></div></li>))}</ol>
     </Card>
   );

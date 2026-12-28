@@ -9,11 +9,11 @@ const styles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-lime text-on-lime hover:bg-lime-hover active:bg-lime-hover/85",
+        primary: "bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-hover/85",
         secondary: "border border-muted text-ink hover:border-ink active:bg-elevated",
         ghost: "text-soft hover:bg-elevated hover:text-ink active:bg-card",
         danger: "border border-error/50 text-error hover:bg-error/10 active:bg-error/20",
-        link: "text-ink underline decoration-muted underline-offset-4 hover:decoration-lime",
+        link: "text-ink underline decoration-muted underline-offset-4 hover:decoration-brand",
       },
       size: { md: "h-11 px-5 text-[15px]", sm: "h-9 px-3.5 text-sm max-sm:h-11", lg: "h-15 px-8 text-lg [&_svg]:size-5", icon: "size-11", bare: "h-auto p-0" },
     },
