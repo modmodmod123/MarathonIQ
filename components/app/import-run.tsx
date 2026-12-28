@@ -1,7 +1,7 @@
 "use client";
 import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { importRuns } from "@/actions/integrations";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form";
@@ -39,11 +39,15 @@ export function ImportRun() {
     } catch { setResult({ ok: false, message: navigator.onLine ? "Something went wrong while importing. Please try again. Runs that were saved are not added twice." : "You appear to be offline. Reconnect and try again." }); }
     finally { setStatus(null); if (added) router.refresh(); }
   }
+  const take = (el: HTMLInputElement) => { const f = [...(el.files ?? [])]; el.value = ""; if (f.length) void choose(f); };
+  // On a slow connection, files can be chosen before this page's code is ready to hear about it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (input.current?.files?.length) take(input.current); }, []);
   return (
     <div className="rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0 flex-1 basis-64"><h2 className="font-semibold">Import runs from files</h2><p className="mt-1 text-[15px] text-soft">Works with Garmin and almost any other watch. Choose one or more FIT, TCX or GPX files, or a whole ZIP export. Your files stay on this device. We only receive the date, distance, time and heart rate of each run, never your route.</p></div>
-        <input ref={input} type="file" multiple accept=".fit,.gpx,.tcx,.gz,.zip,application/zip,application/gpx+xml,application/xml,text/xml" className="sr-only" tabIndex={-1} aria-label="Activity files" onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ""; if (f.length) void choose(f); }} />
+        <input ref={input} type="file" multiple accept=".fit,.gpx,.tcx,.gz,.zip,application/zip,application/gpx+xml,application/xml,text/xml" className="sr-only" tabIndex={-1} aria-label="Activity files" onChange={(e) => take(e.target)} />
         <Button variant="secondary" size="sm" loading={status != null} onClick={() => input.current?.click()}><FileUp aria-hidden />Choose files</Button>
       </div>
       <p role="status" className="text-[15px] text-soft">{status && <span className="mt-3 block">{status}</span>}</p>
