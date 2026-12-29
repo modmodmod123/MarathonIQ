@@ -15,6 +15,8 @@ export default defineConfig({
     // Set CHROMIUM_PATH to use a browser that is already installed.
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
     actionTimeout: 6_000, screenshot: "only-on-failure", trace: "retain-on-failure" },
+  // Sign-up tests flip a switch that every other test depends on, so they run after the rest.
+  projects: [{ name: "app", testIgnore: /signup\.spec/ }, { name: "signup", testMatch: /signup\.spec/, dependencies: ["app"] }],
   // Uses a running server when there is one, otherwise starts the production build with stand-ins for Stripe and the AI provider.
   webServer: { command: "node tests/e2e/serve.mjs", url: `http://localhost:${port}/login`, reuseExistingServer: true, timeout: 120_000 },
 });

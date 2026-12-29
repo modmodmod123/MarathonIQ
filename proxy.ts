@@ -4,6 +4,10 @@ import { cookieBase, sessionCookie, STAY_COOKIE, STAY_SECONDS } from "@/lib/supa
 
 /** Refreshes the session cookie and turns signed-out visitors away early. Pages and actions check access again themselves. */
 export async function proxy(request: NextRequest) {
+  // Email links end on the home page when Supabase does not recognise the address we asked for. Finish the job from there.
+  const q = request.nextUrl.searchParams;
+  if (request.nextUrl.pathname === "/" && q.has("code")) return NextResponse.redirect(new URL(`/auth/confirm?code=${encodeURIComponent(q.get("code")!)}`, request.url));
+  if (request.nextUrl.pathname === "/" && q.has("error_code")) return NextResponse.redirect(new URL("/login?expired=1", request.url));
   let response = NextResponse.next({ request });
   const stay = request.cookies.has(STAY_COOKIE);
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {

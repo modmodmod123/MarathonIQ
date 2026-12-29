@@ -27,9 +27,9 @@ Never put `NEXT_PUBLIC_` in front of a secret: those values are sent to the brow
 1. Create a project at [supabase.com](https://supabase.com). Choose an EU region if your runners are mostly in Europe.
 2. Copy the project URL, publishable key and secret key from the project's API settings.
 3. Create the tables: `npx supabase login`, `npx supabase link --project-ref YOUR_REF`, then `npx supabase db push`.
-4. Under Authentication, URL Configuration, set the Site URL to your domain and add `https://YOUR_DOMAIN/auth/confirm` to the redirect list.
+4. Under Authentication, URL Configuration, set the Site URL to your domain and add `https://YOUR_DOMAIN/auth/confirm` to the redirect list. Until you do, links in emails open `localhost:3000`.
 5. Under Authentication, Emails, paste the files in `supabase/templates` into the matching templates, with the subjects from `supabase/config.jsonc`.
-6. Keep "Confirm email" on, set the minimum password length to match `supabase/config.jsonc`, and connect an SMTP provider. Supabase's built-in sender is only meant for testing.
+6. Keep "Confirm email" on, set the minimum password length to match `supabase/config.jsonc`, and connect an SMTP provider. Supabase's built-in sender only reaches members of your Supabase organisation. Until a provider is connected, you can turn on `instant_signup` under Feature switches in the admin area: new runners then start without confirming their address, but nobody can reset a forgotten password by email.
 
 ## Stripe
 

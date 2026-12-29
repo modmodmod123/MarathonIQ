@@ -6,6 +6,7 @@ import { getUserId } from "@/lib/auth";
 import { flag } from "@/lib/flags";
 import { env } from "@/lib/env";
 import { cookieBase, STAY_COOKIE, STAY_SECONDS } from "@/lib/supabase/cookies";
+import { admin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { allowed, logError } from "@/lib/telemetry";
 import { CONSENT_VERSION, emailSchema, loginSchema, newPasswordSchema, safeNext, signupSchema } from "@/lib/validation/auth";
@@ -21,6 +22,7 @@ export async function signUp(input: unknown): Promise<ActionResult<{ email: stri
   const { email, password, ...meta } = p.data;
   if (!(await flag("signup"))) return fail("New accounts are paused for the moment. Please try again soon.");
   const db = await createClient();
+  if (await flag("instant_signup")) return startNow(db, email, password, { ...meta, consent_version: CONSENT_VERSION });
   const { data, error } = await db.auth.signUp({ email, password, options: { data: { ...meta, consent_version: CONSENT_VERSION }, emailRedirectTo: `${env.siteUrl}/auth/confirm` } });
   if (error) {
     if (error.code === "weak_password") return fail("Please choose a stronger password.", { password: "Use at least 10 characters with letters and numbers." });
@@ -29,6 +31,15 @@ export async function signUp(input: unknown): Promise<ActionResult<{ email: stri
   }
   if (data?.session) redirect("/app/onboarding");
   return ok(undefined, { email });
+}
+/** Sign-up without a confirmation email. An address that is taken cannot be hidden here, because a new one is logged in at once. */
+async function startNow(db: Awaited<ReturnType<typeof createClient>>, email: string, password: string, meta: Record<string, unknown>): Promise<ActionResult<{ email: string }>> {
+  const { error } = await admin().auth.admin.createUser({ email, password, user_metadata: meta, email_confirm: true });
+  if (error?.code === "email_exists" || error?.code === "user_already_exists") return fail("You may already have an account with that email. Log in instead.", { email: "This email cannot be used for a new account." });
+  if (error) { await logError("signup", error); return fail(error.status === 429 ? SLOW : GENERIC); }
+  const login = await db.auth.signInWithPassword({ email, password });
+  if (login.error) { await logError("signup", login.error); return fail("Your account is ready, but we could not log you in. Please log in with the password you just chose."); }
+  redirect("/app/onboarding");
 }
 export async function resendConfirmation(input: unknown): Promise<ActionResult> {
   const p = emailSchema.safeParse(input);

@@ -31,7 +31,8 @@ export function SignupForm() {
       <div role="status">
         <MailCheck className="size-8 text-brand" aria-hidden />
         <h2 className="mt-4 text-2xl font-bold">Check your email</h2>
-        <p className="mt-2 text-soft">We sent a confirmation link to <strong className="text-ink">{result.data.email}</strong>. Open it to start building your plan. If you already have an account, <Link className="text-ink underline underline-offset-4" href="/login">log in</Link> instead.</p>
+        <p className="mt-2 text-soft">We sent a confirmation link to <strong className="text-ink">{result.data.email}</strong>. Open it to start building your plan. It works once.</p>
+        <p className="mt-4 text-soft">Already opened it, or had an account before? Then no new email will come. <Link className="text-ink underline underline-offset-4" href="/login">Log in</Link> with your password instead.</p>
         <Button variant="secondary" className="mt-6" loading={resend.pending} onClick={() => resend.run({ email: result.data!.email })}>Send the email again</Button>
       </div>
     );
