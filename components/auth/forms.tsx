@@ -50,6 +50,7 @@ export function SignupForm() {
       <p className="text-sm text-soft">We use these details to run your account. The <Link className="underline underline-offset-4" href="/privacy" target="_blank">privacy policy<span className="sr-only"> (opens in a new tab)</span></Link> explains what we store, why, and your rights. We ask separately before using any health information.</p>
       <FormMessage result={result} />
       <Button type="submit" loading={pending} className="w-full">Create account</Button>
+      <Button variant="secondary" className="w-full" asChild><Link href="/guest">Continue as guest</Link></Button>
       <p className="text-center text-[15px] text-soft">Already have an account? <Link className="text-ink underline underline-offset-4" href="/login">Log in</Link></p>
     </form>
   );
@@ -66,6 +67,7 @@ export function LoginForm({ next }: { next?: string }) {
       <FormMessage result={result} />
       {result && !result.ok && result.fields?.unconfirmed && <Button variant="secondary" className="w-full" loading={resend.pending} onClick={() => resend.run({ email: getValues("email") })}>Send a new confirmation email</Button>}
       <Button type="submit" loading={pending} className="w-full">Log in</Button>
+      <Button variant="secondary" className="w-full" asChild><Link href="/guest">Continue as guest</Link></Button>
       <div className="flex justify-between text-[15px]"><Link className="text-soft underline underline-offset-4 hover:text-ink" href="/forgot-password">Forgot password?</Link><Link className="underline underline-offset-4" href="/signup">Create account</Link></div>
     </form>
   );

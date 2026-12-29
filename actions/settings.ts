@@ -4,11 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { requireRunner } from "@/lib/auth";
-import { disconnectAll } from "@/lib/integrations/service";
-import { cancelForDeletion } from "@/lib/integrations/stripe";
-import { cancelContract } from "@/lib/services/contracts";
+import { eraseAccount } from "@/lib/services/account";
 import { eraseHealthData, must } from "@/lib/services/profile";
-import { admin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { allowed, logError } from "@/lib/telemetry";
 import { CONSENT_VERSION } from "@/lib/validation/auth";
@@ -44,23 +41,16 @@ export async function setConsent(type: "marketing" | "ai_coach" | "health_data",
   refresh();
   return ok(type === "health_data" && !granted ? "Health personalisation is off and the data has been deleted." : type === "ai_coach" && !granted ? "The coach is off and your conversations have been deleted." : "Privacy choice saved.");
 }
-/** Deletes the login and, through cascading foreign keys, every row that belongs to it. */
 export async function deleteAccount(input: unknown): Promise<ActionResult> {
-  const { user, profile } = await requireRunner(), p = z.object({ password: z.string().min(1, "Enter your password."), confirm: z.string().trim().refine((s) => s.toUpperCase() === "DELETE", "Type DELETE to confirm.") }).safeParse(input);
+  const { user, profile } = await requireRunner(), p = z.object({ password: user.guest ? z.string() : z.string().min(1, "Enter your password."), confirm: z.string().trim().refine((s) => s.toUpperCase() === "DELETE", "Type DELETE to confirm.") }).safeParse(input);
   if (!p.success) return invalid(p.error);
   if (!(await allowed(`delete:${user.id}`, 5, 3600))) return fail("Too many attempts. Please wait an hour and try again.");
   const db = await createClient();
-  const { error } = await db.auth.signInWithPassword({ email: user.email, password: p.data.password });
-  if (error) return fail("Please check the highlighted fields.", { password: "That password is not correct." });
-  try {
-    // Leaving within the first 14 days counts as cancelling the contract, so the refund owed is recorded.
-    await cancelContract(user, profile.first_name);
-    await cancelForDeletion(user.id); // Never leave someone paying for an account that no longer exists.
-    await disconnectAll(user.id);
-    await must(admin().from("support_requests").delete().eq("user_id", user.id));
-    const { error: failed } = await admin().auth.admin.deleteUser(user.id);
-    if (failed) throw failed;
-  } catch (e) {
+  if (!user.guest) { // Guests have no password.
+    const { error } = await db.auth.signInWithPassword({ email: user.email, password: p.data.password });
+    if (error) return fail("Please check the highlighted fields.", { password: "That password is not correct." });
+  }
+  try { await eraseAccount(user, profile.first_name); } catch (e) {
     await logError("delete_account", e);
     return fail("We could not delete your account just now. Nothing was removed. Please try again, or contact us and we will do it for you.");
   }

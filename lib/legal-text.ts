@@ -16,7 +16,7 @@ ${who}, runs Marathon IQ and is the controller of your personal data. ${reach}
 
 ## What we collect
 
-- **Account.** First name, email address, password (stored only as a one-way hash), time zone and preferred units.
+- **Account.** First name, email address, password (stored only as a one-way hash), time zone and preferred units. If you continue as a guest, we store no email address or password of yours.
 - **Training profile.** Date of birth, running experience, recent mileage, race results, training days, equipment and marathon goal, including where the race is and, if you add them, its start time and the heights along its course.
 - **Training.** Your plan, logged sessions with any notes, runs you add or import, and your race-day plan.
 - **Health information, only if you agree.** Heart rate, fitness test values, sleep, daily check-ins, pain reports, a current limitation, and whether you have had a running injury.
@@ -64,6 +64,7 @@ Some of these companies are based in the United States or use staff and systems 
 ## How long we keep it
 
 - Account and training data: until you delete your account.
+- Guest plans: until you delete them, or about ${stayDays} days after your last visit.
 - Health information: until you withdraw consent or delete your account.
 - Coach conversations: 12 months after the last message, or sooner if you delete them.
 - Coach usage records, without message text: 12 months.
@@ -107,8 +108,8 @@ Irish and EU rules ask for your consent before a site stores anything that is no
 
 ## What we store
 
-- **Login (names starting with "sb-").** Keeps you signed in as you move between pages. Set when you confirm your email or log in. Removed when you log out, or when you close your browser unless you tick "Keep me signed in".
-- **Keep me signed in ("miq_stay").** Remembers that you ticked that box. It and the login cookies then last up to ${stayDays} days after your last visit. Set only if you tick the box.
+- **Login (names starting with "sb-").** Keeps you signed in as you move between pages. Set when you confirm your email or log in. Removed when you log out, or when you close your browser unless you tick "Keep me signed in" or continue as a guest.
+- **Keep me signed in ("miq_stay").** Remembers that you ticked that box. It and the login cookies then last up to ${stayDays} days after your last visit. Set only if you tick the box, or if you continue as a guest, because the cookie is then the only way back to your plan.
 - **Device connection (names starting with "oauth_").** Protects you while you connect a service such as Garmin. Lasts up to 10 minutes. Set only when you press Connect.
 - **Workout timer (names starting with "miq-session-").** Kept in your browser's local storage, not in a cookie, so a session's stopwatch survives a locked screen. It never leaves your device. Set only when you press Start workout, and removed when you save or discard the session.
 
@@ -132,7 +133,7 @@ export const TERMS = `
 
 These terms are a contract between you and ${who}. ${numbers ? `${numbers}. ` : ""}${reach}
 
-You accept them when you create an account. You must be 18 or over. Marathon IQ is for personal use, not for use in a business.
+You accept them when you create an account or continue as a guest. You must be 18 or over. Marathon IQ is for personal use, not for use in a business.
 
 ## What you get
 

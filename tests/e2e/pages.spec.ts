@@ -4,7 +4,7 @@ import { db, onboard, ownAddress, runToday, setTier, signUp, userId } from "./he
 
 // Every page at phone, tablet and desktop size: loads, fits the screen, logs no errors and passes automated accessibility checks.
 const SIZES = [["phone", 390, 844], ["tablet", 768, 1024], ["desktop", 1280, 900]] as const;
-const PUBLIC = ["/", "/how-it-works", "/features", "/pricing", "/about", "/faq", "/contact", "/privacy", "/terms", "/cookies", "/accessibility", "/login", "/signup", "/forgot-password", "/no-such-page"];
+const PUBLIC = ["/", "/how-it-works", "/features", "/pricing", "/about", "/faq", "/contact", "/privacy", "/terms", "/cookies", "/accessibility", "/login", "/signup", "/guest", "/forgot-password", "/no-such-page"];
 const APP = ["dashboard", "calendar", "calendar?view=week", "calendar?view=day", "training-plan", "progress", "progress/report", "recovery", "race-day", "coach", "academy", "profile", "fitness", "settings", "settings?tab=notifications", "settings?tab=integrations", "settings?tab=privacy", "settings?tab=account", "subscription", "subscription/cancel"].map((p) => `/app/${p}`);
 const SHOTS = process.env.SHOTS; // Folder for screenshots, when they are wanted.
 

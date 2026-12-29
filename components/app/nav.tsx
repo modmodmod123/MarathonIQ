@@ -1,5 +1,5 @@
 "use client";
-import { Bell, CalendarDays, ChartNoAxesColumn, CircleUserRound, CreditCard, Flag, GraduationCap, HeartPulse, House, LogOut, Menu as MenuIcon, MessageSquareText, Route, Settings, SlidersHorizontal, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Bell, CalendarDays, ChartNoAxesColumn, CircleUserRound, CreditCard, Flag, GraduationCap, HeartPulse, House, LogIn, LogOut, Menu as MenuIcon, MessageSquareText, Route, Settings, SlidersHorizontal, ShieldCheck, UserPlus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ export function Sidebar() {
     </aside>
   );
 }
-export function TopBar({ name, email, unread, isAdmin, children }: { name: string; email: string; unread: number; isAdmin: boolean; children?: React.ReactNode }) {
+export function TopBar({ name, email, guest, unread, isAdmin, children }: { name: string; email: string; guest: boolean; unread: number; isAdmin: boolean; children?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-bg px-4 sm:px-8 print:hidden">
       <Link href="/app/dashboard" className="lg:hidden" aria-label="Marathon IQ dashboard"><Wordmark /></Link>
@@ -44,10 +44,10 @@ export function TopBar({ name, email, unread, isAdmin, children }: { name: strin
         <Menu>
           <MenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Account menu"><span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-bold text-on-brand">{name[0]?.toUpperCase()}</span></Button></MenuTrigger>
           <MenuContent>
-            <MenuLabel><span className="block font-medium text-ink">{name}</span><span className="block max-w-60 truncate">{email}</span></MenuLabel><MenuSeparator />
+            <MenuLabel><span className="block font-medium text-ink">{name}</span><span className="block max-w-60 truncate">{guest ? "Guest, no account yet" : email}</span></MenuLabel><MenuSeparator />
             {ACCOUNT.map(({ href, label, icon: Icon }) => <MenuItem key={href} asChild><Link href={href}><Icon aria-hidden />{label}</Link></MenuItem>)}
             {isAdmin && <MenuItem asChild><Link href="/admin"><ShieldCheck aria-hidden />Admin</Link></MenuItem>}
-            <MenuSeparator /><SignOutItem />
+            <MenuSeparator />{guest ? <><MenuItem asChild><Link href="/app/save-plan"><UserPlus aria-hidden />Create an account</Link></MenuItem><MenuItem asChild><Link href="/login"><LogIn aria-hidden />Log in to another account</Link></MenuItem></> : <SignOutItem />}
           </MenuContent>
         </Menu>
       </div>

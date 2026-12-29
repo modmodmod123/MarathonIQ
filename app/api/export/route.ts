@@ -10,7 +10,7 @@ export async function GET() {
   const user = await getUserId();
   if (!user) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
   if (!(await allowed(`export:${user.id}`, 10, 3600))) return NextResponse.json({ error: "Too many exports. Please try again in an hour." }, { status: 429 });
-  const db = await createClient(), out: Record<string, unknown> = { exported_at: new Date().toISOString(), account_email: user.email };
+  const db = await createClient(), out: Record<string, unknown> = { exported_at: new Date().toISOString(), account_email: user.email || null };
   const read = async (name: string, page: (from: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>) => {
     const rows: unknown[] = [];
     for (let from = 0; ; from += 1000) { const { data, error } = await page(from); if (error) throw error; rows.push(...data!); if (data!.length < 1000) break; }

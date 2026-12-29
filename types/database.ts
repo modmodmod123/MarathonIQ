@@ -564,8 +564,14 @@ isOneToOne: false
 "purge_expired_data":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"require_email_confirmation":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "save_training_plan":
 { Args: { "p_goal": string,"p_plan": Json,"p_user": string,"p_workouts": Json }; Returns: string
+                           },
+"stale_guests":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            }
           }
           Enums: {

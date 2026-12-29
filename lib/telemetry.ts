@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import { headers } from "next/headers";
 import { env } from "@/lib/env";
 import { admin } from "@/lib/supabase/admin";
 
@@ -19,6 +20,7 @@ export async function logError(scope: string, error: unknown) {
   console.error(scope, message);
   await admin().from("app_errors").insert({ scope, message: String(message).slice(0, 200), digest: e?.digest ?? null });
 }
+export const clientIp = async () => (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 /** Limits how often something can be done. Keys hold IP and email addresses, so only a keyed hash of them is stored. */
 export async function allowed(key: string, max: number, windowSeconds: number) {
   const { data, error } = await admin().rpc("check_rate_limit", { p_key: createHmac("sha256", env.supabaseSecret).update(key).digest("base64url"), p_max: max, p_window_seconds: windowSeconds });

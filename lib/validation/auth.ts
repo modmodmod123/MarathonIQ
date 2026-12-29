@@ -12,6 +12,8 @@ export const signupSchema = z.object({
   terms: z.literal(true, { error: "Please confirm your age and accept the terms to continue." }),
   marketing: z.boolean().default(false),
 });
+export const guestSchema = signupSchema.pick({ preferred_units: true, timezone: true, terms: true });
+export const keepSchema = signupSchema.pick({ first_name: true, email: true, password: true, marketing: true });
 export const loginSchema = z.object({ email, password: z.string().min(1, "Enter your password."), stay: z.boolean().default(false) });
 export const emailSchema = z.object({ email });
 export const newPasswordSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The passwords do not match." });

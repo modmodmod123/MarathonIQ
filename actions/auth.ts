@@ -1,5 +1,5 @@
 "use server";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, GENERIC, invalid, ok, type ActionResult } from "@/lib/action";
 import { getUserId } from "@/lib/auth";
@@ -8,17 +8,16 @@ import { env } from "@/lib/env";
 import { cookieBase, STAY_COOKIE, STAY_SECONDS } from "@/lib/supabase/cookies";
 import { admin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { allowed, logError } from "@/lib/telemetry";
+import { allowed, clientIp, logError } from "@/lib/telemetry";
 import { CONSENT_VERSION, emailSchema, loginSchema, newPasswordSchema, safeNext, signupSchema } from "@/lib/validation/auth";
 
-const ip = async () => (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 const SLOW = "Too many attempts. Please wait a few minutes and try again.";
 type ErrorLike = { code?: string; status?: number };
 
 export async function signUp(input: unknown): Promise<ActionResult<{ email: string }>> {
   const p = signupSchema.safeParse(input);
   if (!p.success) return invalid(p.error);
-  if (!(await allowed(`signup:${await ip()}`, 10, 3600))) return fail(SLOW);
+  if (!(await allowed(`signup:${await clientIp()}`, 10, 3600))) return fail(SLOW);
   const { email, password, ...meta } = p.data;
   if (!(await flag("signup"))) return fail("New accounts are paused for the moment. Please try again soon.");
   const db = await createClient();
@@ -53,7 +52,7 @@ export async function resendConfirmation(input: unknown): Promise<ActionResult> 
 export async function logIn(input: unknown, next?: string): Promise<ActionResult> {
   const p = loginSchema.safeParse(input);
   if (!p.success) return invalid(p.error);
-  if (!(await allowed(`login:${await ip()}`, 30, 900)) || !(await allowed(`login:${p.data.email}`, 10, 900))) return fail(SLOW);
+  if (!(await allowed(`login:${await clientIp()}`, 30, 900)) || !(await allowed(`login:${p.data.email}`, 10, 900))) return fail(SLOW);
   const { email, password, stay } = p.data;
   const { error } = await (await createClient(stay)).auth.signInWithPassword({ email, password });
   if (error) {

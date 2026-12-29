@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { sync } from "@/lib/integrations/service";
 import type { ProviderId } from "@/lib/integrations/providers";
 import { dailyRefresh } from "@/lib/services/notifications";
+import { eraseStaleGuests } from "@/lib/services/account";
 import { retryContracts } from "@/lib/services/contracts";
 import { must } from "@/lib/services/profile";
 import type { Ctx } from "@/lib/services/training";
@@ -26,13 +27,14 @@ export async function GET(request: NextRequest) {
   };
   await must(db.rpc("purge_expired_data"));
   try { await retryContracts(); } catch (e) { await logError("cron_contracts", e); }
+  try { await eraseStaleGuests(); } catch (e) { await logError("cron_guests", e); }
   const linked = await must(db.from("integrations").select("user_id, provider").in("connection_status", ["connected", "error"]).limit(5000));
   await run(linked, "cron_sync", (i) => sync(i.user_id, i.provider as ProviderId), "synced");
   const plans = await must(db.from("training_plans").select("user_id").eq("status", "active").limit(20000));
   const products = await must(db.from("plan_products").select("*"));
   await run(plans, "cron_refresh", async ({ user_id }) => {
     const [profile, tier] = await Promise.all([must(db.from("profiles").select("*").eq("user_id", user_id).single()), must(db.rpc("current_tier", { p_user: user_id }))]);
-    const ctx: Ctx = { db, user: { id: user_id, email: "" }, profile, units: profile.preferred_units as "metric", today: todayIn(profile.timezone), limits: products.find((p) => p.tier === tier)! };
+    const ctx: Ctx = { db, user: { id: user_id, email: "", guest: false }, profile, units: profile.preferred_units as "metric", today: todayIn(profile.timezone), limits: products.find((p) => p.tier === tier)! };
     await dailyRefresh(ctx);
   }, "refreshed");
   return NextResponse.json(out);

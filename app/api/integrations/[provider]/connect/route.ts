@@ -10,6 +10,7 @@ import { safeNext } from "@/lib/validation/auth";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const user = await getUserId(), p = providerById((await params).provider);
   if (!user) return NextResponse.redirect(new URL("/login", env.siteUrl));
+  if (user.guest) return NextResponse.redirect(new URL("/app/save-plan?why=account", env.siteUrl)); // Their history should not depend on one browser.
   const back = safeNext(request.nextUrl.searchParams.get("return"), "/app/settings");
   if (!p?.oauth || !(await isOffered(p))) return NextResponse.redirect(new URL(back, env.siteUrl));
   const state = randomBytes(16).toString("hex"), verifier = p.oauth.pkce ? randomBytes(48).toString("base64url") : undefined;

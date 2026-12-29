@@ -10,7 +10,7 @@ export const LEGAL = {
   /** Companies only, such as "Registered in Ireland, number 123456". */
   registration: process.env.NEXT_PUBLIC_COMPANY_REGISTRATION || null,
   vat: process.env.NEXT_PUBLIC_VAT_NUMBER || null,
-  updated: "28 December 2026",
+  updated: "29 December 2026",
 };
 export const legalComplete = () => Boolean(LEGAL.entity && LEGAL.address && LEGAL.email);
 /** What a buyer asks for when ordering. The law wants this stated, and repeated in the confirmation, before a paid service starts within the cancellation period. */

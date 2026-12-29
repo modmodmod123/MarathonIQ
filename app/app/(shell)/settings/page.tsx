@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ImportRun } from "@/components/app/import-run";
 import { IntegrationList } from "@/components/app/integrations";
 import { ConsentRow, DeleteAccount, ExportCard, NotificationForm, PasswordForm, SettingsTabs, UnitsForm } from "@/components/settings/panels";
+import { Button } from "@/components/ui/button";
 import { Card, Metric, Notice, PageHeader } from "@/components/ui/surface";
 import { requireOnboarded } from "@/lib/auth";
 import { listProviders } from "@/lib/integrations/service";
@@ -24,8 +25,8 @@ export default async function Page({ searchParams }: PageProps<"/app/settings">)
         { id: "privacy", label: "Privacy", content: <><Card><h2 className="mb-5 title text-xl">Your choices</h2><ul className="divide-y">
           <ConsentRow type="health_data" title="Health information" {...c("health_data")}>I agree that Marathon IQ may use my heart rate, fitness test values, sleep, check-ins, pain and injury information to personalise my training. Turning this off deletes the data.</ConsentRow>
           <ConsentRow type="ai_coach" title="AI coach" {...c("ai_coach")}>I agree that my questions and a summary of my training, including health information if that is on and data from connected devices, are sent to Anthropic so its AI can answer. Turning this off deletes my conversations.</ConsentRow>
-          <ConsentRow type="marketing" title="Tips and product news by email" {...c("marketing")}>Optional. Never needed to use the app.</ConsentRow></ul></Card><ExportCard /><p className="text-[15px] text-soft">Read the <Link className="text-ink underline underline-offset-4" href="/privacy">privacy policy</Link> for what we store and for how long, and the <Link className="text-ink underline underline-offset-4" href="/cookies">cookie policy</Link> for what is kept on your device.</p></> },
-        { id: "account", label: "Account", content: <><Card><dl><Metric label="Email" value={<span className="text-base font-medium break-all">{user.email}</span>} /></dl></Card><PasswordForm /><DeleteAccount paid={tier !== "free"} /></> },
+          {!user.guest && <ConsentRow type="marketing" title="Tips and product news by email" {...c("marketing")}>Optional. Never needed to use the app.</ConsentRow>}</ul></Card><ExportCard /><p className="text-[15px] text-soft">Read the <Link className="text-ink underline underline-offset-4" href="/privacy">privacy policy</Link> for what we store and for how long, and the <Link className="text-ink underline underline-offset-4" href="/cookies">cookie policy</Link> for what is kept on your device.</p></> },
+        { id: "account", label: "Account", content: user.guest ? <><Card><h2 className="title text-xl">You are using Marathon IQ as a guest</h2><p className="mt-1 mb-4 max-w-prose text-[15px] text-soft">Your plan opens only in this browser. Create an account to open it anywhere.</p><Button asChild><Link href="/app/save-plan">Create an account</Link></Button></Card><DeleteAccount paid={false} guest /></> : <><Card><dl><Metric label="Email" value={<span className="text-base font-medium break-all">{user.email}</span>} /></dl></Card><PasswordForm /><DeleteAccount paid={tier !== "free"} guest={false} /></> },
       ]} /></div>
   );
 }

@@ -8,7 +8,9 @@ import type { Units } from "@/lib/units";
 
 export const getUserId = cache(async () => {
   const { data } = await (await createClient()).auth.getClaims();
-  return data?.claims ? { id: data.claims.sub, email: (data.claims.email as string | undefined) ?? "" } : null;
+  if (!data?.claims) return null;
+  const guest = data.claims.app_metadata?.guest === true; // Only the server can set this. A guest's address is made up, so nothing gets to see it.
+  return { id: data.claims.sub, guest, email: guest ? "" : (data.claims.email as string | undefined) ?? "" };
 });
 
 /** Verified user, profile and entitlements for this request. Every page and action under /app starts here. */

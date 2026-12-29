@@ -17,6 +17,7 @@ const CLOSED = "Payments are not open yet. Please check back soon.";
 export async function startCheckout(tier: string, period: string, startNow: boolean): Promise<ActionResult> {
   const { user } = await requireOnboarded(), p = z.object({ tier: z.enum(["premium", "elite"]), period: z.enum(["month", "year"]) }).safeParse({ tier, period });
   if (!p.success) return fail(GENERIC);
+  if (user.guest) redirect("/app/save-plan?why=account"); // A contract needs an email address to confirm it to.
   const s = stripe();
   if (!s || !(await canSell())) return fail(CLOSED);
   if (startNow !== true) return fail("Please confirm that you want your plan to start now.");

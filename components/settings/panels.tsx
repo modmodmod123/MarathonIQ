@@ -51,11 +51,11 @@ export function PasswordForm() {
 export function ExportCard() {
   return <Card><h2 className="title text-xl">Export your data</h2><p className="mt-1 mb-4 max-w-prose text-[15px] text-soft">Download everything we hold about you as a JSON file: profile, measurements, plans, results, check-ins, coach conversations and consents.</p><Button variant="secondary" asChild><a href="/api/export" download><Download aria-hidden />Download my data</a></Button></Card>;
 }
-export function DeleteAccount({ paid }: { paid: boolean }) {
+export function DeleteAccount({ paid, guest }: { paid: boolean; guest: boolean }) {
   const [v, setV] = useState({ password: "", confirm: "" }), del = useAction(deleteAccount, { quiet: true }), err = del.result && !del.result.ok ? del.result.fields : undefined;
-  return <Card className="border-error/40"><h2 className="title text-xl">Delete your account</h2><p className="mt-1 mb-4 max-w-prose text-[15px] text-soft">This removes your account, plan, history and health data for good.{paid && " Your subscription is cancelled at once."} You may want to export your data first.</p>
-    <Dialog trigger={<Button variant="danger">Delete account</Button>} title="Delete your account?" description="This cannot be undone."><form noValidate className="space-y-5" onSubmit={(e) => { e.preventDefault(); del.run(v); }}>
-      <Field label="Your password" error={err?.password}>{(a) => <Input {...a} type="password" autoComplete="current-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} />}</Field>
+  return <Card className="border-error/40"><h2 className="title text-xl">{guest ? "Delete your guest plan" : "Delete your account"}</h2><p className="mt-1 mb-4 max-w-prose text-[15px] text-soft">This removes your {guest ? "profile" : "account"}, plan, history and health data for good.{paid && " Your subscription is cancelled at once."} You may want to export your data first.</p>
+    <Dialog trigger={<Button variant="danger">{guest ? "Delete guest plan" : "Delete account"}</Button>} title={guest ? "Delete your guest plan?" : "Delete your account?"} description="This cannot be undone."><form noValidate className="space-y-5" onSubmit={(e) => { e.preventDefault(); del.run(v); }}>
+      {!guest && <Field label="Your password" error={err?.password}>{(a) => <Input {...a} type="password" autoComplete="current-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} />}</Field>}
       <Field label="Type DELETE to confirm" error={err?.confirm}>{(a) => <Input {...a} autoComplete="off" value={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.value })} />}</Field>
-      {del.result && !del.result.ok && <FormMessage result={del.result} />}<Button type="submit" variant="danger" loading={del.pending}>Delete my account for good</Button></form></Dialog></Card>;
+      {del.result && !del.result.ok && <FormMessage result={del.result} />}<Button type="submit" variant="danger" loading={del.pending}>{guest ? "Delete my plan for good" : "Delete my account for good"}</Button></form></Dialog></Card>;
 }

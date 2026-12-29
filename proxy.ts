@@ -31,7 +31,10 @@ export async function proxy(request: NextRequest) {
     return res;
   };
   if (!data?.claims && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) return redirect(`/login?next=${encodeURIComponent(pathname + search)}`);
-  if (data?.claims && (pathname === "/login" || pathname === "/signup")) return redirect("/app/dashboard");
+  const guest = data?.claims?.app_metadata?.guest === true;
+  if (guest && pathname === "/signup") return redirect("/app/save-plan");
+  // A guest may log in to an account they already have.
+  if (data?.claims && (pathname === "/signup" || pathname === "/guest" || (pathname === "/login" && !guest))) return redirect("/app/dashboard");
   return response;
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|api/stripe|api/cron|api/webhooks|.*\\.(?:svg|png|jpg|webp|ico)$).*)"] };
