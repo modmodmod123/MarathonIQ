@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { useForm, type DefaultValues, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { saveProfileStep } from "@/actions/profile";
 import { RaceFields, StartTime } from "./race-fields";
@@ -14,19 +14,19 @@ import { cn } from "@/lib/cn";
 import { HOW_LABEL } from "@/lib/metrics";
 import { DAY_NAMES } from "@/lib/training/dates";
 import { distanceUnit, type Units } from "@/lib/units";
-import { RACES, SOURCES, stepSchemas, type StepInput, type StepName } from "@/lib/validation/profile";
+import { programmeFor, RACES, SOURCES, stepSchemas, type StepInput, type StepName } from "@/lib/validation/profile";
 
 type Form<S extends StepName> = UseFormReturn<StepInput<S> & FieldValues, unknown, any>;
-export interface StepProps { step: StepName; defaults: StepInput<StepName>; units: Units; today: string; healthConsent: boolean; submitLabel: string; onSaved: (r: { next: number; needsReview: boolean } | undefined) => void; back?: ReactNode }
+export interface StepProps { step: StepName; defaults: StepInput<StepName>; units: Units; today: string; healthConsent: boolean; submitLabel: string; onSaved: (r: { needsReview: boolean } | undefined) => void; back?: ReactNode; quick?: boolean }
 
-/** One form per step. Onboarding and the profile editor render the same component, so they can never drift apart. */
-export function StepForm({ step, defaults, units, today, healthConsent, submitLabel, onSaved, back }: StepProps) {
+/** One form per profile section. Setup shows the `quick` version, with fewer questions. The answers it leaves out keep their saved or default values, and the same schema checks them all. */
+export function StepForm({ step, defaults, units, today, healthConsent, submitLabel, onSaved, back, quick }: StepProps) {
   const form = useForm<FieldValues, unknown, any>({ resolver: zodResolver(stepSchemas[step]({ units, today, raceDate: step === "goal" ? (defaults as StepInput<"goal">).race_date : null }) as any) as any, defaultValues: defaults as DefaultValues<FieldValues>, shouldFocusError: true });
   const { run, pending, result } = useAction((v: unknown) => saveProfileStep(step, v), { onSuccess: onSaved });
   useServerErrors(form, result);
   const raw = useState(() => form.getValues)[0];
   const props = { form: form as never, units, today, healthConsent };
-  const Body = BODIES[step] as (p: BodyProps<StepName>) => ReactNode;
+  const Body = ((quick && QUICK[step]) || BODIES[step]) as (p: BodyProps<StepName>) => ReactNode;
   const failed = form.formState.isSubmitted && Object.keys(form.formState.errors).length > 0;
   return (
     // The server re-parses the raw answers with the same schema, so send what was typed, not the converted values.
@@ -39,7 +39,7 @@ export function StepForm({ step, defaults, units, today, healthConsent, submitLa
   );
 }
 interface BodyProps<S extends StepName> { form: Form<S>; units: Units; today: string; healthConsent: boolean }
-const err = (form: UseFormReturn<any, unknown, any>, path: string): string | undefined => {
+export const err = (form: UseFormReturn<any, unknown, any>, path: string): string | undefined => {
   let e: any = form.formState.errors;
   for (const k of path.split(".")) e = e?.[k];
   return e?.message;
@@ -60,6 +60,65 @@ function Known({ form, name, label, hint, suffix, optional, ...rest }: { form: U
 }
 const NoConsent = () => <Notice title="Health data is switched off">You chose not to share health information, so there is nothing to fill in here. Your plan will rely on your running history and availability. You can switch this on in About you.</Notice>;
 
+type AnyForm = UseFormReturn<any, unknown, any>;
+/* Questions that setup and the profile share. */
+function Experience({ form }: { form: AnyForm }) {
+  const { watch, setValue } = form;
+  return (
+    <Choices legend="Which describes you best?" name="experience_level" value={watch("experience_level")} onChange={(v) => setValue("experience_level", v as "beginner", { shouldValidate: true })} error={err(form, "experience_level")} options={[
+      { value: "beginner", label: "New to running", hint: "Running for less than a year, or building up from run-walking" },
+      { value: "novice", label: "Regular runner", hint: "Running most weeks, new to structured training" },
+      { value: "intermediate", label: "Experienced", hint: "Comfortable with tempo runs or intervals, training for times" },
+      { value: "advanced", label: "Advanced", hint: "Years of structured training and high weekly mileage" }]} />
+  );
+}
+export function Injuries({ form }: { form: AnyForm }) {
+  const { register, watch, setValue } = form, limit = watch("current_limitation");
+  return (
+    <>
+      <Choices columns={3} legend="Any injury or physical limitation right now?" name="current_limitation" value={limit} onChange={(v) => setValue("current_limitation", v as "none", { shouldValidate: true })} error={err(form, "current_limitation")} options={[
+        { value: "none", label: "None" }, { value: "managing", label: "Managing something", hint: "I can run normally, with care" }, { value: "limiting", label: "It affects my running", hint: "It changes how, or how much, I run" }]} />
+      {limit === "limiting" && <Notice tone="warning" title="Please have this assessed first">See a doctor or physiotherapist before starting marathon training. We will begin gently, but we cannot judge whether it is safe for you to run.</Notice>}
+      <Checkbox {...register("has_injury_history")} label="I have had a running injury before" hint="Adds more low-impact options to your plan. We do not need to know what it was." />
+    </>
+  );
+}
+function Days({ form, onLongDayLost }: { form: AnyForm; onLongDayLost: (days: number[]) => number | null }) {
+  const { watch, setValue } = form, days = watch("available_days") as number[], long = watch("long_run_day") as number | null;
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-medium">Which days can you train?</legend>
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+        {DAY_NAMES.map((d, n) => (
+          <label key={d} className="flex h-11 items-center justify-center rounded-md border border-muted font-semibold transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
+            <input type="checkbox" className="sr-only" aria-label={d} checked={days.includes(n)} onChange={(e) => {
+              const next = e.target.checked ? [...days, n].sort() : days.filter((x) => x !== n);
+              setValue("available_days", next, { shouldValidate: form.formState.isSubmitted });
+              if (long == null || !next.includes(long)) setValue("long_run_day", onLongDayLost(next));
+            }} />{d.slice(0, 3)}
+          </label>
+        ))}
+      </div>
+      <p className="mt-1.5 text-sm text-soft">Unselected days are always rest days. We may not use every day you choose.</p>
+      {err(form, "available_days") && <p role="alert" className="mt-1 text-sm text-error">{err(form, "available_days")}</p>}
+    </fieldset>
+  );
+}
+function LongDay({ form }: { form: AnyForm }) {
+  const { watch, setValue } = form, days = watch("available_days") as number[], long = watch("long_run_day") as number | null;
+  return (
+    <Field label="Long-run day" error={err(form, "long_run_day")}>{(a) => (
+      <Select {...a} value={long ?? ""} onChange={(e) => setValue("long_run_day", (e.target.value === "" ? null : Number(e.target.value)) as number, { shouldValidate: true })}>
+        <option value="">Choose a day</option>{days.map((d) => <option key={d} value={d}>{DAY_NAMES[d]}</option>)}
+      </Select>)}</Field>
+  );
+}
+export const HealthConsent = (props: ComponentProps<"input">) => (
+  <div className="rounded-lg border bg-surface p-4">
+    <Checkbox {...props} label={<strong className="font-semibold">I agree that Marathon IQ may use my health information to personalise my training</strong>}
+      hint={<>Optional. This covers heart rate, fitness test values, sleep, check-ins, pain and injuries. We use it for your plan, readiness and charts, and never sell it or use it for advertising. You can withdraw at any time in Settings, which deletes the data. Without it you still get a plan. <Link href="/privacy" target="_blank" className="underline underline-offset-4">Privacy policy<span className="sr-only"> (opens in a new tab)</span></Link></>} />
+  </div>
+);
 function Personal({ form }: BodyProps<"personal">) {
   const { register } = form;
   return (
@@ -68,10 +127,7 @@ function Personal({ form }: BodyProps<"personal">) {
         <Field label="First name" error={err(form, "first_name")}>{(a) => <Input {...a} autoComplete="given-name" {...register("first_name")} />}</Field>
         <Field label="Date of birth" hint="Confirms you are 18 or over, and sets how often we schedule recovery weeks." error={err(form, "date_of_birth")}>{(a) => <Input {...a} type="date" autoComplete="bday" {...register("date_of_birth")} />}</Field>
       </Grid>
-      <div className="rounded-lg border bg-surface p-4">
-        <Checkbox {...register("health_consent")} label={<strong className="font-semibold">I agree that Marathon IQ may use my health information to personalise my training</strong>}
-          hint={<>Optional. This covers heart rate, fitness test values, sleep, check-ins, pain and injuries. We use it for your plan, readiness and charts, and never sell it or use it for advertising. You can withdraw at any time in Settings, which deletes the data. Without it you still get a plan. <Link href="/privacy" target="_blank" className="underline underline-offset-4">Privacy policy<span className="sr-only"> (opens in a new tab)</span></Link></>} />
-      </div>
+      <HealthConsent {...register("health_consent")} />
     </>
   );
 }
@@ -79,11 +135,7 @@ function Background({ form, units, today }: BodyProps<"background">) {
   const { register, watch, setValue } = form, u = distanceUnit(units);
   return (
     <>
-      <Choices legend="Which describes you best?" name="experience_level" value={watch("experience_level")} onChange={(v) => setValue("experience_level", v as "beginner", { shouldValidate: true })} error={err(form, "experience_level")} options={[
-        { value: "beginner", label: "New to running", hint: "Running for less than a year, or building up from run-walking" },
-        { value: "novice", label: "Regular runner", hint: "Running most weeks, new to structured training" },
-        { value: "intermediate", label: "Experienced", hint: "Comfortable with tempo runs or intervals, training for times" },
-        { value: "advanced", label: "Advanced", hint: "Years of structured training and high weekly mileage" }]} />
+      <Experience form={form} />
       <Grid>
         <Field label="Marathons finished" optional error={err(form, "marathons_completed")}>{(a) => <Input {...a} inputMode="numeric" {...register("marathons_completed")} />}</Field>
         <Field label="Runs per week" optional error={err(form, "runs_per_week")}>{(a) => <Input {...a} inputMode="numeric" {...register("runs_per_week")} />}</Field>
@@ -132,7 +184,7 @@ function Metrics({ form, units, today, healthConsent }: BodyProps<"metrics">) {
   );
 }
 function Recovery({ form, healthConsent }: BodyProps<"recovery">) {
-  const { register, watch, setValue } = form, limit = watch("current_limitation");
+  const { watch, setValue } = form;
   return (
     <>
       {healthConsent ? (
@@ -142,40 +194,19 @@ function Recovery({ form, healthConsent }: BodyProps<"recovery">) {
             <Scale legend="Sleep quality" name="sleep_quality" low="Poor" high="Great" value={watch("sleep_quality")} onChange={(v) => setValue("sleep_quality", v)} />
             <Scale legend="Fatigue from training" name="training_fatigue" low="Fresh" high="Exhausted" value={watch("training_fatigue")} onChange={(v) => setValue("training_fatigue", v)} />
           </Grid>
-          <Choices columns={3} legend="Any injury or physical limitation right now?" name="current_limitation" value={limit} onChange={(v) => setValue("current_limitation", v as "none", { shouldValidate: true })} error={err(form, "current_limitation")} options={[
-            { value: "none", label: "None" }, { value: "managing", label: "Managing something", hint: "I can run normally, with care" }, { value: "limiting", label: "It affects my running", hint: "It changes how, or how much, I run" }]} />
-          {limit === "limiting" && <Notice tone="warning" title="Please have this assessed first">See a doctor or physiotherapist before starting marathon training. We will begin gently, but we cannot judge whether it is safe for you to run.</Notice>}
-          <Checkbox {...register("has_injury_history")} label="I have had a running injury before" hint="Adds more low-impact options to your plan. We do not need to know what it was." />
+          <Injuries form={form} />
         </>
       ) : <NoConsent />}
     </>
   );
 }
 function Availability({ form }: BodyProps<"availability">) {
-  const { register, watch, setValue } = form, days = watch("available_days") as number[], long = watch("long_run_day") as number | null;
+  const { register } = form;
   return (
     <>
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Which days can you train?</legend>
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
-          {DAY_NAMES.map((d, n) => (
-            <label key={d} className="flex h-11 items-center justify-center rounded-md border border-muted font-semibold transition-colors hover:border-ink has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
-              <input type="checkbox" className="sr-only" aria-label={d} checked={days.includes(n)} onChange={(e) => {
-                const next = e.target.checked ? [...days, n].sort() : days.filter((x) => x !== n);
-                setValue("available_days", next, { shouldValidate: form.formState.isSubmitted });
-                if (long != null && !next.includes(long)) setValue("long_run_day", null as never);
-              }} />{d.slice(0, 3)}
-            </label>
-          ))}
-        </div>
-        <p className="mt-1.5 text-sm text-soft">Unselected days are always rest days. We may not use every day you choose.</p>
-        {err(form, "available_days") && <p role="alert" className="mt-1 text-sm text-error">{err(form, "available_days")}</p>}
-      </fieldset>
+      <Days form={form} onLongDayLost={() => null} />
       <Grid cols={3}>
-        <Field label="Long-run day" error={err(form, "long_run_day")}>{(a) => (
-          <Select {...a} value={long ?? ""} onChange={(e) => setValue("long_run_day", (e.target.value === "" ? null : Number(e.target.value)) as number, { shouldValidate: true })}>
-            <option value="">Choose a day</option>{days.map((d) => <option key={d} value={d}>{DAY_NAMES[d]}</option>)}
-          </Select>)}</Field>
+        <LongDay form={form} />
         <Field label="Time for a normal session" error={err(form, "session_minutes")}>{(a) => <Input {...a} inputMode="numeric" suffix="min" placeholder="60" {...register("session_minutes")} />}</Field>
         <Field label="Time for the long run" hint="Later long runs can take 3 hours." error={err(form, "long_run_minutes")}>{(a) => <Input {...a} inputMode="numeric" suffix="min" placeholder="180" {...register("long_run_minutes")} />}</Field>
       </Grid>
@@ -209,4 +240,42 @@ function Goal({ form, today }: BodyProps<"goal">) {
     </>
   );
 }
+/* The setup versions. */
+function QuickGoal({ form, today }: BodyProps<"goal">) {
+  const { register, watch, setValue } = form, type = watch("goal_type");
+  return (
+    <>
+      <Grid>
+        <RaceFields quick form={form as never} error={(p) => err(form, p)} />
+        <Field label="Race date" hint="At least 8 weeks away." error={err(form, "race_date")}>{(a) => <Input {...a} type="date" min={today} {...register("race_date", { onChange: (e) => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) setValue("programme_duration", programmeFor(today, e.target.value)); } })} />}</Field>
+      </Grid>
+      <Choices legend="What are you aiming for?" name="goal_type" value={type} onChange={(v) => setValue("goal_type", v as "finish", { shouldValidate: true })} error={err(form, "goal_type")} options={[{ value: "finish", label: "Finish comfortably" }, { value: "target_time", label: "Hit a target time" }]} />
+      {type === "target_time" && <Field label="Target finish time" hint="Hours, minutes and seconds, like 3:45:00." error={err(form, "target_time")} className="sm:max-w-xs">{(a) => <Input {...a} placeholder="3:45:00" autoComplete="off" {...register("target_time")} />}</Field>}
+    </>
+  );
+}
+function QuickBackground({ form, units }: BodyProps<"background">) {
+  const { register } = form, u = distanceUnit(units);
+  return (
+    <>
+      <Experience form={form} />
+      <Grid>
+        <Field label="How far do you run in a normal week?" optional hint="Not sure? Leave it blank and we start gently." error={err(form, "weekly_distance")}>{(a) => <Input {...a} suffix={u} inputMode="decimal" autoComplete="off" {...register("weekly_distance")} />}</Field>
+        <Field label="Longest run in the last 8 weeks" optional error={err(form, "longest_run")}>{(a) => <Input {...a} suffix={u} inputMode="decimal" autoComplete="off" {...register("longest_run")} />}</Field>
+      </Grid>
+    </>
+  );
+}
+function QuickAvailability({ form }: BodyProps<"availability">) {
+  const { watch, setValue } = form;
+  return (
+    <>
+      <Days form={form} onLongDayLost={(days) => days.at(-1) ?? null} />
+      <Grid><LongDay form={form} /></Grid>
+      <Choices columns={4} legend="Time for a normal run" name="session_minutes" value={watch("session_minutes")} onChange={(v) => setValue("session_minutes", v, { shouldValidate: true })} error={err(form, "session_minutes")} options={["45", "60", "75", "90"].map((m) => ({ value: m, label: `${m} min` }))} />
+      <p className="text-sm text-soft">We allow up to 3 hours for your long run. You can change that later in your profile.</p>
+    </>
+  );
+}
 const BODIES = { personal: Personal, background: Background, metrics: Metrics, recovery: Recovery, availability: Availability, goal: Goal };
+const QUICK: Partial<Record<StepName, unknown>> = { goal: QuickGoal, background: QuickBackground, availability: QuickAvailability };

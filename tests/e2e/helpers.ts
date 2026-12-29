@@ -49,38 +49,34 @@ export async function signUp(page: Page, name = "Aoife") {
   await expect(page).toHaveURL(/onboarding/);
   return email;
 }
-const next = (page: Page) => page.getByRole("button", { name: "Save and continue" }).click();
-const step = (page: Page, n: number) => expect(page.getByText(`Step ${n} of 10`, { exact: true })).toBeVisible();
-/** Everything after sign-up, through the real forms. */
-export async function onboard(page: Page) {
-  await step(page, 2);
+export const step = (page: Page, n: number) => expect(page.getByText(`Step ${n} of 4`, { exact: true })).toBeVisible();
+const next = (page: Page) => page.getByRole("button", { name: "Continue", exact: true }).click();
+/** The four setup screens, through the real forms. */
+export async function setUp(page: Page, race = 112) {
+  await step(page, 1);
+  await page.getByRole("combobox", { name: "Marathon" }).fill("Cork City Marathon");
+  await page.getByLabel("Race date").fill(inDays(race));
+  await page.getByRole("radio", { name: "Finish comfortably" }).check();
+  await next(page); await step(page, 2);
+  await page.getByRole("radio", { name: /Regular runner/ }).check();
+  await page.getByLabel("How far do you run in a normal week?").fill("35");
+  await page.getByLabel("Longest run in the last 8 weeks").fill("14");
+  await next(page); await step(page, 3);
+  for (const d of ["Mon", "Wed", "Fri"]) await page.getByText(d, { exact: true }).click(); // The other four start selected.
+  await page.getByRole("radio", { name: "75 min" }).check();
+  await next(page); await step(page, 4);
   await page.getByLabel("Date of birth").fill("1988-04-12");
   await page.getByRole("checkbox", { name: /use my health information/ }).check();
-  await next(page); await step(page, 3);
-  await page.getByRole("radio", { name: /Regular runner/ }).check();
-  await page.getByLabel("Runs per week").fill("4");
-  await page.getByRole("textbox", { name: "Average weekly distance" }).fill("35");
-  await page.getByRole("textbox", { name: "Longest run" }).fill("14");
-  await page.getByLabel("10K finish time").fill("52:30");
-  await page.getByLabel("10K date").fill(inDays(-60));
-  await next(page); await step(page, 4);
-  await page.getByRole("textbox", { name: "Resting heart rate", exact: true }).fill("54");
-  await next(page); await step(page, 5);
-  await page.getByRole("textbox", { name: "Typical sleep" }).fill("7.5");
   await page.getByRole("radio", { name: "None" }).check();
-  await next(page); await step(page, 6);
-  for (const d of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) await page.getByText(d, { exact: true }).click();
-  await page.getByLabel("Long-run day").selectOption({ label: "Sunday" });
-  await page.getByLabel("Time for a normal session").fill("75");
-  await page.getByLabel("Time for the long run").fill("210");
-  await next(page); await step(page, 7);
-  await page.getByRole("combobox", { name: "Marathon" }).fill("Cork City Marathon");
-  await page.getByLabel("Race date").fill(inDays(112));
-  await page.getByLabel("Programme length").selectOption("16");
-  await page.getByRole("radio", { name: "Finish comfortably" }).check();
-  await next(page); await step(page, 8);
-  await page.getByRole("button", { name: "Continue" }).click(); await step(page, 9);
-  await page.getByRole("button", { name: "These details are correct" }).click(); await step(page, 10);
   await page.getByRole("button", { name: "Build my plan" }).click();
   await expect(page).toHaveURL(/dashboard/, { timeout: 40_000 });
+}
+/** Setup, then the details that setup leaves for the profile. */
+export async function onboard(page: Page) {
+  await setUp(page);
+  await page.goto("/app/profile?tab=background"); const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("10K finish time").fill("52:30"); await dialog.getByLabel("10K date").fill(inDays(-60));
+  await dialog.getByRole("button", { name: "Save changes" }).click(); await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Update my plan" }).click(); await expect(page.getByRole("button", { name: "Update my plan" })).toBeHidden({ timeout: 40_000 });
+  await page.goto("/app/dashboard");
 }

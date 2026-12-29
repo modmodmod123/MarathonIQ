@@ -11,7 +11,7 @@ const plain = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerC
 type Form = UseFormReturn<any, unknown, any>;
 
 /** Which race it is. Picking one from the lists fills in the rest, and any race in the world works by choosing its town. */
-export function RaceFields({ form, error }: { form: Form; error: (path: string) => string | undefined }) {
+export function RaceFields({ form, error, quick }: { form: Form; quick?: boolean; error: (path: string) => string | undefined }) {
   const { watch, setValue } = form, name: string = watch("race_name") ?? "", place: string = watch("race_location") ?? "", placeId: number | null = watch("race_place_id"), known = knownRace(watch("race_key"));
   const [query, setQuery] = useState(""), [found, setFound] = useState<{ query: string; items: Suggestion[] }>({ query: "", items: [] });
   const races = useMemo(() => { const q = plain(name.trim()); return q.length < 2 ? [] : KNOWN_RACES.filter((r) => plain(`${r.name} ${r.place}`).split(/[ ,]+/).some((w) => w.startsWith(q)) || plain(r.name).includes(q)).slice(0, 6).map((r) => ({ id: r.key, label: r.name, hint: r.place })); }, [name]);
@@ -24,11 +24,17 @@ export function RaceFields({ form, error }: { form: Form; error: (path: string) 
   }, [query]);
   const set = (k: string, v: unknown) => setValue(k, v, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
   const pickRace = (key: string) => { const r = knownRace(key)!; set("race_name", r.name); set("race_key", r.key); set("race_location", r.place); set("race_place_id", r.placeId); set("course_terrain", r.terrain ?? ""); setQuery(""); };
+  // With the town hidden, a race typed over a known one must not keep the old race's town and hills.
+  const typeRace = (t: string) => { set("race_name", t); if (!known) return; set("race_key", null); if (quick) { set("race_location", ""); set("race_place_id", null); set("course_terrain", ""); } };
+  const race = (
+        <Field label="Marathon" hint={known ? `Usually held in ${known.when}.` : "Any marathon in the world. Type its name."} error={error("race_name")}>{(a) => (
+          <Combobox {...a} label="Marathons" placeholder="Dublin Marathon" value={name} options={known ? [] : races} onText={typeRace} onPick={(s) => pickRace(s.id)} />)}</Field>
+  );
+  if (quick) return race;
   return (
     <>
       <div className="grid items-start gap-5 sm:grid-cols-2">
-        <Field label="Marathon" hint={known ? `Usually held in ${known.when}.` : "Any marathon in the world. Type its name."} error={error("race_name")}>{(a) => (
-          <Combobox {...a} label="Marathons" placeholder="Dublin Marathon" value={name} options={known ? [] : races} onText={(t) => { set("race_name", t); if (known) { set("race_key", null); } }} onPick={(s) => pickRace(s.id)} />)}</Field>
+        {race}
         <Field label="Town or city" hint={placeId ? <span className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />We know the usual weather, altitude and time zone here.</span> : "Choose it from the list, so your plan can prepare you for the weather, altitude and time zone."} error={error("race_location")}>{(a) => (
           <Combobox {...a} label="Towns and cities" value={place} options={!placeId && found.query === query ? found.items : []} onText={(t) => { set("race_location", t); set("race_place_id", null); if (known) set("race_key", null); setQuery(t); }} onPick={(s) => { set("race_location", s.label); set("race_place_id", Number(s.id)); setQuery(""); }} />)}</Field>
       </div>

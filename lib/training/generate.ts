@@ -2,6 +2,7 @@ import { ENGINE } from "./config";
 import { addDays, DAY_NAMES, diffDays, mondayOf, weekday } from "./dates";
 import { buildPaces, predictMarathon } from "./paces";
 import { tuneRotation, tuneWorkouts } from "./race";
+import { PROGRAMMES, weeksUntil } from "./programme";
 import * as S from "./sessions";
 import type { Assessment, ExperienceLevel, GeneratedPlan, PaceSet, Phase, PlannedWorkout, RunnerInput, WorkoutType } from "./types";
 import { PlanError, RUN_TYPES } from "./types";
@@ -12,7 +13,6 @@ export interface GenerateOptions {
   continuing?: boolean;
   weekOffset?: number;
 }
-export const PROGRAMMES = [12, 16, 20, 24, 26, 52] as const;
 const half = (km: number) => Math.round(km * 2) / 2;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -215,12 +215,6 @@ function weekWorkouts(i: RunnerInput, paces: PaceSet, spec: WeekSpec, monday: st
 
 const trainingKm = (ws: PlannedWorkout[]) => S.sum(ws.filter((w) => RUN_TYPES.has(w.workout_type) && w.workout_type !== "race").map((w) => w.target_distance ?? 0));
 
-export function weeksUntil(today: string, raceDate: string, continuing = false) {
-  // Starting on Friday or later leaves almost nothing of the week, so a new plan counts from next Monday.
-  const first = !continuing && weekday(today) >= 4 ? addDays(mondayOf(today), 7) : mondayOf(today);
-  return Math.floor(diffDays(first, mondayOf(raceDate)) / 7) + 1;
-}
-
 /** Shortest programme on offer that builds a sensible long run from this starting point. */
 export function recommendWeeks(i: RunnerInput, paces: PaceSet, runs: number, startKm: number) {
   const need = Math.min(26, (ENGINE.longRun.capSeconds[i.experience] / paces.planningEasyPace) * 0.92, ((i.longRunMinutes * 60) / paces.planningEasyPace) * 0.97);
@@ -263,7 +257,7 @@ export function generatePlan(i: RunnerInput, options: GenerateOptions = {}): Gen
   const weeks = Math.min(available, i.goal.programmeWeeks);
   const recommended = continuing ? weeks : recommendWeeks(input, paces, runs, startKm);
   if (!continuing) {
-    if (weeks < i.goal.programmeWeeks) assumptions.push(`Your race is ${available} weeks away, so the ${i.goal.programmeWeeks}-week programme is shortened to fit.`);
+    if (weeks < i.goal.programmeWeeks) assumptions.push(`Your race is ${available} weeks away, so your plan is ${available} weeks long.`);
     if (weeks < recommended) warnings.push(`From your current base we would recommend about ${recommended} weeks. This ${weeks}-week plan builds as far as is sensible, so aim to finish comfortably and consider a later race.`);
   }
   if (prediction && i.goal.targetSeconds && i.goal.targetSeconds < prediction.seconds * (1 - ENGINE.goalPaceTolerance)) {

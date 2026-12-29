@@ -1,19 +1,50 @@
 import { expect, test } from "@playwright/test";
-import { db, inDays, onboard, runToday, setTier, signUp, userId } from "./helpers";
+import { db, inDays, onboard, runToday, setTier, setUp, signUp, step, userId } from "./helpers";
 
 // What happens when things go wrong: leaving half-way, slow networks, no network and a failing server.
 test.describe.configure({ mode: "parallel" });
 test("onboarding continues where the runner left off", async ({ page, browser }) => {
   await signUp(page);
-  await expect(page.getByText("Step 2 of 10", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible(); // Nothing filled in, so it stays and explains.
-  await page.getByLabel("Date of birth").fill("1990-02-03");
-  await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(page.getByText("Step 3 of 10", { exact: true })).toBeVisible();
+  await step(page, 1);
+  const go = page.getByRole("button", { name: "Continue", exact: true });
+  await go.click(); await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible(); // Nothing filled in, so it stays and explains.
+  await page.getByRole("combobox", { name: "Marathon" }).fill("Cork City Marathon"); await page.getByLabel("Race date").fill(inDays(60)); await page.getByRole("radio", { name: "Finish comfortably" }).check();
+  await go.click(); await step(page, 2);
   const later = await browser.newContext({ storageState: await page.context().storageState() }), tab = await later.newPage();
-  await tab.goto("/app/dashboard"); await expect(tab).toHaveURL(/onboarding/); await expect(tab.getByText("Step 3 of 10", { exact: true })).toBeVisible();
+  await tab.goto("/app/dashboard"); await expect(tab).toHaveURL(/onboarding/); await step(tab, 2);
+  // An older link to a step that no longer exists opens the right screen too.
+  await tab.goto("/app/onboarding?step=9"); await step(tab, 2);
   await later.close();
+});
+test("a race that is too soon is explained, and fixing it keeps every other answer", async ({ page }) => {
+  await signUp(page); const go = page.getByRole("button", { name: "Continue", exact: true }), build = page.getByRole("button", { name: "Build my plan" });
+  // A known race fills in its town. Typing another race over it must not keep that town.
+  await page.getByRole("combobox", { name: "Marathon" }).fill("Berlin"); await page.getByRole("option").first().click();
+  await page.getByRole("combobox", { name: "Marathon" }).fill("Village Marathon");
+  await page.getByLabel("Race date").fill(inDays(60)); await page.getByRole("radio", { name: "Hit a target time" }).check(); await page.getByLabel("Target finish time").fill("4:10:00"); await go.click();
+  await step(page, 2); await page.getByRole("radio", { name: /New to running/ }).check(); await go.click();
+  await step(page, 3); await page.getByText("Sun", { exact: true }).click(); await expect(page.getByLabel("Long-run day")).toHaveValue("5"); await go.click();
+  await step(page, 4); await build.click(); await expect(page.getByText("Enter your date of birth.")).toBeVisible();
+  await page.getByLabel("Date of birth").fill("1990-02-03");
+  await page.getByRole("checkbox", { name: /use my health information/ }).check(); await build.click(); await expect(page.getByText("Choose the option that fits today.")).toBeVisible();
+  await page.getByRole("radio", { name: /It affects my running/ }).check(); await expect(page.getByText("Please have this assessed first")).toBeVisible(); await build.click();
+  await expect(page.getByText("We can't build this plan yet")).toBeVisible(); await expect(page.getByText(/at least 12/)).toBeVisible();
+  await page.getByRole("button", { name: "Change my answers" }).click(); await step(page, 1); await expect(page.getByLabel("Target finish time")).toHaveValue("4:10:00");
+  await page.getByLabel("Race date").fill(inDays(200)); await go.click();
+  await step(page, 4); await expect(page.getByLabel("Date of birth")).toHaveValue("1990-02-03"); await expect(page.getByRole("radio", { name: /It affects my running/ })).toBeChecked();
+  await build.click(); await expect(page).toHaveURL(/dashboard/, { timeout: 40_000 });
+  // The warning that used to sit on the review screen now opens the dashboard.
+  await expect(page.getByText(/You reported a limitation/)).toBeVisible();
+  const id = await userId(page), goal = (await db().from("marathon_goals").select("race_name, race_location, race_place_id, course_terrain, programme_duration").eq("user_id", id).single()).data;
+  expect(goal).toEqual({ race_name: "Village Marathon", race_location: null, race_place_id: null, course_terrain: null, programme_duration: 52 });
+  const plan = (await db().from("training_plans").select("start_date").eq("user_id", id).single()).data!; expect(plan.start_date <= inDays(8)).toBe(true); // Training starts now, not months from now.
+});
+test("the dashboard offers what setup left out", async ({ page }) => {
+  await signUp(page); await setUp(page);
+  await page.getByRole("link", { name: "A race result from the last 12 months" }).click(); const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Average weekly distance", { exact: true })).toHaveValue("35");
+  await dialog.getByLabel("10K finish time").fill("52:30"); await dialog.getByLabel("10K date").fill(inDays(-60)); await dialog.getByRole("button", { name: "Save changes" }).click(); await expect(dialog).toBeHidden();
+  await page.goto("/app/dashboard"); await expect(page.getByRole("heading", { name: "Make your plan fit you better" })).toBeVisible(); await expect(page.getByRole("link", { name: "A race result from the last 12 months" })).toBeHidden();
 });
 test("slow, broken and missing connections keep the runner's work", async ({ page }) => {
   await signUp(page); await onboard(page);

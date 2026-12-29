@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { setPassword } from "@/actions/auth";
 import { deleteAccount, saveNotificationPrefs, saveUnits, setConsent } from "@/actions/settings";
-import { INTEGRATION_MESSAGE } from "@/components/profile/onboarding";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Choices, Field, FormMessage, Input, Select } from "@/components/ui/form";
 import { Confirm, Dialog, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overlay";
@@ -12,6 +11,7 @@ import { Card } from "@/components/ui/surface";
 import { useAction } from "@/hooks/use-action";
 import { formatDate } from "@/lib/format";
 import { toast } from "sonner";
+const INTEGRATION_MESSAGE: Record<string, [boolean, string]> = { connected: [true, "Connected, and your data has been imported."], failed: [false, "The connection did not work, so nothing was linked. Please try again."], cancelled: [false, "Connection cancelled."] };
 
 export function SettingsTabs({ start, tabs, integration }: { start: string; tabs: { id: string; label: string; content: React.ReactNode }[]; integration: string | null }) {
   const [tab, setTab] = useState(start);

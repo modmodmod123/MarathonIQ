@@ -173,6 +173,7 @@ export function missingData(d: RunnerData) {
   if (!d.races.some((r) => r.race_date >= year)) out.push({ label: "A race result from the last 12 months", why: "Unlocks pace targets and a marathon estimate. Until then, sessions use effort.", step: "background" });
   if (!d.latest.weekly_distance) out.push({ label: "Your weekly distance", why: "Lets the plan start where you are, not at a cautious default.", step: "background" });
   if (!d.latest.longest_run) out.push({ label: "Your longest recent run", why: "Sets the right first long run.", step: "background" });
+  if (d.goal && !d.goal.race_place_id) out.push({ label: "The town or city of your race", why: "Lets the plan prepare you for its weather, altitude and time zone.", step: "goal" });
   if (d.healthConsent && (d.latest.max_hr?.measurement_type !== "measured" || !d.latest.resting_hr) && d.latest.lactate_threshold_hr?.measurement_type !== "measured") out.push({ label: "Measured heart-rate data", why: "Adds heart-rate ranges to your sessions.", step: "metrics" });
   if (d.healthConsent && !d.latest.sleep_duration) out.push({ label: "Typical sleep", why: "Helps pitch your recovery weeks.", step: "recovery" });
   return out;

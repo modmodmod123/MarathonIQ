@@ -16,14 +16,14 @@ import { cn } from "@/lib/cn";
 import { formatDate, plural } from "@/lib/format";
 import { describeAdjustment } from "@/lib/services/adjustments";
 import { refreshOncePerDay } from "@/lib/services/notifications";
-import { must } from "@/lib/services/profile";
+import { loadRunnerData, missingData, must } from "@/lib/services/profile";
 import { loadActivities, loadCheckins, loadPending, loadPlan, loadWorkouts } from "@/lib/services/training";
 import { insight } from "@/lib/training/insight";
 import { addDays, diffDays, mondayOf } from "@/lib/training/dates";
 import { predictMarathon } from "@/lib/training/paces";
 import { byWeek, marathonIqScore, weekSummary } from "@/lib/training/stats";
 import type { RacePerformance } from "@/lib/training/types";
-import { formatDistance, formatDuration } from "@/lib/units";
+import { formatDistance, formatDuration, localiseText } from "@/lib/units";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export default async function Page({ searchParams }: PageProps<"/app/dashboard">) {
@@ -36,6 +36,8 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
     must(db.from("notifications").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(12)),
   ]);
   const active = plan?.status === "active";
+  // Setup asks only for the essentials. For the first four weeks, this offers the answers that would improve the plan most.
+  const more = active && diffDays(profile.created_at.slice(0, 10), today) < 28 ? missingData(await loadRunnerData(runner)).slice(0, 4) : [];
   const next = active ? workouts.find((w) => w.scheduled_date >= today && w.completion_status === "planned" && w.workout_type !== "rest") : undefined;
   const week = weekSummary(workouts, activities, today), days = Array.from({ length: 7 }, (_, n) => addDays(week.start, n));
   const perf: RacePerformance[] = races.map((r) => ({ distance: r.distance_type as "5k", seconds: r.finish_seconds, date: r.race_date }));
@@ -55,6 +57,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
         <header><h1 className="title text-2xl sm:text-3xl">{welcome ? `Your plan is ready, ${profile.first_name}` : `Hello, ${profile.first_name}`}</h1>
           {welcome && <p className="mt-2 text-soft">This is where every week starts. Begin with your first session, or see your <Link className="text-ink underline underline-offset-4" href="/app/training-plan">whole plan</Link>.</p>}
           {active && plan.start_date > today && <p className="mt-2 text-soft">Your plan starts on {formatDate(plan.start_date, "weekday")}. Until then, keep running as you normally do.</p>}<SourceCredit className="mt-2" /></header>
+        {welcome && plan?.assessment.warnings.map((w) => <Notice key={w} tone="warning">{localiseText(w, units)}</Notice>)}
         {plan?.status === "paused" && <PausedBanner />}
         {pending.map((a) => <AdjustmentCard key={a.id} a={describeAdjustment(a, workouts)} />)}
         {plan?.needs_review && active && <ReviewBanner reason={plan.review_reason ?? "Your profile has changed."} />}
@@ -86,6 +89,14 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
           })}
         </ol>
       </Card>
+
+      {more.length > 0 && (
+        <Card>
+          <h2 className="title text-xl">Make your plan fit you better</h2>
+          <p className="mt-1 max-w-prose text-soft">Your plan works as it is. Add any of these when you have a moment, and we will offer to update it.</p>
+          <ul className="mt-4 divide-y border-y">{more.map((m) => <li key={m.label} className="py-3"><Link className="font-semibold underline decoration-muted underline-offset-4 hover:decoration-brand" href={m.step === "metrics" ? "/app/fitness" : `/app/profile?tab=${m.step}`}>{m.label}</Link><p className="mt-0.5 text-[15px] text-soft">{m.why}</p></li>)}</ul>
+        </Card>
+      )}
 
       <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         <ReadinessSummary checkins={checkins} today={today} />

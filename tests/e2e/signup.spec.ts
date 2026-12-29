@@ -18,7 +18,7 @@ test("instant sign-up starts straight away, and refuses an address that is taken
     await ownAddress(p); await p.goto("/signup"); await p.getByLabel("First name").fill("Aoife"); await p.getByLabel("Email", { exact: true }).fill(email); await p.getByLabel("Password").fill(PASSWORD);
     await p.getByRole("checkbox", { name: /18 or over/ }).check(); await p.getByRole("button", { name: "Create account" }).click();
   };
-  await fill(page); await expect(page).toHaveURL(/onboarding/); await expect(page.getByText("Step 2 of 10", { exact: true })).toBeVisible();
+  await fill(page); await expect(page).toHaveURL(/onboarding/); await expect(page.getByText("Step 1 of 4", { exact: true })).toBeVisible();
   const id = (await (await page.request.get("/api/export")).json()).profiles[0].user_id;
   const { data } = await db().from("user_consents").select("consent_type, granted").eq("user_id", id).order("consent_type");
   expect(data).toEqual([{ consent_type: "marketing", granted: false }, { consent_type: "terms", granted: true }]);
@@ -30,7 +30,7 @@ async function guest(page: Page) {
   await ownAddress(page); await page.goto("/login"); await page.getByRole("link", { name: "Continue as guest" }).click(); await expect(page).toHaveURL(/\/guest/);
   await page.getByRole("button", { name: "Start as a guest" }).click(); await expect(page.getByText("Please confirm your age and accept the terms to continue.")).toBeVisible();
   await page.getByRole("checkbox", { name: /18 or over/ }).check(); await page.getByRole("button", { name: "Start as a guest" }).click();
-  await expect(page).toHaveURL(/onboarding/); await onboard(page);
+  await expect(page).toHaveURL(/onboarding/); await expect(page.getByRole("button", { name: "Save and exit" })).toBeHidden(); await onboard(page);
 }
 const profile = async (page: Page) => (await (await page.request.get("/api/export")).json());
 async function keep(page: Page, email: string) {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addDays, ageOn, diffDays } from "@/lib/training/dates";
+import { PROGRAMMES, weeksUntil } from "@/lib/training/programme";
 import { isPlausibleRace } from "@/lib/training/paces";
 import type { RaceDistance } from "@/lib/training/types";
 import type { Units } from "@/lib/units";
@@ -13,7 +14,7 @@ export const SOURCES = ["measured", "estimated", "self_reported"] as const;
 /** `raceDate` is the date already saved, which stays valid as race day gets closer. */
 export interface Ctx { units: Units; today: string; raceDate?: string | null }
 
-/** One schema per onboarding step, shared by the browser form, the profile editor and the server. */
+/** One schema per profile section, shared by the browser form, the profile editor and the server. */
 export const stepSchemas = {
   personal: ({ today }: Ctx) => z.object({
     first_name: z.string().trim().min(1, "Enter your first name.").max(60, "Keep this under 60 characters."),
@@ -82,12 +83,31 @@ export type StepName = keyof typeof stepSchemas;
 export type StepInput<S extends StepName> = z.input<ReturnType<(typeof stepSchemas)[S]>>;
 export type StepOutput<S extends StepName> = z.output<ReturnType<(typeof stepSchemas)[S]>>;
 
+/** The sections of a runner's profile. */
 export const STEPS = [
-  { n: 2, name: "personal", title: "About you", intro: "The basics that give your training context." },
-  { n: 3, name: "background", title: "Your running", intro: "This has the biggest influence on your plan. Leave anything blank that you don't know." },
-  { n: 4, name: "metrics", title: "Fitness metrics", intro: "Optional. These refine heart-rate guidance. Nothing here is guessed for you." },
-  { n: 5, name: "recovery", title: "Recovery and health", intro: "This helps the plan start at a load you can absorb." },
-  { n: 6, name: "availability", title: "Your week", intro: "The plan only uses days and time you actually have." },
-  { n: 7, name: "goal", title: "Your marathon", intro: "One race. Everything works back from this date." },
-] as const satisfies readonly { n: number; name: StepName; title: string; intro: string }[];
-export const LAST_STEP = 10;
+  { name: "personal", title: "About you", intro: "The basics that give your training context." },
+  { name: "background", title: "Your running", intro: "This has the biggest influence on your plan. Leave anything blank that you don't know." },
+  { name: "metrics", title: "Fitness metrics", intro: "Optional. These refine heart-rate guidance. Nothing here is guessed for you." },
+  { name: "recovery", title: "Recovery and health", intro: "This helps the plan start at a load you can absorb." },
+  { name: "availability", title: "Your week", intro: "The plan only uses days and time you actually have." },
+  { name: "goal", title: "Your marathon", intro: "One race. Everything works back from this date." },
+] as const satisfies readonly { name: StepName; title: string; intro: string }[];
+
+/** Setup asks only what a safe plan depends on. Everything else waits in the profile. The first three screens save a profile section each. */
+export const SETUP = [
+  { name: "goal", title: "Your marathon", intro: "Four short screens, and your plan is ready." },
+  { name: "background", title: "Your running", intro: "This decides where your plan starts." },
+  { name: "availability", title: "Your week", intro: "Your plan only uses the days you choose." },
+  { name: "safety", title: "Your safety", intro: "Last one. This keeps the first weeks right for your body." },
+] as const;
+/** The last setup screen. The injury question needs an answer only when the runner agrees to share health information. */
+export const safetySchema = (ctx: Ctx) => z.object({
+  date_of_birth: stepSchemas.personal(ctx).shape.date_of_birth, health_consent: z.boolean(), current_limitation: z.string(), has_injury_history: z.boolean(),
+}).refine((v) => !v.health_consent || ["none", "managing", "limiting"].includes(v.current_limitation), { path: ["current_limitation"], message: "Choose the option that fits today.", when: () => true });
+export type SafetyInput = z.input<ReturnType<typeof safetySchema>>;
+
+/** The programme that covers the time until the race, so training can start now. The engine shortens it to fit the exact weeks. */
+export const programmeFor = (today: string, raceDate: string) => {
+  const weeks = weeksUntil(today, raceDate);
+  return PROGRAMMES.find((n) => n >= weeks) ?? PROGRAMMES[PROGRAMMES.length - 1];
+};
