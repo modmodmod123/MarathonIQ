@@ -114,7 +114,7 @@ export default async function Page({ searchParams }: PageProps<"/app/dashboard">
         <CardHeader title="Last 8 weeks" action={<Link href="/app/progress" className="text-[15px] font-semibold whitespace-nowrap underline decoration-muted underline-offset-4 hover:decoration-brand">All progress</Link>} />
         <MiniBars data={weeks.map((w) => ({ label: `Week of ${formatDate(w.start, "day")}`, tick: formatDate(w.start, "day"), value: w.km, text: formatDistance(w.km, units) }))} empty="Your weekly distance appears here after your first logged run." />
       </Card>
-      {showNotes && <Card id="notifications" className="scroll-mt-20"><h2 className="title mb-3 text-xl">Notifications</h2><Notifications items={notes} /></Card>}
+      {showNotes && <Card id="notifications" className="scroll-mt-20"><h2 className="title mb-3 text-xl">Notifications</h2><Notifications items={notes.map((n) => ({ ...n, message: localiseText(n.message, units) }))} /></Card>}
       {limits.visible_plan_weeks != null && !locked && plan && <Notice title={`You are on the Free plan, which shows weeks 1 to ${limits.visible_plan_weeks}`} action={<Button size="sm" variant="secondary" asChild><Link href="/app/subscription">Compare plans</Link></Button>}>Premium opens your whole plan, adapts it to your check-ins, and adds coaching and full analytics.</Notice>}
     </div>
   );
