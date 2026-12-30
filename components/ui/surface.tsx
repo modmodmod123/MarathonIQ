@@ -62,10 +62,10 @@ export function Notice({ tone = "info", title, children, action, className, ...p
 const TAG = { neutral: "bg-elevated text-soft", brand: "bg-brand/12 text-brand", success: "bg-success/12 text-success", warning: "bg-warning/12 text-warning", error: "bg-error/12 text-error" };
 export const Tag = ({ tone = "neutral", className, ...props }: ComponentProps<"span"> & { tone?: keyof typeof TAG }) => <span className={cn("inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap", TAG[tone], className)} {...props} />;
 export const Skeleton = ({ className }: { className?: string }) => <div className={cn("animate-pulse bg-card", className)} aria-hidden />;
-/** The mark is a training plan: build, peak, taper, race. */
+/** The mark is a runner leaning into an M. The dot is the head, and it takes the text colour. */
 export const Wordmark = ({ className }: { className?: string }) => (
   <span className={cn("inline-flex items-center display gap-2.5 text-xl", className)}>
-    <svg viewBox="0 0 24 24" className="size-[22px]" aria-hidden><path className="fill-brand" d="M0 24h4.5V14H0zm6.5 0H11V7H6.5zM13 24h4.5v-6H13zm6.5 0H24V0h-4.5z" /></svg>
+    <svg viewBox="0 4 100 92" className="h-[1.2em] w-auto shrink-0" aria-hidden><path className="fill-brand" d="M0 96 17 20h20l11 38 28-24h15L77.5 96H58l7-32-19 17H35l-7-23-8.5 38z" /><circle cx="88.5" cy="15.5" r="11.5" fill="currentColor" /></svg>
     Marathon IQ
   </span>
 );
